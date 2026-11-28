@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS Engineering Computation & Physical Simulation Framework Suite
+WireBus OS Engineering Computation & Physical Simulation Framework Suite
 Covering: GNUOctave, Scilab/Xcos, OpenModelica, FEMM, and openEMS
 """
 
 def run_openmodelica_suite():
-    print("🔬 [WireBusOS Engineering Computation Module] Initializing Computation & Simulation Framework...")
+    print("🔬 [WireBus OS Engineering Computation Module] Initializing Computation & Simulation Framework...")
     print("Tools: GNUOctave | Scilab/Xcos | OpenModelica | FEMM | openEMS")
 
     # 1. GNU Octave Matrix Computation Engine

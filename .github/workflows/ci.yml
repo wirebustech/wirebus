@@ -1,4 +1,4 @@
-name: WireBusOS CI Pipeline
+name: WireBus OS CI Pipeline
 
 on:
   push:
@@ -19,7 +19,6 @@ jobs:
 
       - name: Check Shell Script Syntax
         run: |
-          bash -n build-scripts/customize-distro.sh
           bash -n build-scripts/install-wirebus.sh
           bash -n build-scripts/wirebus-first-boot.sh
 

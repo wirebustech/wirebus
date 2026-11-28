@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# WireBusOS First-Boot Provisioning Script
-# Executed by systemd unit (first-boot-wirebus.service) on initial boot of live ISO / fresh install
+# WireBus OS First-Boot Provisioning Script
+# Executed by systemd unit (first-boot-wirebus.service) on initial boot of a fresh install
 
 set -uo pipefail
 
@@ -10,7 +10,7 @@ LOG_FILE="/var/log/wirebus-first-boot.log"
 mkdir -p /var/lib/wirebus /var/log/wirebus
 
 log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] [WireBusOS] $1" | tee -a "${LOG_FILE}"
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] [WireBus OS] $1" | tee -a "${LOG_FILE}"
 }
 
 if [[ -f "${MARKER_FILE}" ]]; then
@@ -18,7 +18,7 @@ if [[ -f "${MARKER_FILE}" ]]; then
     exit 0
 fi
 
-log "Executing initial system provisioning for WireBusOS v1.0.0 LTS..."
+log "Executing initial system provisioning for WireBus OS v1.0.0 LTS..."
 
 # 1. Ensure Python Virtual Environment and all 14 module dependencies are fully installed
 if [[ -d "/opt/wirebus/venv" ]]; then
@@ -28,8 +28,8 @@ if [[ -d "/opt/wirebus/venv" ]]; then
     fi
 fi
 
-# 2. Synchronize WireBusOS Modules & Examples into all user workspaces
-log "Synchronizing 14 WireBusOS energy engineering modules into user workspaces..."
+# 2. Synchronize WireBus OS Modules & Examples into all user workspaces
+log "Synchronizing 14 WireBus OS energy engineering modules into user workspaces..."
 for user_dir in /home/*; do
     if [[ -d "${user_dir}" ]]; then
         u="$(basename "${user_dir}")"

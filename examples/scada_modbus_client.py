@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBusOS Energy Engineering Reference Script
+WireBus OS Energy Engineering Reference Script
 Module: Industrial Modbus TCP SCADA Telemetry Logger
 
 Reads standard SunSpec Modbus TCP registers (40071 Active Power, 40072 Frequency,
@@ -10,7 +10,7 @@ Reads standard SunSpec Modbus TCP registers (40071 Active Power, 40072 Frequency
 import json
 
 def run_scada_telemetry_loop():
-    print("⚡ [WireBusOS SCADA Gateway] Connecting to Modbus TCP Server (127.0.0.1:502)...")
+    print("⚡ [WireBus OS SCADA Gateway] Connecting to Modbus TCP Server (127.0.0.1:502)...")
     
     with open('config/modbus_scada_map.json') as f:
         modbus_map = json.load(f)

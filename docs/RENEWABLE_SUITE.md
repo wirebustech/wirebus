@@ -1,6 +1,6 @@
-# WireBusOS Renewable Energy Tool Suite Index
+# WireBus OS Renewable Energy Tool Suite Index
 
-WireBusOS aggregates world-class open-source tools for power system modeling, renewable energy planning, engineering computation, electrical & electronics design, and spatial data engineering. Below is the curated directory of integrated projects across the core domain categories:
+WireBus OS aggregates world-class open-source tools for power system modeling, renewable energy planning, engineering computation, electrical & electronics design, and spatial data engineering. Below is the curated directory of integrated projects across the core domain categories:
 
 ---
 

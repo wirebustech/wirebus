@@ -1,4 +1,4 @@
-// WireBusOS Commercial Vendors & Custom Driver Extension SDK
+// WireBus OS Commercial Vendors & Custom Driver Extension SDK
 
 document.addEventListener('DOMContentLoaded', () => {
     initVendors();
@@ -172,7 +172,7 @@ function initModalForm() {
             }
         }
 
-        alert(`✅ Custom Vendor Driver successfully generated!\nFile: vendor-drivers/${safeFilename}\nRegistered in WireBusOS SDK.`);
+        alert(`✅ Custom Vendor Driver successfully generated!\nFile: vendor-drivers/${safeFilename}\nRegistered in WireBus OS SDK.`);
         form.reset();
         closeModal();
 
@@ -309,11 +309,11 @@ function initTerminalReplay() {
     const replayBtn = document.getElementById('btn-replay-term');
 
     const lines = [
-        { text: "[WireBusOS SDK] Loaded WireBusOS Vendor Registry...", type: "" },
-        { text: "[WireBusOS SDK] Victron Energy | Solar | VE.Bus / VE.Direct / VRM", type: "info" },
-        { text: "[WireBusOS SDK] Siemens Energy | Hydro | S7comm TCP 102 / Spectrum SCADA", type: "success" },
-        { text: "[WireBusOS SDK] Vestas Wind | Wind | VMP SCADA Gateway", type: "highlight" },
-        { text: "[WireBusOS SDK] CATL BESS | Storage | EnerOne Modbus TCP", type: "" }
+        { text: "[WireBus OS SDK] Loaded WireBus OS Vendor Registry...", type: "" },
+        { text: "[WireBus OS SDK] Victron Energy | Solar | VE.Bus / VE.Direct / VRM", type: "info" },
+        { text: "[WireBus OS SDK] Siemens Energy | Hydro | S7comm TCP 102 / Spectrum SCADA", type: "success" },
+        { text: "[WireBus OS SDK] Vestas Wind | Wind | VMP SCADA Gateway", type: "highlight" },
+        { text: "[WireBus OS SDK] CATL BESS | Storage | EnerOne Modbus TCP", type: "" }
     ];
 
     function runReplay() {

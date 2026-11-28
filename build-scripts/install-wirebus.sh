@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# WireBusOS v1.0.0 (Initial Release) Build & Installer Script
-# Supported modes: --core (default), --full, --chroot, --desktop
+# WireBus OS v1.0.0 (Initial Release) Workstation Installer Script
+# Supported modes: --core (default), --full, --desktop
 
 set -euo pipefail
 
@@ -9,17 +9,15 @@ REPO_DIR="$(dirname "${SCRIPT_DIR}")"
 
 INSTALL_CORE=1
 INSTALL_FULL=0
-IS_CHROOT=0
 INSTALL_DESKTOP=0
 
 show_help() {
     cat << EOF
-WireBusOS v1.0.0 (Initial Release) Build & Installer Script
+WireBus OS v1.0.0 (Initial Release) Workstation Installer Script
 
 Options:
   --core       Install core energy Python libraries & essential APT dependencies (default)
   --full       Install full CAD tools (FreeCAD, KiCad, QGIS) + preconfigured container stacks
-  --chroot     Enable ISO remastering mode (bypasses running daemons, installs first-boot service)
   --desktop    Install extra GUI shortcuts and desktop wallpaper
   --help       Show this help message
 EOF
@@ -33,12 +31,6 @@ parse_args() {
                 shift
                 ;;
             --full)
-                INSTALL_CORE=1
-                INSTALL_FULL=1
-                shift
-                ;;
-            --chroot)
-                IS_CHROOT=1
                 INSTALL_CORE=1
                 INSTALL_FULL=1
                 shift
@@ -61,7 +53,7 @@ parse_args() {
 }
 
 log() {
-    echo -e "\033[1;32m[WireBusOS]\033[0m $1"
+    echo -e "\033[1;32m[WireBus OS]\033[0m $1"
 }
 
 warn() {
@@ -69,15 +61,15 @@ warn() {
 }
 
 setup_os_branding() {
-    log "Applying WireBusOS distribution branding and system identity..."
+    log "Applying WireBus OS distribution branding and system identity..."
     
     # 1. /etc/os-release
     cat << 'EOF' > /etc/os-release
-NAME="WireBusOS"
+NAME="WireBus OS"
 VERSION="1.0.0 (Noble Numbat Base)"
 ID=wirebusos
 ID_LIKE=ubuntu
-PRETTY_NAME="WireBusOS 1.0.0 LTS (Energy & Microgrid Engineering OS)"
+PRETTY_NAME="WireBus OS 1.0.0 LTS (Energy & Microgrid Engineering OS)"
 VERSION_ID="1.0.0"
 VERSION_CODENAME=noble
 UBUNTU_CODENAME=noble
@@ -90,15 +82,15 @@ EOF
 
     # 2. /etc/lsb-release
     cat << 'EOF' > /etc/lsb-release
-DISTRIB_ID=WireBusOS
+DISTRIB_ID="WireBus OS"
 DISTRIB_RELEASE=1.0.0
 DISTRIB_CODENAME=noble
-DISTRIB_DESCRIPTION="WireBusOS 1.0.0 LTS (Energy Engineering Platform)"
+DISTRIB_DESCRIPTION="WireBus OS 1.0.0 LTS (Energy Engineering Platform)"
 EOF
 
     # 3. /etc/issue and /etc/issue.net
-    echo -e "WireBusOS 1.0.0 LTS \\n \\l" > /etc/issue
-    echo "WireBusOS 1.0.0 LTS" > /etc/issue.net
+    echo -e "WireBus OS 1.0.0 LTS \\n \\l" > /etc/issue
+    echo "WireBus OS 1.0.0 LTS" > /etc/issue.net
 
     # 4. Hostname
     echo "wirebus-os" > /etc/hostname
@@ -108,45 +100,28 @@ EOF
         fi
     fi
 
-    # 5. Casper installer defaults
-    cat << 'EOF' > /etc/casper.conf
-USERNAME="wirebus"
-USERFULLNAME="WireBus OS User"
-HOST="wirebus-os"
-BUILD_SYSTEM="WireBusOS"
-EOF
-
-    # 6. MOTD Banner
+    # 5. MOTD Banner
     mkdir -p /etc/update-motd.d
     cat << 'EOF' > /etc/update-motd.d/00-wirebus-header
 #!/bin/sh
 echo "============================================================"
-echo "  ⚡ WireBusOS v1.0.0 LTS - Microgrid & Energy Engineering OS"
+echo "  ⚡ WireBus OS v1.0.0 LTS - Microgrid & Energy Engineering OS"
 echo "  🌱 Open-Source Energy Simulation & SCADA Control Platform"
 echo "============================================================"
 EOF
     chmod +x /etc/update-motd.d/00-wirebus-header 2>/dev/null || true
     cat << 'EOF' > /etc/motd
 ============================================================
-  ⚡ WireBusOS v1.0.0 LTS - Microgrid & Energy Engineering OS
+  ⚡ WireBus OS v1.0.0 LTS - Microgrid & Energy Engineering OS
   🌱 Open-Source Energy Simulation & SCADA Control Platform
 ============================================================
 EOF
 
-    # 7. Pre-create installer log directory
-    mkdir -p /var/log/installer
-    chmod 755 /var/log/installer 2>/dev/null || true
-
-    # 8. Ubiquity installer target module compatibility
-    mkdir -p /usr/lib/ubiquity/ubiquity/targets /usr/share/ubiquity-slideshow 2>/dev/null || true
-    ln -sf ubuntu.py /usr/lib/ubiquity/ubiquity/targets/wirebusos.py 2>/dev/null || true
-    ln -sf ubuntu /usr/share/ubiquity-slideshow/wirebusos 2>/dev/null || true
-
-    # 9. Desktop launchers & skeleton configuration
+    # 6. Desktop launchers & skeleton configuration
     mkdir -p /usr/share/applications /etc/skel/Desktop
     cat << 'EOF' > /usr/share/applications/wirebus-telemetry.desktop
 [Desktop Entry]
-Name=WireBusOS Telemetry Dashboard
+Name=WireBus OS Telemetry Dashboard
 Comment=Grafana & SCADA Monitoring Stack
 Exec=xdg-open http://localhost:3000
 Icon=utilities-system-monitor
@@ -156,28 +131,12 @@ Categories=Development;Engineering;Science;
 EOF
     cp /usr/share/applications/wirebus-telemetry.desktop /etc/skel/Desktop/ 2>/dev/null || true
 
-    # Installer Desktop Launcher
-    cat << 'EOF' > /usr/share/applications/ubiquity.desktop
-[Desktop Entry]
-Type=Application
-Version=1.0
-Name=Install WireBusOS 1.0.0 LTS
-Comment=Install this system permanently to your hard disk
-Exec=sudo -E ubiquity gtk_ui
-Icon=ubiquity
-Terminal=false
-Categories=GTK;System;Core;
-OnlyShowIn=GNOME;XFCE;Unity;
-EOF
-    cp /usr/share/applications/ubiquity.desktop /etc/skel/Desktop/ 2>/dev/null || true
-    chmod +x /etc/skel/Desktop/ubiquity.desktop 2>/dev/null || true
-
     # Default bash environment aliases
     if [[ -f "/etc/skel/.bashrc" ]]; then
         if ! grep -q "WIREBUS_HOME" /etc/skel/.bashrc; then
             cat << 'EOF' >> /etc/skel/.bashrc
 
-# WireBusOS Environment Settings
+# WireBus OS Environment Settings
 export WIREBUS_HOME="/opt/wirebus"
 alias python3-wirebus="/opt/wirebus/venv/bin/python3"
 EOF
@@ -186,13 +145,7 @@ EOF
 }
 
 setup_cad_repositories() {
-    log "Cleaning offline CD-ROM entries in chroot..."
-    rm -f /etc/apt/sources.list.d/*cdrom* /etc/apt/sources.list.d/cdrom.sources 2>/dev/null || true
-    if [[ -f "/etc/apt/sources.list" ]]; then
-        sed -i '/cdrom/s/^/#/' /etc/apt/sources.list 2>/dev/null || true
-    fi
-
-    log "Enabling WireBusOS universe and multiverse package repositories..."
+    log "Enabling WireBus OS universe and multiverse package repositories..."
     if [[ -f "/etc/apt/sources.list.d/ubuntu.sources" ]]; then
         sed -i 's/Components: main restricted/Components: main restricted universe multiverse/g' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true
     fi
@@ -208,8 +161,8 @@ setup_cad_repositories() {
     echo "deb [signed-by=/etc/apt/trusted.gpg.d/openmodelica-keyring.gpg] http://build.openmodelica.org/apt noble stable" > /etc/apt/sources.list.d/openmodelica.list 2>/dev/null || true
 }
 
-fix_chroot_kernel_hooks() {
-    log "Disabling problematic chroot kernel postinst hooks (kdump-tools) & fixing WSL kernel configs..."
+fix_kernel_hooks() {
+    log "Configuring kernel package hooks and WSL compatibility..."
     chmod -x /etc/kernel/postinst.d/kdump-tools 2>/dev/null || true
     apt-get purge -y kdump-tools 2>/dev/null || true
 
@@ -235,7 +188,7 @@ EOF
 }
 
 install_apt_packages() {
-    fix_chroot_kernel_hooks
+    fix_kernel_hooks
     setup_cad_repositories
 
     log "Installing core development dependencies..."
@@ -257,7 +210,7 @@ install_apt_packages() {
 }
 
 setup_python_env() {
-    log "Configuring system-wide Python environment for WireBusOS energy modeling..."
+    log "Configuring system-wide Python environment for WireBus OS energy modeling..."
     local venv_dir="/opt/wirebus/venv"
     mkdir -p /opt/wirebus
     python3 -m venv "${venv_dir}"
@@ -265,7 +218,7 @@ setup_python_env() {
     log "Upgrading pip and wheel inside virtualenv..."
     "${venv_dir}/bin/pip" install --upgrade pip setuptools wheel
 
-    log "Installing WireBusOS scientific energy libraries across all 14 modules..."
+    log "Installing WireBus OS scientific energy libraries across all 14 modules..."
     if [[ -f "${REPO_DIR}/config/requirements-energy.txt" ]]; then
         "${venv_dir}/bin/pip" install -r "${REPO_DIR}/config/requirements-energy.txt" || warn "Some PIP dependencies failed to install."
     fi
@@ -292,7 +245,7 @@ setup_telemetry_stack() {
 }
 
 setup_first_boot_service() {
-    log "Configuring WireBusOS first-boot systemd engine..."
+    log "Configuring WireBus OS first-boot systemd engine..."
     mkdir -p /opt/wirebus
     cp "${REPO_DIR}/build-scripts/wirebus-first-boot.sh" /opt/wirebus/wirebus-first-boot.sh
     chmod +x /opt/wirebus/wirebus-first-boot.sh
@@ -301,7 +254,7 @@ setup_first_boot_service() {
     cp "${REPO_DIR}/build-scripts/first-boot-wirebus.service" /etc/systemd/system/first-boot-wirebus.service
     chmod 644 /etc/systemd/system/first-boot-wirebus.service
 
-    # Enable service for systemd (in chroot this bakes into symlinks)
+    # Enable service for systemd
     if command -v systemctl >/dev/null 2>&1; then
         systemctl enable first-boot-wirebus.service || true
     else
@@ -311,40 +264,30 @@ setup_first_boot_service() {
 }
 
 start_live_services() {
-    if [[ "${IS_CHROOT}" -eq 1 ]]; then
-        warn "Running in CHROOT mode (ISO build). Skipping live service start & live docker pulls."
-        warn "Services will automatically initialize on the booted machine via first-boot-wirebus.service."
-    else
-        log "Starting live background services..."
-        if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet docker; then
-            if [[ -f "/opt/wirebus/telemetry/docker-compose.yml" ]]; then
-                log "Pulling and launching telemetry stack (Grafana, InfluxDB, Home Assistant)..."
-                (cd /opt/wirebus/telemetry && docker compose up -d) || warn "Docker stack launch deferred to startup."
-            fi
-        else
-            warn "Docker daemon not running. Telemetry containers deferred to first boot."
+    log "Starting live background services..."
+    if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet docker; then
+        if [[ -f "/opt/wirebus/telemetry/docker-compose.yml" ]]; then
+            log "Pulling and launching telemetry stack (Grafana, InfluxDB, Home Assistant)..."
+            (cd /opt/wirebus/telemetry && docker compose up -d) || warn "Docker stack launch deferred to startup."
         fi
+    else
+        warn "Docker daemon not running. Telemetry containers deferred to first boot."
     fi
 }
 
 main() {
     parse_args "$@"
 
-    log "Starting WireBusOS Setup (Core=${INSTALL_CORE}, Full=${INSTALL_FULL}, Chroot=${IS_CHROOT})..."
+    log "Starting WireBus OS Setup (Core=${INSTALL_CORE}, Full=${INSTALL_FULL})..."
 
-    if [[ -x "${SCRIPT_DIR}/customize-distro.sh" ]]; then
-        "${SCRIPT_DIR}/customize-distro.sh"
-    else
-        setup_os_branding
-    fi
-
+    setup_os_branding
     install_apt_packages
     setup_python_env
     setup_telemetry_stack
     setup_first_boot_service
     start_live_services
 
-    log "WireBusOS Installation & Remastering Setup Complete! ⚡🌱"
+    log "WireBus OS Installation Setup Complete! ⚡🌱"
 }
 
 main "$@"

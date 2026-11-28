@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBusOS Commercial Vendor Integration Driver
+WireBus OS Commercial Vendor Integration Driver
 Vendor: Pylontech (US2000 / US3000 / US5000 / Force L1 & L2 Battery Stacks)
 
 Provides RS485 Console (Console Baud 115200) and CANbus Frame Decoder (250 kbps) for reading
@@ -9,7 +9,7 @@ max allowable charge/discharge currents, and thermal alarm limits.
 """
 
 def parse_pylontech_canbus_frame(can_id="0x359", payload_bytes="00 00 00 00 00 00 00 00"):
-    print("⚡ [WireBusOS Pylontech Driver] Decoding Pylontech CANbus BMS Frame...")
+    print("⚡ [WireBus OS Pylontech Driver] Decoding Pylontech CANbus BMS Frame...")
     print("Supported Batteries: Pylontech US2000C, US3000C, US5000, Force L1/L2")
 
     # Standard Pylontech CANbus ID dictionary:

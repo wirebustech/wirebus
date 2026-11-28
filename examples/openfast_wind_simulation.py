@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBusOS Energy Engineering Reference Script
+WireBus OS Energy Engineering Reference Script
 Module: Wind Turbine Aero-Elastic & BEMT Aerodynamics via OpenFAST-io
 
 Models 5MW NREL reference wind turbine blade aerodynamic loads (Cp, Ct curves)
@@ -10,7 +10,7 @@ and power extraction across wind speeds (3 m/s to 25 m/s).
 import math
 
 def simulate_wind_turbine(wind_speed=11.4, rotor_radius=63.0, air_density=1.225):
-    print(f"⚡ [WireBusOS Aero Engine] Simulating NREL 5MW Wind Turbine...")
+    print(f"⚡ [WireBus OS Aero Engine] Simulating NREL 5MW Wind Turbine...")
     print(f"💨 Wind Speed: {wind_speed} m/s | Rotor Diameter: {rotor_radius * 2:.1f} m")
     
     swept_area = math.pi * (rotor_radius ** 2)

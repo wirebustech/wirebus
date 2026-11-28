@@ -1,5 +1,5 @@
 {
-  "system": "WireBusOS Industrial Telemetry Protocol Mapping",
+  "system": "WireBus OS Industrial Telemetry Protocol Mapping",
   "protocol": "Modbus TCP / SunSpec Compliance",
   "port": 502,
   "unit_id": 1,

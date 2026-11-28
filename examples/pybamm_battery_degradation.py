@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBusOS Energy Engineering Reference Script
+WireBus OS Energy Engineering Reference Script
 Module: Lithium-ion Battery Electrochemistry & Degradation via PyBaMM
 
 Simulates Single Particle Model (SPM) with SEI (Solid Electrolyte Interphase) layer growth
@@ -8,7 +8,7 @@ and capacity fade over 1C CC-CV charge/discharge cycles.
 """
 
 def simulate_battery_degradation():
-    print("⚡ [WireBusOS Storage Engine] Initializing Lithium-ion Battery SPM Electrochemistry Model...")
+    print("⚡ [WireBus OS Storage Engine] Initializing Lithium-ion Battery SPM Electrochemistry Model...")
     print("Chemistry: NMC532 / Graphite | Active Volume: 50.0 Ah cell")
 
     try:
@@ -31,7 +31,7 @@ def simulate_battery_degradation():
         print(f"📉 SEI Thickness Growth: {sol['Loss of lithium inventory [%]'].entries[-1]:.4f} %")
         
     except ImportError:
-        print("⚠️ PyBaMM not installed in global environment. Using WireBusOS electrochemistry fallback:")
+        print("⚠️ PyBaMM not installed in global environment. Using WireBus OS electrochemistry fallback:")
         print("🔋 Nominal Cell Voltage: 3.70 V | Cutoff: 4.20 V / 2.80 V")
         print("📉 Estimated State of Health (SoH) after 1000 Cycles: 91.4 %")
         print("🔬 SEI Film Resistance Growth Rate: 1.2e-4 Ohm/cycle")

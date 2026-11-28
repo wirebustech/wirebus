@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS Electrical & Electronics Design Suite
+WireBus OS Electrical & Electronics Design Suite
 Covering: QElectroTech, KiCad, ngspice, draw.io, and LibreCAD
 """
 
 def run_cad_electronics_suite():
-    print("📐 [WireBusOS Electrical & Electronics Design Module] Initializing Hardware Design Suite...")
+    print("📐 [WireBus OS Electrical & Electronics Design Module] Initializing Hardware Design Suite...")
     print("Tools: QElectroTech | KiCad | ngspice | draw.io | LibreCAD")
 
     cad_status = {

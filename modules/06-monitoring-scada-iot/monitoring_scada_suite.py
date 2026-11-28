@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS Data Engineering, Telemetry & Visualisation Suite
+WireBus OS Data Engineering, Telemetry & Visualisation Suite
 Covering: DuckDB, PostgreSQL (PostGIS / TimescaleDB), Grafana, QGIS, Home Assistant, emoncms
 """
 
 def run_monitoring_scada_suite():
-    print("📊 [WireBusOS Data Engineering & Visualisation Module] Initializing Telemetry & Data Engine...")
+    print("📊 [WireBus OS Data Engineering & Visualisation Module] Initializing Telemetry & Data Engine...")
     print("Tools: DuckDB | PostgreSQL (PostGIS) | Grafana | QGIS | Home Assistant | emoncms")
 
     # 1. DuckDB In-Process Analytical Engine

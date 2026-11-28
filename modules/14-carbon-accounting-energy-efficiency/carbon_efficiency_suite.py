@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS Carbon Content & Energy Efficiency Suite
+WireBus OS Carbon Content & Energy Efficiency Suite
 Covering: CodeCarbon, openEEmeter, Green Metrics Tool, ghg-calculator, OWID CO2 Dataset, and Kepler
 """
 
 def run_carbon_efficiency_suite():
-    print("🌱 [WireBusOS Carbon & Efficiency Module] Initializing GHG & M&V Suite...")
+    print("🌱 [WireBus OS Carbon & Efficiency Module] Initializing GHG & M&V Suite...")
     print("Tools: CodeCarbon | openEEmeter | Green Metrics Tool | ghg-calculator | OWID CO2 Dataset | Kepler")
 
     # 1. Grid Carbon Intensity Simulation

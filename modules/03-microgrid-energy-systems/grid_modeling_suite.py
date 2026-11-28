@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS Power System Modelling & Analysis / Microgrid Suite
+WireBus OS Power System Modelling & Analysis / Microgrid Suite
 Covering: OpenDSS, pandapower, VeraGrid, Matpower, PowerModels.jl, ANDES, GridLAB-D, PyPSA, OSeMOSYS, Calliope
 """
 
 def run_grid_modeling_suite():
-    print("⚡ [WireBusOS Grid Module] Initializing Power-System Modelling and Analysis Suite...")
+    print("⚡ [WireBus OS Grid Module] Initializing Power-System Modelling and Analysis Suite...")
     print("Tools: OpenDSS | pandapower | VeraGrid | Matpower | PowerModels.jl | ANDES | GridLAB-D | PyPSA | OSeMOSYS | Calliope")
 
     # 1. OpenDSS & pandapower Distribution Power Flow

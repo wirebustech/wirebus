@@ -1,6 +1,6 @@
 # Scientific Python & Data Science Base Module
 
-This module contains the foundational scientific computational stack powering all energy analysis tools in WireBusOS.
+This module contains the foundational scientific computational stack powering all energy analysis tools in WireBus OS.
 
 ## Included Core Packages
 

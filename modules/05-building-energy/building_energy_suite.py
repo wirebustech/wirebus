@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS Building Energy & Load Modeling Suite
+WireBus OS Building Energy & Load Modeling Suite
 Covering: EnergyPlus and OpenStudio
 """
 
 def run_building_energy_suite():
-    print("🏬 [WireBusOS Building Energy Module] Initializing Thermal & Load Modeling Suite...")
+    print("🏬 [WireBus OS Building Energy Module] Initializing Thermal & Load Modeling Suite...")
     print("Tools: EnergyPlus | OpenStudio")
 
     # EnergyPlus & OpenStudio Simulation Model

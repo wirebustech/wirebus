@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/wirebusos_horizontal_logo.svg" alt="WireBusOS — Energy Systems Platform Logo" width="650">
+  <img src="assets/wirebusos_horizontal_logo.svg" alt="WireBus OS — Energy Systems Platform Logo" width="650">
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
 
 ```
                   +-------------------------------------------------------------+
-                  |               WIREBUSOS SYSTEM ARCHITECTURE                 |
+                  |               WIREBUS OS SYSTEM ARCHITECTURE                |
                   +-------------------------------------------------------------+
                                                  |
          +------------------------+--------------+--------------+------------------------+
@@ -35,7 +35,7 @@
 
 ## 🏭 Commercial Renewable Energy Vendor Integrations
 
-WireBusOS provides pre-mapped registers, protocol drivers, and SDK tools for commercial vendors in solar, wind, hydro, battery storage, and EV infrastructure:
+WireBus OS provides pre-mapped registers, protocol drivers, and SDK tools for commercial vendors in solar, wind, hydro, battery storage, and EV infrastructure:
 
 | Category | Commercial Vendor & Ecosystem | Supported Hardware & Protocols | Driver Module |
 |---|---|---|---|
@@ -64,7 +64,7 @@ WireBusOS provides pre-mapped registers, protocol drivers, and SDK tools for com
 
 ## 🛠️ Adding Custom Vendor Applications (Extension SDK & CLI)
 
-WireBusOS includes a modular **Vendor Extension SDK & CLI tool** allowing engineers to add custom vendor applications with auto-generated driver boilerplates:
+WireBus OS includes a modular **Vendor Extension SDK & CLI tool** allowing engineers to add custom vendor applications with auto-generated driver boilerplates:
 
 ### Command Line Interface (CLI):
 ```bash
@@ -80,7 +80,7 @@ This automatically registers the equipment in `config/vendor_registers.json` and
 
 ## 🧰 Core Engineering Domain Modules
 
-WireBusOS organizes open-source energy engineering tools into 5 primary domain suites:
+WireBus OS organizes open-source energy engineering tools into 5 primary domain suites:
 
 | Domain Category | Integrated Open-Source Tools | Key Applications |
 |---|---|---|
@@ -94,7 +94,7 @@ WireBusOS organizes open-source energy engineering tools into 5 primary domain s
 
 ## 📂 14 Functional Module Directories
 
-WireBusOS is organized into 14 functional tool directories:
+WireBus OS is organized into 14 functional tool directories:
 
 ```
 WireBusOS/
@@ -125,23 +125,14 @@ WireBusOS/
 │   ├── sma_fronius_drivers.py      # SMA Speedwire & Fronius Solar.API drivers
 │   └── templates/
 │       └── custom_vendor_template.py # Boilerplate template for new custom vendors
-├── build-scripts/                  # Installer, OS customizer & Systemd provisioning hooks
-│   ├── customize-distro.sh         # Complete OS branding & Plymouth theme customizer
+├── build-scripts/                  # Installer & Systemd provisioning hooks
 │   ├── install-wirebus.sh          # System dependency & engineering suite installer
 │   └── wirebus-first-boot.sh       # First-boot telemetry & module sync service
-├── docs/                           # ISO build guide & package catalog
+├── docs/                           # Package catalog & reference documentation
 ├── website/                        # Technical Workstation Portal & Microgrid Visualizer
 ├── LICENSE
 └── README.md
 ```
-
----
-
-## 💿 Building the Bootable Live ISO
-
-WireBusOS includes installer and OS customization scripts for remastering a bootable Live ISO image (for example, via **Cubic**).
-
-For full remastering steps and testing instructions, see [`docs/ISO_BUILD_GUIDE.md`](docs/ISO_BUILD_GUIDE.md).
 
 ---
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBusOS GIS & Spatial Resource Assessment Suite
+WireBus OS GIS & Spatial Resource Assessment Suite
 Covering: QGIS (PyQGIS) and GRASS GIS
 """
 
 def run_gis_spatial_suite():
-    print("🌍 [WireBusOS GIS Module] Initializing Spatial Resource Assessment Suite...")
+    print("🌍 [WireBus OS GIS Module] Initializing Spatial Resource Assessment Suite...")
     print("Tools: QGIS (PyQGIS API) | GRASS GIS")
 
     gis_summary = {

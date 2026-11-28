@@ -7,11 +7,6 @@ __pycache__/
 venv/
 /opt/wirebus/venv
 
-# Cubic & ISO remastering temporary folders
-cubic-*/
-*.iso
-*.squashfs
-
 # Operating System & IDE
 .DS_Store
 .idea/
