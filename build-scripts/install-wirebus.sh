@@ -209,9 +209,28 @@ setup_cad_repositories() {
 }
 
 fix_chroot_kernel_hooks() {
-    log "Disabling problematic chroot kernel postinst hooks (kdump-tools)..."
+    log "Disabling problematic chroot kernel postinst hooks (kdump-tools) & fixing WSL kernel configs..."
     chmod -x /etc/kernel/postinst.d/kdump-tools 2>/dev/null || true
     apt-get purge -y kdump-tools 2>/dev/null || true
+
+    # Fix missing /boot/config-$(uname -r) on WSL kernels
+    local uname_r
+    uname_r=$(uname -r)
+    mkdir -p /boot /etc/initramfs-tools/conf.d
+    if [[ ! -f "/boot/config-${uname_r}" ]]; then
+        cat << 'EOF' > "/boot/config-${uname_r}"
+CONFIG_RD_GZIP=y
+CONFIG_RD_BZIP2=y
+CONFIG_RD_LZMA=y
+CONFIG_RD_XZ=y
+CONFIG_RD_LZO=y
+CONFIG_RD_LZ4=y
+CONFIG_RD_ZSTD=y
+CONFIG_BLK_DEV_INITRD=y
+EOF
+    fi
+    echo "COMPRESS=gzip" > /etc/initramfs-tools/conf.d/wsl-compress.conf
+
     dpkg --configure -a 2>/dev/null || true
 }
 

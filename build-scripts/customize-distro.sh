@@ -429,6 +429,49 @@ EOF
     chmod +x /etc/skel/Desktop/*.desktop 2>/dev/null || true
 }
 
+setup_vmware_compatibility() {
+    log "Configuring VMware & Virtualization boot compatibility fixes..."
+
+    # 1. Disable Wayland in GDM3 for VMware graphics driver compatibility
+    mkdir -p /etc/gdm3
+    cat << 'EOF' > /etc/gdm3/custom.conf
+# WireBusOS GDM3 Custom Configuration
+[daemon]
+WaylandEnable=false
+AutomaticLoginEnable=true
+AutomaticLogin=wirebus
+
+[security]
+
+[gdm]
+
+[debug]
+EOF
+
+    # 2. Configure initramfs storage, CD-ROM, SCSI, SATA, and VMware drivers
+    mkdir -p /etc/initramfs-tools
+    cat << 'EOF' > /etc/initramfs-tools/initramfs.conf
+# WireBusOS Initramfs Config for VMware & Bare-Metal Compatibility
+MODULES=most
+BUSYBOX=auto
+KEYMAP=n
+COMPRESS=gzip
+BOOT=casper
+EOF
+
+    log "Adding VMware SCSI/SATA/IDE & graphics modules to initramfs..."
+    for mod in vmw_pvscsi vmw_balloon vmw_vmci vmwgfx vsock vmxnet3 mptspi mptscsih mptbase sd_mod sr_mod cdrom isofs ata_piix ahci libata nvme overlay squashfs loop iso9660 ext4 fat vfat; do
+        if ! grep -q "^${mod}" /etc/initramfs-tools/modules 2>/dev/null; then
+            echo "${mod}" >> /etc/initramfs-tools/modules
+        fi
+    done
+
+    # 3. Enable open-vm-tools systemd services if present
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl enable open-vm-tools 2>/dev/null || true
+    fi
+}
+
 main() {
     log "Starting WireBusOS Complete Distro Customization Process..."
 
@@ -437,6 +480,7 @@ main() {
     setup_wallpapers_and_assets
     setup_gnome_defaults
     setup_plymouth_boot_splash
+    setup_vmware_compatibility
     setup_grub_and_bootloader_debranding
     setup_fastfetch_branding
     setup_terminal_and_shell

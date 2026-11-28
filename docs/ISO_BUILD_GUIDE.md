@@ -26,31 +26,7 @@ sudo apt update && sudo apt install -y git build-essential xorriso squashfs-tool
 
 ---
 
-## 🚀 2. Building the WireBusOS v1.0.0 ISO
-
-### Method A: Automated Build with Penguin's Eggs (`penguins-eggs`) — Recommended
-
-Penguin's Eggs (`eggs`) is a modern Linux live ISO remastering framework that creates bootable ISO images with Calamares installer directly from a configured system.
-
-WireBusOS includes an automated Penguin's Eggs build script:
-
-1. Execute the automated Eggs builder script with root privileges:
-   ```bash
-   sudo ./build-scripts/build-eggs-iso.sh
-   ```
-
-2. **What this script does automatically**:
-   - Checks for and installs `penguins-eggs` and required ISO build packages (`squashfs-tools`, `xorriso`, `genisoimage`, `isolinux`).
-   - Runs `install-wirebus.sh --full --chroot` and `customize-distro.sh` to apply system identity, GNOME defaults, wallpapers, desktop launchers, and module environments.
-   - Configures `/etc/eggs/eggs.yaml` with WireBusOS metadata, user credentials (`wirebus` / `wirebus`), and Calamares installer settings.
-   - Invokes `eggs produce` to generate the live bootable ISO.
-
-3. Output ISO location:
-   - `/home/eggs/wirebusos-1.0.0-amd64.iso`
-
----
-
-### Method B: Remastering via Cubic
+## 🚀 2. Building the WireBusOS v1.0.0 ISO (via Cubic)
 
 1. Open **Cubic** and set ISO Metadata:
    - **Disk Name**: `WireBusOS v1.0.0`
@@ -82,21 +58,27 @@ WireBusOS includes a dedicated distribution remastering engine (`build-scripts/c
 10. **Terminal & Fastfetch System Summary**: Configures customized bash prompt (`PS1="⚡ WireBusOS \u@\h:\w\$ "`), `/etc/motd` header, Fastfetch configuration (`/etc/fastfetch/config.jsonc`), and environment aliases (`python3-wirebus`).
 11. **Ubiquity Live Installer Customization**: Pre-creates `/var/log/installer`, installs installer target symlinks (`wirebusos.py -> ubuntu.py`), and deploys custom HTML slideshow slides showcasing WireBusOS features.
 12. **Desktop Application Launchers**: Installs launcher shortcuts in `/usr/share/applications/` and `/etc/skel/Desktop/` for Solar PV, Wind Energy, Microgrid Modeling, Telemetry Dashboard, Control Center, and Live Installer.
+13. **VMware & Virtualization Boot Engine**: Pre-installs `open-vm-tools`, `open-vm-tools-desktop`, and `xserver-xorg-video-vmware`, forces GDM3 X11 compatibility (`WaylandEnable=false`), and bakes VMware SCSI (`vmw_pvscsi`), IDE (`ata_piix`), SATA (`ahci`), CD-ROM (`sr_mod`, `isofs`), and graphics (`vmwgfx`) modules into initramfs.
 
 ---
 
 ## 📀 3. Finishing & Generating the ISO
 
-1. Run `eggs produce` or finish in Cubic to generate `wirebusos-1.0.0-amd64.iso`.
-2. Test the generated ISO in QEMU:
+1. Finish the build in Cubic to generate `WireBusOS-v1.0.0-amd64.iso`.
+2. Test the generated ISO in VMware Workstation or QEMU:
    ```bash
-   qemu-system-x86_64 -enable-kvm -m 4096 -cdrom /home/eggs/wirebusos-1.0.0-amd64.iso -boot d
+   qemu-system-x86_64 -enable-kvm -m 4096 -cdrom WireBusOS-v1.0.0-amd64.iso -boot d
    ```
 
 ---
 
 ## 🔍 Verification & Troubleshooting
 
+- **Check VMware Drivers & Services**:
+  ```bash
+  systemctl status open-vm-tools
+  lsmod | grep -E "vmw|sr_mod|isofs"
+  ```
 - **Check System Identity & Vendor Origin**:
   ```bash
   cat /etc/os-release
@@ -114,3 +96,4 @@ WireBusOS includes a dedicated distribution remastering engine (`build-scripts/c
   cat /var/log/wirebus-first-boot.log
   ls -la ~/WireBusOS-Modules/
   ```
+

@@ -19,6 +19,24 @@ jq
 mosquitto
 mosquitto-clients
 
+# VMware & Virtualization Guest Compatibility Drivers
+open-vm-tools
+open-vm-tools-desktop
+xserver-xorg-video-vmware
+xserver-xorg-video-all
+mesa-utils
+
+# Live Boot, Bootloader & Kernel Drivers
+casper
+live-boot
+live-boot-initramfs-tools
+live-config
+live-config-systemd
+initramfs-tools
+grub-efi-amd64-signed
+grub-pc-bin
+shim-signed
+
 # Engineering Computation & Simulation Packages
 octave
 scilab
@@ -32,3 +50,4 @@ drawio
 postgresql
 postgresql-contrib
 postgis
+
