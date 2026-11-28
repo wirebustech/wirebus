@@ -166,7 +166,7 @@
 
   <!-- Main Wordmark -->
   <text x="1920" y="1320" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', sans-serif" font-weight="800" font-size="110" fill="#F8FAFC" letter-spacing="4">
-    Wire<tspan fill="#4CE293">Bus</tspan> <tspan fill="#F8FAFC" font-weight="300">OS</tspan>
+    Wire<tspan fill="#4CE293">Bus</tspan>
   </text>
 
   <text x="1920" y="1390" text-anchor="middle" font-family="'Inter', 'DejaVu Sans', sans-serif" font-weight="600" font-size="32" fill="#94A3B8" letter-spacing="8">

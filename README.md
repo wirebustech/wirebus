@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/wirebusos_horizontal_logo.svg" alt="WireBus OS — Energy Systems Platform Logo" width="650">
+  <img src="assets/wirebus_horizontal_logo.svg" alt="WireBus — Energy Systems Platform Logo" width="650">
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
 
 ```
                   +-------------------------------------------------------------+
-                  |               WIREBUS OS SYSTEM ARCHITECTURE                |
+                  |                 WIREBUS SYSTEM ARCHITECTURE                 |
                   +-------------------------------------------------------------+
                                                  |
          +------------------------+--------------+--------------+------------------------+
@@ -35,7 +35,7 @@
 
 ## 🏭 Commercial Renewable Energy Vendor Integrations
 
-WireBus OS provides pre-mapped registers, protocol drivers, and SDK tools for commercial vendors in solar, wind, hydro, battery storage, and EV infrastructure:
+WireBus provides pre-mapped registers, protocol drivers, and SDK tools for commercial vendors in solar, wind, hydro, battery storage, and EV infrastructure:
 
 | Category | Commercial Vendor & Ecosystem | Supported Hardware & Protocols | Driver Module |
 |---|---|---|---|
@@ -64,7 +64,7 @@ WireBus OS provides pre-mapped registers, protocol drivers, and SDK tools for co
 
 ## 🛠️ Adding Custom Vendor Applications (Extension SDK & CLI)
 
-WireBus OS includes a modular **Vendor Extension SDK & CLI tool** allowing engineers to add custom vendor applications with auto-generated driver boilerplates:
+WireBus includes a modular **Vendor Extension SDK & CLI tool** allowing engineers to add custom vendor applications with auto-generated driver boilerplates:
 
 ### Command Line Interface (CLI):
 ```bash
@@ -80,7 +80,7 @@ This automatically registers the equipment in `config/vendor_registers.json` and
 
 ## 🧰 Core Engineering Domain Modules
 
-WireBus OS organizes open-source energy engineering tools into 5 primary domain suites:
+WireBus organizes open-source energy engineering tools into 5 primary domain suites:
 
 | Domain Category | Integrated Open-Source Tools | Key Applications |
 |---|---|---|
@@ -94,13 +94,13 @@ WireBus OS organizes open-source energy engineering tools into 5 primary domain 
 
 ## 📂 14 Functional Module Directories
 
-WireBus OS is organized into 14 functional tool directories:
+WireBus is organized into 14 functional tool directories:
 
 ```
-WireBusOS/
+WireBus/
 ├── assets/                         # Official Logo & Graphic Assets
-│   ├── wirebusos_icon.svg          # 512x512 Icon Badge
-│   └── wirebusos_horizontal_logo.svg # 900x220 Horizontal Logo
+│   ├── wirebus_icon.svg          # 512x512 Icon Badge
+│   └── wirebus_horizontal_logo.svg # 900x220 Horizontal Logo
 ├── modules/                        # 14 Functional Tool Directories
 │   ├── 01-solar-pv/                # pvlib-python, NREL SAM, PySAM, PVGIS, r.sun
 │   ├── 02-wind-energy/             # OpenFAST, FAST.Farm, QBlade, windpowerlib

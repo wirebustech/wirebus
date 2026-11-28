@@ -20,6 +20,6 @@
   </g>
 
   <!-- wordmark, right (Dark theme text) -->
-  <text x="210" y="130" font-family="'Inter', 'DejaVu Sans', Arial, sans-serif" font-weight="700" font-size="76" fill="#F8FAFC">Wire<tspan fill="#4CE293">Bus</tspan> <tspan fill="#F8FAFC" font-weight="400">OS</tspan></text>
+  <text x="210" y="130" font-family="'Inter', 'DejaVu Sans', Arial, sans-serif" font-weight="700" font-size="76" fill="#F8FAFC">Wire<tspan fill="#4CE293">Bus</tspan></text>
   <text x="212" y="168" font-family="'Inter', 'DejaVu Sans', Arial, sans-serif" font-weight="500" font-size="22" fill="#94A3B8" letter-spacing="1.5">ENERGY SYSTEMS PLATFORM</text>
 </svg>

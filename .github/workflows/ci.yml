@@ -1,4 +1,4 @@
-name: WireBus OS CI Pipeline
+name: WireBus CI Pipeline
 
 on:
   push:

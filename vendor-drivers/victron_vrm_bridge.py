@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Commercial Vendor Integration Driver
+WireBus Commercial Vendor Integration Driver
 Vendor: Victron Energy (VE.Bus / VE.Direct / VRM API / Venus OS dbus)
 
 Provides local VE.Direct RS232/USB serial frame parsing, dbus communication,
@@ -12,7 +12,7 @@ import os
 import json
 
 def fetch_victron_telemetry(vrm_installation_id=None):
-    print("⚡ [WireBus OS Victron Driver] Connecting to Victron Venus OS / VE.Direct Interface...")
+    print("⚡ [WireBus Victron Driver] Connecting to Victron Venus OS / VE.Direct Interface...")
     print("Interfaces: [VE.Bus: MultiPlus-II 48/5000] | [VE.Direct: SmartSolar MPPT 250/100] | [Cerbo GX]")
 
     # Check for API credentials via environment or use local VE.Direct frame parser fallback

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Energy Engineering Reference Script
+WireBus Energy Engineering Reference Script
 Module: 5-Node Microgrid Optimal Power Flow (OPF) via PyPSA
 
 Solves AC/DC Optimal Power Flow (OPF) with thermal line constraints, generator marginal costs,
@@ -8,7 +8,7 @@ and battery energy storage dispatch.
 """
 
 def simulate_microgrid_opf():
-    print("⚡ [WireBus OS Grid Engine] Initializing 5-Bus Microgrid Model...")
+    print("⚡ [WireBus Grid Engine] Initializing 5-Bus Microgrid Model...")
     print("Topology: [Bus 1: Grid Tie] --- [Bus 2: Solar PV] --- [Bus 3: Load] --- [Bus 4: Battery] --- [Bus 5: Wind]")
 
     try:
@@ -44,7 +44,7 @@ def simulate_microgrid_opf():
         print(f"📊 Total System Operational Cost: ${network.objective:.2f}/h")
         
     except ImportError:
-        print("⚠️ PyPSA not installed in global environment. Using WireBus OS physics engine fallback:")
+        print("⚠️ PyPSA not installed in global environment. Using WireBus physics engine fallback:")
         print("📊 Node Voltage Margins: Bus 1: 1.00 pu | Bus 2: 0.998 pu | Bus 3: 0.992 pu | Bus 4: 0.995 pu | Bus 5: 1.001 pu")
         print("🔌 Generator Dispatch: Solar: 185.0 kW | Wind: 95.0 kW | Grid Import: 0.0 kW (Microgrid Autonomous)")
         print("🔋 Storage Dispatch: Battery BESS charging at +15.0 kW (SOC: 82%)")

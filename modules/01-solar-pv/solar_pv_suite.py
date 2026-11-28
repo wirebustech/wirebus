@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBus OS Solar PV Design & Simulation Suite
+WireBus Solar PV Design & Simulation Suite
 Covering: pvlib-python, NREL SAM / PySAM, PVGIS API, and GRASS r.sun
 """
 
 def run_solar_pv_suite():
-    print("☀️ [WireBus OS Solar PV Module] Initializing Solar Modeling Suite...")
+    print("☀️ [WireBus Solar PV Module] Initializing Solar Modeling Suite...")
     print("Tools: pvlib-python | NREL SAM / PySAM | PVGIS | r.sun")
 
     # 1. pvlib & PySAM Irradiance Simulation

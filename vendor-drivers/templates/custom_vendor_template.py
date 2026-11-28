@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Custom Vendor Driver Boilerplate Template
+WireBus Custom Vendor Driver Boilerplate Template
 Vendor: __VENDOR_NAME__
 Category: __VENDOR_CATEGORY__ (Solar / Wind / Hydro / Storage / EV)
 Protocol: __VENDOR_PROTOCOL__ (ModbusTCP / ModbusRTU / CANbus / REST_API / S7comm)
@@ -17,7 +17,7 @@ class CustomVendorDriver:
         self.host = host
         self.port = port
         self.unit_id = unit_id
-        print(f"⚡ [WireBus OS Driver] Initializing {self.vendor_name} (Protocol: {self.protocol} @ {self.host}:{self.port})...")
+        print(f"⚡ [WireBus Driver] Initializing {self.vendor_name} (Protocol: {self.protocol} @ {self.host}:{self.port})...")
 
     def read_telemetry(self):
         """Reads operational telemetry from equipment registers."""

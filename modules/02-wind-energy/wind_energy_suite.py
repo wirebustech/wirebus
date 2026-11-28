@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBus OS Wind Energy Engineering Suite
+WireBus Wind Energy Engineering Suite
 Covering: OpenFAST, FAST.Farm, QBlade, and windpowerlib
 """
 
 def run_wind_energy_suite():
-    print("💨 [WireBus OS Wind Energy Module] Initializing Wind Simulation Suite...")
+    print("💨 [WireBus Wind Energy Module] Initializing Wind Simulation Suite...")
     print("Tools: OpenFAST | FAST.Farm | QBlade | windpowerlib")
 
     # 1. OpenFAST BEMT Simulation

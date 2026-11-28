@@ -1,5 +1,5 @@
 [Unit]
-Description=WireBus OS Initial Boot Setup Service
+Description=WireBus Initial Boot Setup Service
 After=network-online.target docker.service
 Wants=network-online.target
 

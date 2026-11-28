@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Commercial Vendor Integration Driver
+WireBus Commercial Vendor Integration Driver
 Vendor: LuxpowerTek (Lux Cloud / LXP Hybrid & Off-Grid Inverters)
 
 Provides local Modbus RTU (RS485) and Lux Cloud API HTTP client interfaces
@@ -12,7 +12,7 @@ import os
 import json
 
 def fetch_luxpower_telemetry(dongle_sn="BA12345678"):
-    print(f"⚡ [WireBus OS Luxpower Driver] Querying LuxpowerTek Inverter Dongle: {dongle_sn}...")
+    print(f"⚡ [WireBus Luxpower Driver] Querying LuxpowerTek Inverter Dongle: {dongle_sn}...")
     print("Models Supported: Luxpower LXP Hybrid 12k, SNA 5000, LXP-LB 5k")
 
     lux_data = {

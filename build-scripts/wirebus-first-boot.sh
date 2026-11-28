@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WireBus OS First-Boot Provisioning Script
+# WireBus First-Boot Provisioning Script
 # Executed by systemd unit (first-boot-wirebus.service) on initial boot of a fresh install
 
 set -uo pipefail
@@ -10,7 +10,7 @@ LOG_FILE="/var/log/wirebus-first-boot.log"
 mkdir -p /var/lib/wirebus /var/log/wirebus
 
 log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] [WireBus OS] $1" | tee -a "${LOG_FILE}"
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] [WireBus] $1" | tee -a "${LOG_FILE}"
 }
 
 if [[ -f "${MARKER_FILE}" ]]; then
@@ -18,7 +18,7 @@ if [[ -f "${MARKER_FILE}" ]]; then
     exit 0
 fi
 
-log "Executing initial system provisioning for WireBus OS v1.0.0 LTS..."
+log "Executing initial system provisioning for WireBus v1.0.0 LTS..."
 
 # 1. Ensure Python Virtual Environment and all 14 module dependencies are fully installed
 if [[ -d "/opt/wirebus/venv" ]]; then
@@ -28,20 +28,20 @@ if [[ -d "/opt/wirebus/venv" ]]; then
     fi
 fi
 
-# 2. Synchronize WireBus OS Modules & Examples into all user workspaces
-log "Synchronizing 14 WireBus OS energy engineering modules into user workspaces..."
+# 2. Synchronize WireBus Modules & Examples into all user workspaces
+log "Synchronizing 14 WireBus energy engineering modules into user workspaces..."
 for user_dir in /home/*; do
     if [[ -d "${user_dir}" ]]; then
         u="$(basename "${user_dir}")"
-        log "Provisioning WireBusOS-Modules for user '${u}'..."
+        log "Provisioning WireBus-Modules for user '${u}'..."
         
-        mkdir -p "${user_dir}/WireBusOS-Modules" "${user_dir}/Desktop"
+        mkdir -p "${user_dir}/WireBus-Modules" "${user_dir}/Desktop"
         if [[ -d "/opt/wirebus/modules" ]]; then
-            cp -r /opt/wirebus/modules/* "${user_dir}/WireBusOS-Modules/" 2>/dev/null || true
+            cp -r /opt/wirebus/modules/* "${user_dir}/WireBus-Modules/" 2>/dev/null || true
         fi
         if [[ -d "/opt/wirebus/examples" ]]; then
-            mkdir -p "${user_dir}/WireBusOS-Modules/examples"
-            cp -r /opt/wirebus/examples/* "${user_dir}/WireBusOS-Modules/examples/" 2>/dev/null || true
+            mkdir -p "${user_dir}/WireBus-Modules/examples"
+            cp -r /opt/wirebus/examples/* "${user_dir}/WireBus-Modules/examples/" 2>/dev/null || true
         fi
         
         # Copy desktop shortcuts to user desktop
@@ -49,7 +49,7 @@ for user_dir in /home/*; do
             cp -r /etc/skel/Desktop/* "${user_dir}/Desktop/" 2>/dev/null || true
         fi
         
-        chown -R "${u}:${u}" "${user_dir}/WireBusOS-Modules" "${user_dir}/Desktop" 2>/dev/null || true
+        chown -R "${u}:${u}" "${user_dir}/WireBus-Modules" "${user_dir}/Desktop" 2>/dev/null || true
         chmod +x "${user_dir}/Desktop/"*.desktop 2>/dev/null || true
     fi
 done

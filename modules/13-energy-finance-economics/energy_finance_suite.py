@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Energy Finance, Techno-Economics & PPA Suite
+WireBus Energy Finance, Techno-Economics & PPA Suite
 Covering: pyPPA, NREL PySAM Financials, levelisedcost, PyThermoNomics, lazard_lcoe, and OpenPyTEA
 """
 
@@ -19,7 +19,7 @@ def calculate_lcoe(capex, opex_annual, annual_gen_mwh, discount_rate, lifetime_y
     return lcoe
 
 def run_energy_finance_suite():
-    print("💰 [WireBus OS Energy Finance Module] Initializing Techno-Economic & PPA Engine...")
+    print("💰 [WireBus Energy Finance Module] Initializing Techno-Economic & PPA Engine...")
     print("Repos: pyPPA | NREL PySAM Financials | levelisedcost | PyThermoNomics | lazard_lcoe | OpenPyTEA")
 
     # Sample Solar/Wind 20MW Project Inputs

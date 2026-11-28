@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WireBus OS v1.0.0 (Initial Release) Workstation Installer Script
+# WireBus v1.0.0 (Initial Release) Workstation Installer Script
 # Supported modes: --core (default), --full, --desktop
 
 set -euo pipefail
@@ -13,7 +13,7 @@ INSTALL_DESKTOP=0
 
 show_help() {
     cat << EOF
-WireBus OS v1.0.0 (Initial Release) Workstation Installer Script
+WireBus v1.0.0 (Initial Release) Workstation Installer Script
 
 Options:
   --core       Install core energy Python libraries & essential APT dependencies (default)
@@ -53,7 +53,7 @@ parse_args() {
 }
 
 log() {
-    echo -e "\033[1;32m[WireBus OS]\033[0m $1"
+    echo -e "\033[1;32m[WireBus]\033[0m $1"
 }
 
 warn() {
@@ -61,42 +61,42 @@ warn() {
 }
 
 setup_os_branding() {
-    log "Applying WireBus OS distribution branding and system identity..."
+    log "Applying WireBus distribution branding and system identity..."
     
     # 1. /etc/os-release
     cat << 'EOF' > /etc/os-release
-NAME="WireBus OS"
+NAME="WireBus"
 VERSION="1.0.0 (Noble Numbat Base)"
-ID=wirebusos
+ID=wirebus
 ID_LIKE=ubuntu
-PRETTY_NAME="WireBus OS 1.0.0 LTS (Energy & Microgrid Engineering OS)"
+PRETTY_NAME="WireBus 1.0.0 LTS (Energy & Microgrid Engineering OS)"
 VERSION_ID="1.0.0"
 VERSION_CODENAME=noble
 UBUNTU_CODENAME=noble
-HOME_URL="https://github.com/wirebustech/WireBusOS"
-SUPPORT_URL="https://github.com/wirebustech/WireBusOS/issues"
-BUG_REPORT_URL="https://github.com/wirebustech/WireBusOS/issues"
-PRIVACY_POLICY_URL="https://github.com/wirebustech/WireBusOS"
-LOGO=wirebusos-logo
+HOME_URL="https://github.com/wirebustech/WireBus"
+SUPPORT_URL="https://github.com/wirebustech/WireBus/issues"
+BUG_REPORT_URL="https://github.com/wirebustech/WireBus/issues"
+PRIVACY_POLICY_URL="https://github.com/wirebustech/WireBus"
+LOGO=wirebus-logo
 EOF
 
     # 2. /etc/lsb-release
     cat << 'EOF' > /etc/lsb-release
-DISTRIB_ID="WireBus OS"
+DISTRIB_ID="WireBus"
 DISTRIB_RELEASE=1.0.0
 DISTRIB_CODENAME=noble
-DISTRIB_DESCRIPTION="WireBus OS 1.0.0 LTS (Energy Engineering Platform)"
+DISTRIB_DESCRIPTION="WireBus 1.0.0 LTS (Energy Engineering Platform)"
 EOF
 
     # 3. /etc/issue and /etc/issue.net
-    echo -e "WireBus OS 1.0.0 LTS \\n \\l" > /etc/issue
-    echo "WireBus OS 1.0.0 LTS" > /etc/issue.net
+    echo -e "WireBus 1.0.0 LTS \\n \\l" > /etc/issue
+    echo "WireBus 1.0.0 LTS" > /etc/issue.net
 
     # 4. Hostname
-    echo "wirebus-os" > /etc/hostname
+    echo "wirebus" > /etc/hostname
     if [[ -f "/etc/hosts" ]]; then
-        if ! grep -q "wirebus-os" /etc/hosts; then
-            echo "127.0.1.1 wirebus-os" >> /etc/hosts
+        if ! grep -q "wirebus" /etc/hosts; then
+            echo "127.0.1.1 wirebus" >> /etc/hosts
         fi
     fi
 
@@ -105,14 +105,14 @@ EOF
     cat << 'EOF' > /etc/update-motd.d/00-wirebus-header
 #!/bin/sh
 echo "============================================================"
-echo "  ⚡ WireBus OS v1.0.0 LTS - Microgrid & Energy Engineering OS"
+echo "  ⚡ WireBus v1.0.0 LTS - Microgrid & Energy Engineering OS"
 echo "  🌱 Open-Source Energy Simulation & SCADA Control Platform"
 echo "============================================================"
 EOF
     chmod +x /etc/update-motd.d/00-wirebus-header 2>/dev/null || true
     cat << 'EOF' > /etc/motd
 ============================================================
-  ⚡ WireBus OS v1.0.0 LTS - Microgrid & Energy Engineering OS
+  ⚡ WireBus v1.0.0 LTS - Microgrid & Energy Engineering OS
   🌱 Open-Source Energy Simulation & SCADA Control Platform
 ============================================================
 EOF
@@ -121,7 +121,7 @@ EOF
     mkdir -p /usr/share/applications /etc/skel/Desktop
     cat << 'EOF' > /usr/share/applications/wirebus-telemetry.desktop
 [Desktop Entry]
-Name=WireBus OS Telemetry Dashboard
+Name=WireBus Telemetry Dashboard
 Comment=Grafana & SCADA Monitoring Stack
 Exec=xdg-open http://localhost:3000
 Icon=utilities-system-monitor
@@ -136,7 +136,7 @@ EOF
         if ! grep -q "WIREBUS_HOME" /etc/skel/.bashrc; then
             cat << 'EOF' >> /etc/skel/.bashrc
 
-# WireBus OS Environment Settings
+# WireBus Environment Settings
 export WIREBUS_HOME="/opt/wirebus"
 alias python3-wirebus="/opt/wirebus/venv/bin/python3"
 EOF
@@ -145,7 +145,7 @@ EOF
 }
 
 setup_cad_repositories() {
-    log "Enabling WireBus OS universe and multiverse package repositories..."
+    log "Enabling WireBus universe and multiverse package repositories..."
     if [[ -f "/etc/apt/sources.list.d/ubuntu.sources" ]]; then
         sed -i 's/Components: main restricted/Components: main restricted universe multiverse/g' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null || true
     fi
@@ -210,7 +210,7 @@ install_apt_packages() {
 }
 
 setup_python_env() {
-    log "Configuring system-wide Python environment for WireBus OS energy modeling..."
+    log "Configuring system-wide Python environment for WireBus energy modeling..."
     local venv_dir="/opt/wirebus/venv"
     mkdir -p /opt/wirebus
     python3 -m venv "${venv_dir}"
@@ -218,7 +218,7 @@ setup_python_env() {
     log "Upgrading pip and wheel inside virtualenv..."
     "${venv_dir}/bin/pip" install --upgrade pip setuptools wheel
 
-    log "Installing WireBus OS scientific energy libraries across all 14 modules..."
+    log "Installing WireBus scientific energy libraries across all 14 modules..."
     if [[ -f "${REPO_DIR}/config/requirements-energy.txt" ]]; then
         "${venv_dir}/bin/pip" install -r "${REPO_DIR}/config/requirements-energy.txt" || warn "Some PIP dependencies failed to install."
     fi
@@ -245,7 +245,7 @@ setup_telemetry_stack() {
 }
 
 setup_first_boot_service() {
-    log "Configuring WireBus OS first-boot systemd engine..."
+    log "Configuring WireBus first-boot systemd engine..."
     mkdir -p /opt/wirebus
     cp "${REPO_DIR}/build-scripts/wirebus-first-boot.sh" /opt/wirebus/wirebus-first-boot.sh
     chmod +x /opt/wirebus/wirebus-first-boot.sh
@@ -278,7 +278,7 @@ start_live_services() {
 main() {
     parse_args "$@"
 
-    log "Starting WireBus OS Setup (Core=${INSTALL_CORE}, Full=${INSTALL_FULL})..."
+    log "Starting WireBus Setup (Core=${INSTALL_CORE}, Full=${INSTALL_FULL})..."
 
     setup_os_branding
     install_apt_packages
@@ -287,7 +287,7 @@ main() {
     setup_first_boot_service
     start_live_services
 
-    log "WireBus OS Installation Setup Complete! ⚡🌱"
+    log "WireBus Installation Setup Complete! ⚡🌱"
 }
 
 main "$@"

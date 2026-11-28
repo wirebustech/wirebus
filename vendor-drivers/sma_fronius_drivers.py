@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Commercial Vendor Integration Driver
+WireBus Commercial Vendor Integration Driver
 Vendors: SMA Solar Technology (Speedwire / Sunny Portal) & Fronius (Solar.API / Symo / Primo)
 
 Extracts high-speed Ethernet UDP multicast telemetry from SMA Speedwire inverters (Sunny Boy, Sunny Tripower)
@@ -8,7 +8,7 @@ and REST JSON endpoints from Fronius Datamanager / Symo inverters.
 """
 
 def fetch_sma_fronius_telemetry():
-    print("⚡ [WireBus OS Commercial Drivers] Initializing SMA Speedwire & Fronius Solar.API Interfaces...")
+    print("⚡ [WireBus Commercial Drivers] Initializing SMA Speedwire & Fronius Solar.API Interfaces...")
 
     # 1. SMA Speedwire Telemetry
     sma_data = {

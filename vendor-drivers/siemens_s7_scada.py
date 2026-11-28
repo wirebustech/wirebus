@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Commercial Vendor Integration Driver
+WireBus Commercial Vendor Integration Driver
 Vendor: Siemens Energy & Automation (S7-1200 / S7-1500 / Spectrum Power SCADA / WinCC)
 
 Connects to Siemens Programmable Logic Controllers (PLCs) via S7comm protocol (TCP Port 102)
@@ -9,7 +9,7 @@ and substation transformer tap changers.
 """
 
 def read_siemens_plc_db(plc_ip="192.168.1.50", db_number=10):
-    print(f"⚡ [WireBus OS Siemens S7 Driver] Connecting to Siemens S7-1500 PLC @ {plc_ip}:102...")
+    print(f"⚡ [WireBus Siemens S7 Driver] Connecting to Siemens S7-1500 PLC @ {plc_ip}:102...")
     print("SCADA Ecosystem: Siemens Spectrum Power / WinCC / S7comm Protocol")
 
     # Try importing snap7 if available, else run S7comm simulation fallback

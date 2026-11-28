@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBus OS Linux Foundation Energy (LF Energy) Suite
+WireBus Linux Foundation Energy (LF Energy) Suite
 Covering: GridAPPS-D, OpenSTEF, PowerGridModel, OperatorFabric, Assume, and openEEmeter
 """
 
 def run_lf_energy_suite():
-    print("⚡ [WireBus OS LF Energy Module] Initializing Linux Foundation Energy Suite...")
+    print("⚡ [WireBus LF Energy Module] Initializing Linux Foundation Energy Suite...")
     print("Projects: GridAPPS-D | OpenSTEF | PowerGridModel | OperatorFabric | Assume | openEEmeter")
 
     # 1. PowerGridModel High-Speed Calculation

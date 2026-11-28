@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBus OS Scientific Data Science Base Suite
+WireBus Scientific Data Science Base Suite
 Covering: NumPy, pandas, SciPy, matplotlib, seaborn, and JupyterLab
 """
 
 def run_datascience_suite():
-    print("🧪 [WireBus OS Data Science Base] Checking Scientific Stack...")
+    print("🧪 [WireBus Data Science Base] Checking Scientific Stack...")
 
     try:
         import numpy as np

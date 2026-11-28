@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBus OS Battery & Energy Storage Suite
+WireBus Battery & Energy Storage Suite
 Covering: PyBaMM and OpenEMS
 """
 
 def run_battery_storage_suite():
-    print("🔋 [WireBus OS Battery Module] Initializing Electrochemical & BESS Suite...")
+    print("🔋 [WireBus Battery Module] Initializing Electrochemical & BESS Suite...")
     print("Tools: PyBaMM | OpenEMS")
 
     # 1. PyBaMM Single Particle Model

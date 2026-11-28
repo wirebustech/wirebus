@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-WireBus OS Vendor Extension SDK & CLI Manager
+WireBus Vendor Extension SDK & CLI Manager
 Usage:
   python3 vendor-drivers/vendor_registry.py list
   python3 vendor-drivers/vendor_registry.py add --name "HydroTech" --category "hydro" --protocol "ModbusTCP"
@@ -20,7 +20,7 @@ def load_registry():
     if os.path.exists(REGISTRY_FILE):
         with open(REGISTRY_FILE, "r") as f:
             return json.load(f)
-    return {"system": "WireBus OS Registry", "vendors": []}
+    return {"system": "WireBus Registry", "vendors": []}
 
 def save_registry(data):
     with open(REGISTRY_FILE, "w") as f:
@@ -29,7 +29,7 @@ def save_registry(data):
 def list_vendors():
     reg = load_registry()
     print("================================================----------------------")
-    print(f"⚡ WireBus OS Vendor Registry — Total Registered Vendors: {len(reg.get('vendors', []))}")
+    print(f"⚡ WireBus Vendor Registry — Total Registered Vendors: {len(reg.get('vendors', []))}")
     print("================================================----------------------")
     print(f"{'VENDOR NAME':<26} | {'CATEGORY':<10} | {'ECOSYSTEM / PROTOCOL'}")
     print("----------------------------------------------------------------------")
@@ -77,7 +77,7 @@ def add_vendor(name, category, protocol, devices):
         print(f"📄 Created Driver Boilerplate: vendor-drivers/{safe_filename}")
 
 def main():
-    parser = argparse.ArgumentParser(description="WireBus OS Vendor Extension CLI Manager")
+    parser = argparse.ArgumentParser(description="WireBus Vendor Extension CLI Manager")
     subparsers = parser.add_subparsers(dest="command")
 
     subparsers.add_parser("list", help="List all registered vendors")

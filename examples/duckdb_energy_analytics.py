@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-WireBus OS Analytical Energy Data Engine Example (DuckDB & PostgreSQL Integration)
+WireBus Analytical Energy Data Engine Example (DuckDB & PostgreSQL Integration)
 Demonstrates high-performance in-process SQL analysis of microgrid power feeds.
 """
 
 import sys
 
 def run_duckdb_analytics():
-    print("⚡ [WireBus OS Data Engine] Initializing DuckDB Energy Analytics...")
+    print("⚡ [WireBus Data Engine] Initializing DuckDB Energy Analytics...")
     try:
         import duckdb
         conn = duckdb.connect(database=":memory:")

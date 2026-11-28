@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-WireBus OS EV Charging Infrastructure & Protocol Suite
+WireBus EV Charging Infrastructure & Protocol Suite
 Covering: EVerest Core and OpenEVSE (OCPP 1.6J / 2.0.1)
 """
 
 def run_ev_charging_suite():
-    print("🔌 [WireBus OS EV Charging Module] Initializing EV Infrastructure Suite...")
+    print("🔌 [WireBus EV Charging Module] Initializing EV Infrastructure Suite...")
     print("Tools: EVerest Core | OpenEVSE")
 
     ev_session = {
