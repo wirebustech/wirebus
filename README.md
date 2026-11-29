@@ -220,3 +220,24 @@ wirebus/
 
 Licensed under the [MIT License](LICENSE).
 
+---
+
+## 🏷️ Releases, Versioning & Team Development Governance
+
+WireBus uses **Semantic Versioning 2.0.0** (`VERSION` + `CHANGELOG.md`), dedicated per-release sections under [`releases/`](releases/README.md) (`v1.0.0`, `v1.1.0`), and a mandatory **Final Verification Gate** before commits and pushes are accepted by administrators:
+
+```bash
+# 1. Onboard as a developer (activates .githooks/pre-commit, commit-msg, pre-push)
+make setup
+
+# 2. Run the mandatory Final Verification Gate before pushing / opening a PR
+make verify
+
+# 3. Check SemVer & release manifest synchronization
+make release-check
+```
+
+- **Release Directory:** [`releases/README.md`](releases/README.md) | [`releases/v1.1.0/RELEASE_NOTES.md`](releases/v1.1.0/RELEASE_NOTES.md) | [`CHANGELOG.md`](CHANGELOG.md)
+- **Developer Guide & Branching Policy:** [`CONTRIBUTING.md`](CONTRIBUTING.md) | [`SECURITY.md`](SECURITY.md)
+- **Administrator Governance:** `.github/CODEOWNERS`, `.github/workflows/ci.yml` (`Final Verification Gate`), `.github/workflows/pr-governance.yml`, `.github/workflows/release.yml`, and `scripts/configure_github_governance.py`.
+

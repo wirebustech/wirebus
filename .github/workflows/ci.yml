@@ -2,12 +2,16 @@ name: WireBus CI Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, "release/**", develop ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, "release/**", develop ]
+
+permissions:
+  contents: read
 
 jobs:
-  validate-wirebus:
+  final-verification-gate:
+    name: Final Verification Gate
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -26,33 +30,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy scipy mypy pytest
 
-      - name: Check Shell Script Syntax
+      - name: Run Mandatory Final Verification Gate
         run: |
-          bash -n build-scripts/install-wirebus.sh
-          bash -n build-scripts/wirebus-first-boot.sh
-          bash -n scripts/system_provisioning_check.sh
-
-      - name: Static Type Check (mypy)
-        run: |
-          mypy --ignore-missing-imports modules/*/*.py scripts/*.py vendor-drivers/*.py examples/*.py tests/*.py
-
-      - name: Run Physics, Billing & Protocol Regression Tests
-        run: |
-          pytest -v tests/
+          python scripts/verify_before_push.py
 
       - name: Benchmark All 30 Functional Modules & 11 Examples
         run: |
           python scripts/wirebus_cli.py benchmark
           python scripts/wirebus_cli.py examples --quiet
-
-      - name: Validate SCADA Maps, Catalog & Provisioning
-        run: |
-          python scripts/scada_health_check.py
-          python -c "import json; json.load(open('config/github_module_catalog.json'))"
-
-      - name: Validate Website JS Syntax
-        run: |
-          node --check website/app.js
 
       - name: Validate Docker Compose Manifest
         env:

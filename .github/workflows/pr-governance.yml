@@ -1,0 +1,41 @@
+name: WireBus PR Governance
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-policy:
+    name: PR Title & Governance Policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate Conventional Commit PR Title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - << 'EOF'
+          import os, re, sys
+          title = os.environ["PR_TITLE"].strip()
+          pattern = r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|release)(\([a-z0-9._-]+\))?!?: .{3,}"
+          if not re.match(pattern, title):
+              print(f"❌ PR title must follow Conventional Commits: '{title}'", file=sys.stderr)
+              sys.exit(1)
+          print(f"✅ Valid Conventional Commit PR title: {title}")
+          EOF
+
+      - name: Verify No Forbidden Secret Files in PR Diff
+        run: |
+          CHANGED="$(git diff --name-only origin/${{ github.base_ref }}...HEAD)"
+          if echo "${CHANGED}" | grep -qE '(^|/)\.env$|id_rsa|id_ed25519|credentials\.json$'; then
+            echo "❌ Forbidden secret/credential file detected in PR diff!" >&2
+            exit 1
+          fi
+          echo "✅ PR diff clean of forbidden secret files."

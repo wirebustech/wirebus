@@ -1,0 +1,28 @@
+name: Feature or New Energy Module Proposal
+description: Propose a new functional energy module, vendor driver, or distro capability
+title: "feat(<domain>): "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Target Area
+      options:
+        - New Functional Module (modules/)
+        - Vendor Hardware Driver (vendor-drivers/)
+        - Homeowner Metering & Billing
+        - SCADA / Docker / Hardware Profile
+        - CLI / Workbench / Governance
+    validations:
+      required: true
+  - type: textarea
+    id: upstream
+    attributes:
+      label: Upstream Open-Source GitHub Projects (if applicable)
+      placeholder: "Links to relevant open-source repos and standards..."
+  - type: textarea
+    id: specification
+    attributes:
+      label: Engineering Specification & Expected JSON Outputs
+    validations:
+      required: true

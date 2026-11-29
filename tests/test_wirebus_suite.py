@@ -202,6 +202,14 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_release_manager_and_secret_scanner(self) -> None:
+        rm = load_module_from_path("wb_release_mgr", "scripts/release_manager.py")
+        self.assertEqual(rm.check_version_consistency(), [])
+
+        vp = load_module_from_path("wb_verify_push", "scripts/verify_before_push.py")
+        sec_ok, _ = vp.scan_tracked_for_secrets()
+        self.assertTrue(sec_ok)
+
 
 if __name__ == "__main__":
     unittest.main()

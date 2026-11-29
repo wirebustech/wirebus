@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# WireBus Git Commit-Msg Hook — Enforces Conventional Commits for automated changelog & versioning
+set -euo pipefail
+
+COMMIT_MSG_FILE="$1"
+FIRST_LINE="$(head -n 1 "${COMMIT_MSG_FILE}")"
+
+# Allow merge/revert commits automatically
+if [[ "${FIRST_LINE}" =~ ^(Merge|Revert) ]]; then
+    exit 0
+fi
+
+PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|release)(\([a-z0-9._-]+\))?!?: .{3,}'
+if [[ ! "${FIRST_LINE}" =~ ${PATTERN} ]]; then
+    echo "❌ [WireBus Commit Policy] Commit message must follow Conventional Commits:" >&2
+    echo "   <type>(optional-scope): <short description>" >&2
+    echo "   Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, release" >&2
+    echo "   Received: '${FIRST_LINE}'" >&2
+    exit 1
+fi

@@ -1,0 +1,13 @@
+# WireBus Code Owners — Administrator Review Required Before Merge to `main`
+# GitHub Branch Protection uses this file to require administrator sign-off.
+
+*                               @wirebustech
+/.github/                       @wirebustech
+/releases/                      @wirebustech
+/VERSION                        @wirebustech
+/CHANGELOG.md                   @wirebustech
+/build-scripts/                 @wirebustech
+/config/                        @wirebustech
+/scripts/verify_before_push.py  @wirebustech
+/scripts/release_manager.py     @wirebustech
+/scripts/wirebus_workbench.py   @wirebustech

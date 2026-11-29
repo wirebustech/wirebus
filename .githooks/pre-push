@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# WireBus Git Pre-Push Hook — Runs Full Final Verification Gate before pushing to remote
+set -euo pipefail
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+exec python3 "${REPO_ROOT}/scripts/verify_before_push.py"

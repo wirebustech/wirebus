@@ -1,0 +1,58 @@
+name: WireBus Automated Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    name: Verify & Publish WireBus Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Core Scientific & QA Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy mypy pytest
+
+      - name: Verify Tag Matches Canonical VERSION File
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="$(tr -d '[:space:]' < VERSION)"
+          if [[ "${TAG}" != "v${VER}" ]]; then
+            echo "❌ Git tag '${TAG}' does not match VERSION ('v${VER}')" >&2
+            exit 1
+          fi
+          echo "✅ Tag ${TAG} matches VERSION ${VER}."
+
+      - name: Run Mandatory Final Verification Gate Before Release
+        run: |
+          python scripts/verify_before_push.py
+
+      - name: Package Release Archive & SHA256 Checksums
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="wirebus-${TAG}/" -o "dist/wirebus-${TAG}.tar.gz" HEAD
+          cp "releases/${TAG}/manifest.json" "dist/wirebus-${TAG}-manifest.json"
+          (cd dist && sha256sum "wirebus-${TAG}.tar.gz" "wirebus-${TAG}-manifest.json" > "wirebus-${TAG}-SHA256SUMS.txt")
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: WireBus ${{ github.ref_name }} LTS
+          body_path: releases/${{ github.ref_name }}/RELEASE_NOTES.md
+          files: |
+            dist/wirebus-${{ github.ref_name }}.tar.gz
+            dist/wirebus-${{ github.ref_name }}-manifest.json
+            dist/wirebus-${{ github.ref_name }}-SHA256SUMS.txt
