@@ -325,6 +325,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub.add_parser("doctor", help="Check Python environment and installed energy libraries")
     sub.add_parser("benchmark", help="Benchmark execution time across all module suites")
 
+    p_gui = sub.add_parser("gui", help="Launch WireBus Engineering Studio modern localhost GUI")
+    p_gui.add_argument("--port", type=int, default=8765, help="Localhost port (default: 8765)")
+    p_gui.add_argument("--open", action="store_true", help="Open Studio automatically in browser")
+
     args = parser.parse_args(argv)
     if args.command == "list":
         return cmd_list()
@@ -353,6 +357,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_doctor()
     if args.command == "benchmark":
         return cmd_benchmark()
+    if args.command == "gui":
+        wb_path = REPO_ROOT / "scripts" / "wirebus_workbench.py"
+        spec = importlib.util.spec_from_file_location("wirebus_wb_cli", str(wb_path))
+        if spec is None or spec.loader is None:
+            print("❌ Unable to load scripts/wirebus_workbench.py", file=sys.stderr)
+            return 1
+        wb = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wb)
+        gui_argv = ["--port", str(args.port)] + (["--open"] if args.open else [])
+        return int(wb.main(gui_argv))
     return 0
 
 

@@ -1,4 +1,4 @@
-.PHONY: setup verify verify-fast test typecheck benchmark examples scada-check release-check workbench
+.PHONY: setup verify verify-fast test typecheck benchmark examples scada-check release-check workbench gui
 
 PYTHON ?= python3
 
@@ -31,3 +31,6 @@ release-check:
 
 workbench:
 	$(PYTHON) scripts/wirebus_workbench.py --port 8765
+
+gui:
+	$(PYTHON) scripts/wirebus_workbench.py --port 8765 --open

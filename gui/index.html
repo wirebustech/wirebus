@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WireBus Studio — Energy Systems &amp; SCADA Control Center</title>
+  <link rel="icon" type="image/svg+xml" href="/api/asset/wirebus_icon.svg">
+  <link rel="stylesheet" href="/studio.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/api/asset/wirebus_icon.svg" alt="WireBus" class="brand-icon">
+        <div>
+          <div class="brand-title">WireBus Studio <span class="badge-ver" id="ver-badge">v1.1.0 LTS</span></div>
+          <div class="brand-sub">Unified UI &amp; CLI Control Center · Localhost Secured (127.0.0.1)</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input id="global-search" type="search" placeholder="Search 31 modules, 11 examples, 5 drivers... (Ctrl+K)" autocomplete="off" aria-label="Search modules and scripts">
+        <kbd class="kbd-hint">Ctrl+K</kbd>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="role-pills" role="group" aria-label="Workspace View">
+          <button type="button" class="nav-tab active" data-view="catalog">Catalog</button>
+          <button type="button" class="nav-tab" data-view="studio">Execution Studio</button>
+          <button type="button" class="nav-tab" data-view="comms">Ports &amp; Bus</button>
+          <button type="button" class="nav-tab" data-view="history">History</button>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn" title="Toggle Dark / Light Theme">☀ / ☾</button>
+      </div>
+    </header>
+
+    <!-- Quick Stats Banner -->
+    <section class="stats-strip" aria-label="Platform Summary">
+      <div class="stat-pill"><span class="stat-dot green"></span><span id="stat-modules">31 Modules</span></div>
+      <div class="stat-pill"><span class="stat-dot cyan"></span><span id="stat-examples">11 Examples</span></div>
+      <div class="stat-pill"><span class="stat-dot gold"></span><span id="stat-drivers">5 Vendor Drivers</span></div>
+      <div class="stat-pill"><span class="stat-dot violet"></span><span id="stat-protocols">24 Protocols · 15 Ports</span></div>
+      <div class="stat-spacer"></div>
+      <button type="button" id="btn-run-all" class="btn-primary-sm">▶ Benchmark All 31 Modules</button>
+    </section>
+
+    <!-- Main Workspace Views -->
+    <main class="workspace">
+      <!-- VIEW 1: VISUAL CATALOG -->
+      <section id="view-catalog" class="view-pane active">
+        <div class="filter-bar" id="category-filters" role="tablist" aria-label="Domain Filters"></div>
+        <div class="catalog-meta">
+          <span id="catalog-count">Loading catalog...</span>
+          <span class="hint-text">Click any card to inspect &amp; run, or star ★ to pin favorites.</span>
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </section>
+
+      <!-- VIEW 2: EXECUTION STUDIO (DUAL UI + CLI VIEW) -->
+      <section id="view-studio" class="view-pane">
+        <div class="studio-layout">
+          <aside class="studio-sidebar">
+            <div class="sidebar-head">
+              <h3>Quick Launcher</h3>
+              <span id="sidebar-count" class="muted">0 items</span>
+            </div>
+            <div id="studio-list" class="studio-list"></div>
+          </aside>
+
+          <div class="studio-main">
+            <div class="target-header">
+              <div class="target-identity">
+                <img id="active-logo" src="/api/asset/wirebus_icon.svg" alt="Active Target Logo" class="active-logo">
+                <div>
+                  <h2 id="active-title">Select a Module, Example, or Driver</h2>
+                  <div class="target-meta" id="active-meta">Choose any item from the Catalog or Quick Launcher to execute live physics, telemetry, or protocol validation.</div>
+                </div>
+              </div>
+              <div class="target-controls">
+                <button type="button" id="btn-fav-active" class="btn-ghost" title="Pin to Favorites">☆ Pin</button>
+                <button type="button" id="btn-run-active" class="btn-primary">▶ Run Live</button>
+              </div>
+            </div>
+
+            <!-- CLI Mirror Strip (Bridges UI <-> CLI seamlessly) -->
+            <div class="cli-strip">
+              <span class="cli-label">CLI Equivalent</span>
+              <code id="cli-command" class="cli-code">python3 scripts/wirebus_cli.py list</code>
+              <button type="button" id="btn-copy-cli" class="btn-ghost-sm">Copy CLI</button>
+              <button type="button" id="btn-download-json" class="btn-ghost-sm">Export JSON</button>
+            </div>
+
+            <div class="run-banner" id="run-status-banner">Ready — select a module or script and click Run Live.</div>
+
+            <!-- Auto-Parsed KPI Cards -->
+            <div id="kpi-grid" class="kpi-grid"></div>
+
+            <!-- Output Tabs -->
+            <div class="output-tabs">
+              <button type="button" class="out-tab active" data-out="visual">Visual Metrics &amp; Chart</button>
+              <button type="button" class="out-tab" data-out="table">Structured Table</button>
+              <button type="button" class="out-tab" data-out="json">Raw JSON / Stdout</button>
+            </div>
+
+            <div id="out-visual" class="out-panel active">
+              <div id="chart-container" class="chart-box"></div>
+            </div>
+            <div id="out-table" class="out-panel">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Metric / Field</th><th>Value</th></tr>
+                  </thead>
+                  <tbody id="kv-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div id="out-json" class="out-panel">
+              <pre id="raw-json-pre" class="code-pre">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PORTS & UNIVERSAL PROTOCOL BUS -->
+      <section id="view-comms" class="view-pane">
+        <div class="comms-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Universal Protocol Transmitter &amp; Frame Tester</h3>
+              <span class="muted">Works with ALL 31 modules, 5 drivers &amp; 11 examples</span>
+            </div>
+            <form id="publish-form" class="form-stack">
+              <label class="field-label">
+                <span>Source Module / Driver / Script</span>
+                <select id="pub-target" class="input-ctrl"></select>
+              </label>
+              <div class="form-row-2">
+                <label class="field-label">
+                  <span>Wire Protocol (24 Supported)</span>
+                  <select id="pub-protocol" class="input-ctrl"></select>
+                </label>
+                <label class="field-label">
+                  <span>Baud Rate (RS-485 / HART / Serial)</span>
+                  <select id="pub-baud" class="input-ctrl">
+                    <option value="1200">1200 bps (HART FSK)</option>
+                    <option value="9600" selected>9600 bps (RS-485 Modbus)</option>
+                    <option value="19200">19200 bps (VE.Direct)</option>
+                    <option value="115200">115200 bps (DSMR P1 / UART)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field-label">
+                <span>Target Endpoint URI (dry-run, localhost mqtt://, hart-ip://, tcp://, udp://, /dev/wirebus-*)</span>
+                <input id="pub-endpoint" class="input-ctrl" type="text" value="dry-run" placeholder="mqtt://127.0.0.1:1883/wirebus/live">
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">📡 Encode &amp; Transmit</button>
+                <button type="button" id="btn-refresh-ports" class="btn-ghost">↻ Refresh Linux Ports</button>
+              </div>
+            </form>
+            <div class="cli-strip compact">
+              <span class="cli-label">CLI</span>
+              <code id="pub-cli-preview" class="cli-code">python3 scripts/wirebus_connect.py send 27 --protocol mqtt --endpoint dry-run</code>
+            </div>
+            <pre id="pub-result-pre" class="code-pre compact">Select a source, protocol, and endpoint to encode/transmit live frames.</pre>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Live Linux Host Physical Ports &amp; Hardware HAL</h3>
+              <span class="muted">RJ45 · RS-485/422/232 · HART · CAN · BLE · I2C/SPI/1-Wire</span>
+            </div>
+            <div id="live-ports-box" class="ports-live-grid"></div>
+            <h4 class="subhead">Full Physical Port &amp; Bus Catalog (15 Port Classes)</h4>
+            <div id="port-catalog-box" class="port-catalog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: EXECUTION HISTORY -->
+      <section id="view-history" class="view-pane">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>Session Run History &amp; Batch Benchmark Log</h3>
+            <button type="button" id="btn-clear-history" class="btn-ghost-sm">Clear Log</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Time</th><th>Target</th><th>Kind</th><th>Status</th><th>Elapsed</th><th>Action</th></tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script nonce="__CSP_NONCE__">
+    window.__WIREBUS_TOKEN__ = __AUTH_TOKEN_JSON__;
+  </script>
+  <script src="/studio.js" defer></script>
+</body>
+</html>

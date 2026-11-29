@@ -148,14 +148,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         failures += 1
         print(f"   {out}", file=sys.stderr)
 
-    # 5. Website JS Syntax Check
+    # 5. Website & Studio GUI JS Syntax Check
     node_bin = shutil.which("node")
     if node_bin:
-        ok, ms, out = run_step("Node JS Check", [node_bin, "--check", "website/app.js"])
-        print(f"[{'PASS ✅' if ok else 'FAIL ❌'}] Frontend JS Syntax (website/app.js)({ms:7.1f} ms)")
-        if not ok:
+        js_files = [f for f in ("website/app.js", "gui/studio.js") if (REPO_ROOT / f).is_file()]
+        js_ok = True
+        js_err = ""
+        t0 = time.perf_counter()
+        for js in js_files:
+            ok_j, _, det_j = run_step(js, [node_bin, "--check", js])
+            if not ok_j:
+                js_ok = False
+                js_err += f"{js}: {det_j}\n"
+        js_ms = (time.perf_counter() - t0) * 1000.0
+        print(f"[{'PASS ✅' if js_ok else 'FAIL ❌'}] Frontend JS Syntax ({len(js_files)} files)      ({js_ms:7.1f} ms)")
+        if not js_ok:
             failures += 1
-            print(f"   {out}", file=sys.stderr)
+            print(f"   {js_err}", file=sys.stderr)
 
     if not args.fast:
         # 6. Static Type Check (mypy)

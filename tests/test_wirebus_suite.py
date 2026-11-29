@@ -370,6 +370,63 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as bad_logo:
                 urllib.request.urlopen(f"http://127.0.0.1:{port}/api/logo/../etc/passwd", timeout=5)
             self.assertEqual(bad_logo.exception.code, 404)
+
+            # 6. Studio GUI assets, unified /api/catalog (47 items), inherited script logo, driver /api/run, /api/ports & SSRF-protected /api/publish
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as home_resp:
+                self.assertIn(b"WireBus Studio", home_resp.read())
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/studio.js", timeout=5) as js_resp:
+                self.assertIn("javascript", js_resp.headers.get("Content-Type", ""))
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/script-logo/pvlib_irradiance", timeout=5) as sl_resp:
+                self.assertEqual(sl_resp.status, 200)
+
+            cat_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/catalog",
+                headers={"Authorization": f"Bearer {test_token}"},
+            )
+            with urllib.request.urlopen(cat_req, timeout=5) as cat_resp:
+                cat = json.loads(cat_resp.read().decode("utf-8"))
+                self.assertEqual(cat["counts"]["modules"], 31)
+                self.assertEqual(cat["counts"]["examples"], 11)
+                self.assertEqual(cat["counts"]["drivers"], 5)
+
+            drv_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/run",
+                data=json.dumps({"target": "victron_vrm_bridge", "kind": "driver"}).encode("utf-8"),
+                method="POST",
+                headers={"Authorization": f"Bearer {test_token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(drv_req, timeout=15) as drv_resp:
+                drv_body = json.loads(drv_resp.read().decode("utf-8"))
+                self.assertTrue(drv_body["data"]["checksum_valid"])
+
+            ports_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/ports",
+                headers={"Authorization": f"Bearer {test_token}"},
+            )
+            with urllib.request.urlopen(ports_req, timeout=5) as ports_resp:
+                pdata = json.loads(ports_resp.read().decode("utf-8"))
+                self.assertIn("hart", pdata["protocols"])
+                self.assertIn("mqtt", pdata["protocols"])
+
+            pub_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/publish",
+                data=json.dumps({"target": "27", "protocol": "hart-ip", "endpoint": "dry-run"}).encode("utf-8"),
+                method="POST",
+                headers={"Authorization": f"Bearer {test_token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(pub_req, timeout=15) as pub_resp:
+                pub_body = json.loads(pub_resp.read().decode("utf-8"))
+                self.assertEqual(pub_body["succeeded"], 1)
+
+            ssrf_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/publish",
+                data=json.dumps({"target": "27", "protocol": "mqtt", "endpoint": "http://169.254.169.254/latest/meta-data/"}).encode("utf-8"),
+                method="POST",
+                headers={"Authorization": f"Bearer {test_token}", "Content-Type": "application/json"},
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ssrf_ctx:
+                urllib.request.urlopen(ssrf_req, timeout=5)
+            self.assertEqual(ssrf_ctx.exception.code, 400)
         finally:
             srv.shutdown()
             srv.server_close()

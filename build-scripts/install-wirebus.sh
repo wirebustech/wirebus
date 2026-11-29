@@ -223,14 +223,33 @@ setup_python_env() {
         "${venv_dir}/bin/pip" install -r "${REPO_DIR}/config/requirements-energy.txt" || warn "Some PIP dependencies failed to install."
     fi
 
-    # Install system CLI helper into /opt/wirebus and /usr/local/bin
+    # Install system CLI & GUI helpers into /opt/wirebus and /usr/local/bin
     if [[ -d "${REPO_DIR}/scripts" ]]; then
         mkdir -p /opt/wirebus/scripts
         cp -r "${REPO_DIR}/scripts/"* /opt/wirebus/scripts/ 2>/dev/null || true
-        chmod +x /opt/wirebus/scripts/wirebus_cli.py /opt/wirebus/scripts/wirebus_connect.py /opt/wirebus/scripts/scada_health_check.py /opt/wirebus/scripts/system_provisioning_check.sh 2>/dev/null || true
+        chmod +x /opt/wirebus/scripts/wirebus_cli.py /opt/wirebus/scripts/wirebus_connect.py /opt/wirebus/scripts/wirebus_workbench.py /opt/wirebus/scripts/wirebus_logos.py /opt/wirebus/scripts/scada_health_check.py /opt/wirebus/scripts/system_provisioning_check.sh 2>/dev/null || true
         ln -sf /opt/wirebus/scripts/wirebus_cli.py /usr/local/bin/wirebus-cli 2>/dev/null || true
         ln -sf /opt/wirebus/scripts/wirebus_connect.py /usr/local/bin/wirebus-connect 2>/dev/null || true
+        ln -sf /opt/wirebus/scripts/wirebus_workbench.py /usr/local/bin/wirebus-gui 2>/dev/null || true
     fi
+    if [[ -d "${REPO_DIR}/gui" ]]; then
+        mkdir -p /opt/wirebus/gui
+        cp -r "${REPO_DIR}/gui/"* /opt/wirebus/gui/ 2>/dev/null || true
+    fi
+    if [[ -d "${REPO_DIR}/assets" ]]; then
+        mkdir -p /opt/wirebus/assets
+        cp -r "${REPO_DIR}/assets/"* /opt/wirebus/assets/ 2>/dev/null || true
+    fi
+    cat << 'EOF' > /usr/share/applications/wirebus-studio.desktop 2>/dev/null || true
+[Desktop Entry]
+Name=WireBus Engineering Studio
+Comment=Modern Localhost GUI for all 31 Energy Modules, Scripts, Drivers & Protocols
+Exec=/usr/local/bin/wirebus-gui --open
+Icon=/opt/wirebus/assets/wirebus_icon.svg
+Terminal=false
+Type=Application
+Categories=Development;Engineering;Science;
+EOF
 
     # Create system-wide symlink for python3-wirebus
     ln -sf "${venv_dir}/bin/python3" /usr/local/bin/python3-wirebus

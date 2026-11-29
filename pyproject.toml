@@ -39,6 +39,8 @@ protocols = [
 [project.scripts]
 wirebus = "scripts.wirebus_cli:main"
 wirebus-connect = "scripts.wirebus_connect:main"
+wirebus-gui = "scripts.wirebus_workbench:main"
+wirebus-logos = "scripts.wirebus_logos:main"
 
 [tool.setuptools]
 packages = ["scripts"]
