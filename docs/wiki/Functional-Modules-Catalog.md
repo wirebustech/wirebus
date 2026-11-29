@@ -5,7 +5,7 @@ All **31 functional modules** run live numerical physics, optimization, SQL tele
 | # | Module Directory | Core Capabilities & Upstream Projects |
 |---|---|---|
 | 01 | `01-solar-pv` | Clear-sky solar geometry, POA tilted irradiance, NOCT derating (`pvlib`, PySAM, PVGIS) |
-| 02 | `02-wind-energy` | Hub-height wind shear, Weibull PDF AEP integration (`OpenFAST`, `windpowerlib`, QBlade) |
+| 02 | `02-wind-energy` | Hub-height wind shear, Weibull AEP + **Continuum** Terrain Exposure/SRDH, MCP, Jensen RSS wakes & IEC P50–P99 Monte Carlo (`Continuum`, `OpenFAST`, `windpowerlib`, QBlade) |
 | 03 | `03-microgrid-energy-systems` | 5-bus DC-OPF via SciPy HiGHS (`OpenDSS`, `pandapower`, `PyPSA`, `PowerModels.jl`, `ANDES`) |
 | 04 | `04-battery-storage` | 1-RC Thevenin ECM discharge + Arrhenius SEI aging (`PyBaMM`, `OpenEMS`) |
 | 05 | `05-building-energy` | Envelope UA + HDD/CDD + SHGC thermal model & ASHRAE 90.1 EUI (`EnergyPlus`, `OpenStudio`) |

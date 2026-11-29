@@ -1,6 +1,14 @@
 {
-  "catalog": "WireBus Curated GitHub Open-Source Energy Modules (Modules 21-30)",
+  "catalog": "WireBus Curated GitHub Open-Source Energy Modules",
   "modules": [
+    {
+      "module": "02-wind-energy",
+      "domain": "wind-resource-assessment",
+      "script": "modules/02-wind-energy/wind_energy_suite.py",
+      "github_repositories": [
+        { "repo": "One-Source-Energy-Solutions/Continuum", "url": "https://github.com/One-Source-Energy-Solutions/Continuum", "role": "Open-source terrain wind flow (Exposure/SRDH), MCP, wake & IEC Monte Carlo exceedance wind resource assessment" }
+      ]
+    },
     {
       "module": "21-sector-coupled-energy-systems",
       "domain": "energy-systems",

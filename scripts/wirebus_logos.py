@@ -335,6 +335,16 @@ UPSTREAM_SCRIPT_REPOS: Dict[str, Dict[str, Any]] = {
         ],
         "fallback": ("OPENFAST", "wind", "#4CE293", "#38BDF8", "WIND TURBINE SIM"),
     },
+    "examples/continuum_wind_resource_assessment.py": {
+        "repo": "One-Source-Energy-Solutions/Continuum",
+        "owner": "One-Source-Energy-Solutions",
+        "candidates": [
+            "https://raw.githubusercontent.com/One-Source-Energy-Solutions/Continuum/main/Continuum/Properties/Continuum%20full%20logo.png",
+            "https://raw.githubusercontent.com/One-Source-Energy-Solutions/Continuum/master/Continuum/Properties/Continuum%20full%20logo.png",
+            "https://avatars.githubusercontent.com/One-Source-Energy-Solutions",
+        ],
+        "fallback": ("CONTINUUM", "wind", "#38BDF8", "#4CE293", "WIND RESOURCE WRA"),
+    },
     "examples/pypsa_powerflow.py": {
         "repo": "PyPSA/PyPSA",
         "owner": "PyPSA",

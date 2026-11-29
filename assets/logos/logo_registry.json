@@ -283,6 +283,15 @@
     }
   },
   "scripts": {
+    "examples/continuum_wind_resource_assessment.py": {
+      "script": "examples/continuum_wind_resource_assessment.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "One-Source-Energy-Solutions/Continuum",
+      "upstream_url": "https://github.com/One-Source-Energy-Solutions/Continuum",
+      "logo_path": "assets/logos/upstream/one-source-energy-solutions_continuum.png",
+      "fallback_logo_path": "assets/logos/scripts/continuum_wind_resource_assessment.svg"
+    },
     "examples/duckdb_energy_analytics.py": {
       "script": "examples/duckdb_energy_analytics.py",
       "category": "examples",

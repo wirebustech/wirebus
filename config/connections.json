@@ -61,6 +61,16 @@
       "port_uri": "loopback://tcp",
       "baudrate": 115200,
       "description": "Probabilistic AI Forecast routed via OpenADR 3.0 into VPP Demand Response (Module 18)"
+    },
+    {
+      "id": "continuum-wind-to-markets-mqtt",
+      "source": "02-wind-energy",
+      "destination": "28-energy-markets-bess-stacking",
+      "protocol": "mqtt",
+      "connection_type": "rj45-ethernet",
+      "port_uri": "loopback://tcp",
+      "baudrate": 115200,
+      "description": "Continuum wind resource & P50/P90 yield telemetry routed via MQTT into Wholesale Markets & BESS Stacking (Module 28)"
     }
   ]
 }

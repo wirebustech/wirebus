@@ -10,9 +10,11 @@ jupyterlab>=4.0.0
 pvlib>=0.10.0
 NREL-PySAM>=3.0.0
 
-# Wind Energy Modeling (Module 02)
+# Wind Energy Modeling & Continuum ERA5 Reanalysis (Module 02)
 windpowerlib>=0.2.2
 openfast-io>=1.0.0
+xarray>=2024.1.0
+zarr>=2.16.0
 
 # Energy System & Microgrid Modeling (Module 03)
 pypsa>=0.25.0

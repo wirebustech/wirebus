@@ -120,7 +120,7 @@
       { id: "all", label: "All Items" },
       { id: "favorites", label: "★ Pinned" },
       { id: "module", label: "31 Modules" },
-      { id: "example", label: "11 Examples" },
+      { id: "example", label: "12 Examples" },
       { id: "driver", label: "5 Vendor Drivers" },
       { id: "renewables", label: "Renewables & Storage" },
       { id: "grid_comms", label: "Grid, SCADA & Protocols" },

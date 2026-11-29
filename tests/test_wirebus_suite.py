@@ -433,7 +433,7 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
             with urllib.request.urlopen(cat_req, timeout=5) as cat_resp:
                 cat = json.loads(cat_resp.read().decode("utf-8"))
                 self.assertEqual(cat["counts"]["modules"], 31)
-                self.assertEqual(cat["counts"]["examples"], 11)
+                self.assertEqual(cat["counts"]["examples"], 12)
                 self.assertEqual(cat["counts"]["drivers"], 5)
 
             drv_req = urllib.request.Request(
@@ -504,8 +504,15 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
         self.assertTrue(ok, f"Logo audit failed: {summary}")
         self.assertEqual(summary["modules_total"], 31)
         self.assertEqual(summary["missing"], [])
-        self.assertEqual(summary["scripts_inherited_upstream"], 12)
+        self.assertEqual(summary["scripts_inherited_upstream"], 13)
         self.assertGreaterEqual(summary["scripts_custom_functional"], 15)
+
+        # Verify Continuum official upstream repo logo inheritance
+        cont_logo = wl.resolve_logo("examples/continuum_wind_resource_assessment.py")
+        self.assertIsNotNone(cont_logo)
+        self.assertEqual(cont_logo["source"], "inherited_upstream")
+        self.assertEqual(cont_logo["upstream_repo"], "One-Source-Energy-Solutions/Continuum")
+        self.assertTrue((REPO_ROOT / cont_logo["logo_path"]).is_file())
 
         # Verify upstream inheritance metadata & custom functional fallback
         pvlib_logo = wl.resolve_logo("examples/pvlib_irradiance.py")
@@ -524,6 +531,34 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
             svg_text = (mod_dir / "logo.svg").read_text(encoding="utf-8")
             self.assertTrue(svg_text.lstrip().startswith("<svg"), f"Invalid SVG in {mod_dir.name}")
             self.assertNotIn("<script", svg_text.lower())
+
+    def test_continuum_wind_resource_assessment_physics_and_exceedance(self) -> None:
+        m02 = load_module_from_path("wb_mod02", "modules/02-wind-energy/wind_energy_suite.py")
+        res = m02.simulate_wind_turbine_aep(rated_mw=5.0, ref_wind_ms=7.6, hub_height_m=90.0)
+        cont = res["continuum_assessment"]
+        self.assertEqual(cont["upstream_repo"], "One-Source-Energy-Solutions/Continuum")
+        self.assertGreater(cont["mcp_long_term_analysis"]["r_squared"], 0.85)
+        self.assertGreater(cont["wake_model"]["farm_wake_loss_pct"], 0.0)
+        self.assertLess(cont["wake_model"]["farm_wake_loss_pct"], 25.0)
+        exc20 = cont["iec_exceedance_monte_carlo"]["horizon_20yr"]
+        self.assertGreater(exc20["P50_mwh"], exc20["P75_mwh"])
+        self.assertGreater(exc20["P75_mwh"], exc20["P90_mwh"])
+        self.assertGreater(exc20["P90_mwh"], exc20["P95_mwh"])
+        self.assertGreater(exc20["P95_mwh"], exc20["P99_mwh"])
+
+        # Verify standalone Continuum example & ERA5 0.25-deg grid snapping
+        ex_proc = subprocess.run(
+            [sys.executable, "examples/continuum_wind_resource_assessment.py", "--lat", "41.25", "--lon", "-104.82", "--json"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        self.assertEqual(ex_proc.returncode, 0, f"Continuum example failed: {ex_proc.stderr}")
+        ex_data = json.loads(ex_proc.stdout)
+        self.assertEqual(ex_data["era5_arco_node"]["snapped_lat"], 41.25)
+        self.assertEqual(ex_data["era5_arco_node"]["snapped_lon_360"], 255.25)
 
     def test_release_manager_and_secret_scanner(self) -> None:
         rm = load_module_from_path("wb_release_mgr", "scripts/release_manager.py")

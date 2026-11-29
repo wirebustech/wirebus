@@ -145,7 +145,7 @@ wirebus/
 ├── gui/                                     # WireBus Engineering Studio modern localhost GUI (HTML/CSS/DOM-safe JS)
 ├── modules/                                 # 31 Functional Tool Directories
 │   ├── 01-solar-pv/                         # pvlib-python, NREL SAM, PySAM, PVGIS, r.sun
-│   ├── 02-wind-energy/                      # OpenFAST, FAST.Farm, QBlade, windpowerlib
+│   ├── 02-wind-energy/                      # OpenFAST, FAST.Farm, QBlade, windpowerlib, Continuum (OSES Terrain Exposure/MCP/IEC Exceedance)
 │   ├── 03-microgrid-energy-systems/         # OpenDSS, pandapower, VeraGrid, Matpower, PowerModels.jl, ANDES, GridLAB-D, PyPSA, Calliope
 │   ├── 04-battery-storage/                  # PyBaMM, OpenEMS
 │   ├── 05-building-energy/                  # EnergyPlus, OpenStudio
@@ -178,6 +178,7 @@ wirebus/
 ├── examples/                                # Runnable Reference Engineering Scripts & Sample Smart-Meter CSV
 │   ├── pvlib_irradiance.py                  # Solar PV POA irradiance & yield
 │   ├── openfast_wind_simulation.py          # Wind aero-elastic power simulation
+│   ├── continuum_wind_resource_assessment.py# Continuum (OSES) ERA5 grid, Terrain SRDH, MCP & IEC P50/P90 Monte Carlo WRA
 │   ├── pypsa_powerflow.py                   # 5-Bus Microgrid OPF via PyPSA
 │   ├── pybamm_battery_degradation.py        # Lithium-ion SPM electrochemical degradation
 │   ├── duckdb_energy_analytics.py           # In-process DuckDB telemetry SQL analytics

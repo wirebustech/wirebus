@@ -9,9 +9,9 @@
   "python_supported": [">=3.10", "3.11", "3.12", "3.13"],
   "components": {
     "functional_modules": 31,
-    "example_scripts": 11,
+    "example_scripts": 12,
     "vendor_drivers": 6,
-    "curated_github_repos": 49,
+    "curated_github_repos": 50,
     "uniform_json_cli_modules": 31
   },
   "verification_gate": "python3 scripts/verify_before_push.py",

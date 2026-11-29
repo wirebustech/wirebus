@@ -8,7 +8,7 @@ Welcome to the official **WireBus** Wiki—an open-source Linux distribution and
 git clone https://github.com/wirebustech/wirebus.git
 cd wirebus
 
-# List all 31 functional modules, 11 examples, and 6 vendor drivers
+# List all 31 functional modules, 12 examples, and 6 vendor drivers
 python3 scripts/wirebus_cli.py list
 
 # Run all 31 functional modules
