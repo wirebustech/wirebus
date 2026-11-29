@@ -1,0 +1,16 @@
+# WireBus Zero-Trust OT/IT WireGuard VPN Template
+# Copy to /etc/wireguard/wg0.conf (chmod 600) and generate real keys via:
+#   wg genkey | tee /etc/wireguard/private.key | wg pubkey > /etc/wireguard/public.key
+# NEVER commit real private keys into Git.
+
+[Interface]
+Address = 10.77.0.2/24
+PrivateKey = REPLACE_WITH_GENERATED_WG_PRIVATE_KEY
+MTU = 1420
+
+[Peer]
+# Central WireBus SCADA / Microgrid Control Plane
+PublicKey = REPLACE_WITH_HUB_WG_PUBLIC_KEY
+Endpoint = scada-hub.example.internal:51820
+AllowedIPs = 10.77.0.1/32, 10.77.10.0/24
+PersistentKeepalive = 25

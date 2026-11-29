@@ -51,9 +51,25 @@ mhkit>=0.8.0
 # Data Engineering & Analytics (Module 06/12)
 duckdb>=0.9.0
 
-# Vendor Telemetry & SCADA Protocols
+# Vendor Telemetry, Fieldbus & Modern Communications Protocols (Module 06 / 31)
 pymodbus>=3.5.0
 python-snap7>=1.3
+paho-mqtt>=2.0.0
+asyncua>=1.1.0
+websockets>=12.0
+pyserial>=3.5
+python-can>=4.3.0
+bleak>=0.22.0
+zeroconf>=0.132.0
+bacpypes3>=0.0.98
+grpcio>=1.62.0
+protobuf>=4.25.0
+opentelemetry-api>=1.24.0
+opentelemetry-sdk>=1.24.0
+nats-py>=2.7.0
+aiocoap>=0.4.7
+cloudevents>=1.10.0
+mcp>=1.0.0
 
 # Utilities & Data Interfaces
 requests>=2.30.0

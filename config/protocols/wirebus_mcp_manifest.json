@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "Model Context Protocol (MCP) JSON-RPC 2.0",
+  "server": {
+    "name": "wirebus-energy-os",
+    "version": "1.1.0",
+    "transport": ["stdio", "streamable-http-localhost"],
+    "security": {
+      "bind_host": "127.0.0.1",
+      "requires_bearer_token": true,
+      "read_only_default": true
+    }
+  },
+  "resources": [
+    {
+      "uri": "wirebus://telemetry/live",
+      "name": "Live Microgrid & Homeowner Telemetry",
+      "mimeType": "application/json",
+      "description": "Normalized inverter, BMS, smart meter (OBIS/DSMR), EVSE, and grid frequency metrics."
+    },
+    {
+      "uri": "wirebus://protocols/hardware-inventory",
+      "name": "Host Linux Hardware & Bus Interfaces",
+      "mimeType": "application/json",
+      "description": "Discovered serial RS-485/P1/VE.Direct ports, SocketCAN buses, BLE adapters, and Thread/Zigbee dongles."
+    }
+  ],
+  "tools": [
+    {
+      "name": "wirebus_run_module",
+      "description": "Execute any allow-listed WireBus functional engineering module (01-31) and return structured JSON results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "module_id": { "type": "string" }
+        },
+        "required": ["module_id"]
+      }
+    },
+    {
+      "name": "wirebus_discover_interfaces",
+      "description": "Inspect local Linux hardware communication buses (Serial, SocketCAN, BLE, WireGuard, mDNS).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "wirebus_translate_protocol",
+      "description": "Encode or validate frames across DNP3, Matter 1.4, IEEE 2030.5, OpenADR 3.0, OCPP 2.0.1, Sparkplug B, LoRaWAN CayenneLPP, CloudEvents, and OTLP.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "protocol": { "type": "string" }
+        },
+        "required": ["protocol"]
+      }
+    }
+  ]
+}

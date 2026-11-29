@@ -180,7 +180,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
             timeout=180,
         )
-        print(f"[{'PASS ✅' if ok else 'FAIL ❌'}] Full 30-Module & Security Tests    ({ms:7.1f} ms)")
+        print(f"[{'PASS ✅' if ok else 'FAIL ❌'}] Full 31-Module & Security Tests    ({ms:7.1f} ms)")
         if not ok:
             failures += 1
             print(f"   {out}", file=sys.stderr)

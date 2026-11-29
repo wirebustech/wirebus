@@ -1,6 +1,6 @@
-# Functional Modules Catalog (Modules 01–30)
+# Functional Modules Catalog (Modules 01–31)
 
-All **30 functional modules** run live numerical physics, optimization, SQL telemetry, SPICE/Octave simulations, or protocol verification, and support uniform `--json` CLI output.
+All **31 functional modules** run live numerical physics, optimization, SQL telemetry, SPICE/Octave simulations, or protocol verification, and support uniform `--json` CLI output.
 
 | # | Module Directory | Core Capabilities & Upstream Projects |
 |---|---|---|
@@ -34,6 +34,7 @@ All **30 functional modules** run live numerical physics, optimization, SQL tele
 | 28 | `28-energy-markets-bess-stacking` | Co-optimized LMP arbitrage + frequency regulation stacking LP (`EPRI DER-VET`, `GridStatus`) |
 | 29 | `29-district-heating-thermal-storage` | 4GDH Darcy-Weisbach pipeflow, stratified TES & industrial heat pump (`pandapipes`, `TESPy`, `THERMOS`) |
 | 30 | `30-energy-ai-forecasting-diagnostics` | Exact P10/P50/P90 Quantile Regression LP + inverter string-fault AI (`PVNet`, `OpenSTEF`, `skforecast`) |
+| 31 | `31-modern-protocols-connectivity` | Matter 1.4/Thread, IEEE 2030.5, OpenADR 3.0, OCPP 2.0.1/ISO 15118-20, DNP3 CRC-16, IEC 61850, OPC UA, Sparkplug B, LoRaWAN CayenneLPP, BACnet/SC, gRPC, CloudEvents, OTLP, ROS 2/Zenoh & MCP AI RPC |
 
 Run any module via:
 ```bash

@@ -227,8 +227,9 @@ setup_python_env() {
     if [[ -d "${REPO_DIR}/scripts" ]]; then
         mkdir -p /opt/wirebus/scripts
         cp -r "${REPO_DIR}/scripts/"* /opt/wirebus/scripts/ 2>/dev/null || true
-        chmod +x /opt/wirebus/scripts/wirebus_cli.py /opt/wirebus/scripts/scada_health_check.py /opt/wirebus/scripts/system_provisioning_check.sh 2>/dev/null || true
+        chmod +x /opt/wirebus/scripts/wirebus_cli.py /opt/wirebus/scripts/wirebus_connect.py /opt/wirebus/scripts/scada_health_check.py /opt/wirebus/scripts/system_provisioning_check.sh 2>/dev/null || true
         ln -sf /opt/wirebus/scripts/wirebus_cli.py /usr/local/bin/wirebus-cli 2>/dev/null || true
+        ln -sf /opt/wirebus/scripts/wirebus_connect.py /usr/local/bin/wirebus-connect 2>/dev/null || true
     fi
 
     # Create system-wide symlink for python3-wirebus
@@ -249,6 +250,24 @@ setup_telemetry_stack() {
     fi
     if [[ -f "${REPO_DIR}/config/vendor_registers.json" ]]; then
         cp "${REPO_DIR}/config/vendor_registers.json" /opt/wirebus/scada/vendor_registers.json
+    fi
+
+    log "Deploying Linux hardware udev rules, kernel protocol modules, and gRPC/MCP contracts..."
+    if [[ -f "${REPO_DIR}/config/linux-hardware/99-wirebus-energy-devices.rules" ]]; then
+        mkdir -p /etc/udev/rules.d
+        cp "${REPO_DIR}/config/linux-hardware/99-wirebus-energy-devices.rules" /etc/udev/rules.d/99-wirebus-energy-devices.rules 2>/dev/null || true
+    fi
+    if [[ -f "${REPO_DIR}/config/linux-hardware/wirebus-protocols.conf" ]]; then
+        mkdir -p /etc/modules-load.d
+        cp "${REPO_DIR}/config/linux-hardware/wirebus-protocols.conf" /etc/modules-load.d/wirebus-protocols.conf 2>/dev/null || true
+    fi
+    if [[ -f "${REPO_DIR}/config/linux-hardware/wirebus-can0.service" ]]; then
+        mkdir -p /etc/systemd/system
+        cp "${REPO_DIR}/config/linux-hardware/wirebus-can0.service" /etc/systemd/system/wirebus-can0.service 2>/dev/null || true
+    fi
+    if [[ -d "${REPO_DIR}/config/protocols" ]]; then
+        mkdir -p /opt/wirebus/protocols
+        cp -r "${REPO_DIR}/config/protocols/"* /opt/wirebus/protocols/ 2>/dev/null || true
     fi
 }
 

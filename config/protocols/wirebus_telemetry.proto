@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package wirebus.telemetry.v1;
+
+option go_package = "github.com/wirebustech/wirebus/gen/go/telemetry/v1;telemetryv1";
+
+// Canonical WireBus Energy & Microgrid Telemetry gRPC Service.
+// Supports high-frequency field gateways, cloud pipelines, ROS 2 bridges, and digital twins.
+service TelemetryBus {
+  // Fetch a point-in-time snapshot from a microgrid site or DER device.
+  rpc GetSnapshot (SnapshotRequest) returns (TelemetryFrame);
+
+  // Server-streaming live telemetry feed (sub-second inverter, BMS, meter, and PMU metrics).
+  rpc StreamTelemetry (StreamRequest) returns (stream TelemetryFrame);
+
+  // Bidirectional DER dispatch & acknowledgement stream (IEEE 2030.5 / OpenADR 3.0 / OCPP / VPP).
+  rpc DispatchDerSetpoint (stream DerSetpointCommand) returns (stream DerSetpointAck);
+}
+
+message SnapshotRequest {
+  string site_id = 1;
+  string device_id = 2;
+}
+
+message StreamRequest {
+  string site_id = 1;
+  uint32 interval_ms = 2;
+  repeated string protocols = 3;
+}
+
+message TelemetryFrame {
+  string site_id = 1;
+  string device_id = 2;
+  string source_protocol = 3; // e.g., "modbus_tcp", "dnp3", "matter_1_4", "ocpp_2_0_1", "opcua"
+  int64 timestamp_unix_ms = 4;
+  double active_power_kw = 5;
+  double reactive_power_kvar = 6;
+  double voltage_rms_v = 7;
+  double current_rms_a = 8;
+  double frequency_hz = 9;
+  double battery_soc_pct = 10;
+  map<string, double> extra_metrics = 11;
+}
+
+message DerSetpointCommand {
+  string command_id = 1;
+  string site_id = 2;
+  string device_id = 3;
+  double target_power_kw = 4;   // Positive = import/charge, Negative = export/V2G discharge
+  double export_limit_kw = 5;
+  uint32 duration_seconds = 6;
+  string authority_protocol = 7; // e.g., "ieee_2030_5", "openadr_3_0", "ocpp_2_0_1", "mcp"
+}
+
+message DerSetpointAck {
+  string command_id = 1;
+  bool accepted = 2;
+  string status_message = 3;
+  int64 applied_unix_ms = 4;
+}

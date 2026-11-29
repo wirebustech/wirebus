@@ -57,9 +57,43 @@ services:
     volumes:
       - homeassistant-config:/config
 
+  # --- Optional Modern Comms & Framework Profile (`docker compose --profile comms up`) ---
+  nats:
+    image: nats:2.10-alpine
+    container_name: wirebus-nats
+    profiles: ["comms"]
+    restart: unless-stopped
+    command: ["-js", "-m", "8222"]
+    ports:
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:4222:4222"
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:8222:8222"
+
+  nodered:
+    image: nodered/node-red:4.0
+    container_name: wirebus-nodered
+    profiles: ["comms"]
+    restart: unless-stopped
+    ports:
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:1880:1880"
+    volumes:
+      - nodered-data:/data
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.111.0
+    container_name: wirebus-otel-collector
+    profiles: ["comms"]
+    restart: unless-stopped
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    ports:
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:4317:4317"
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:4318:4318"
+    volumes:
+      - ./protocols/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+
 volumes:
   mosquitto-data:
   mosquitto-log:
   grafana-data:
   influxdb-data:
   homeassistant-config:
+  nodered-data:

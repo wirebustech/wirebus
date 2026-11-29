@@ -88,7 +88,13 @@ def audit_telemetry_compose() -> List[str]:
     if mosq_path.is_file():
         print("✅ [MQTT Broker] Verified config/mosquitto/mosquitto.conf")
 
-    print("✅ [Telemetry Stack] Inspected config/docker-compose.yml (Mosquitto, InfluxDB, Grafana, Home Assistant)")
+    mcp_path = CONFIG_DIR / "protocols" / "wirebus_mcp_manifest.json"
+    proto_path = CONFIG_DIR / "protocols" / "wirebus_telemetry.proto"
+    if mcp_path.is_file() and proto_path.is_file():
+        json.loads(mcp_path.read_text(encoding="utf-8"))
+        print("✅ [Modern Protocols] Verified gRPC wirebus_telemetry.proto & MCP manifest")
+
+    print("✅ [Telemetry Stack] Inspected config/docker-compose.yml (Mosquitto, InfluxDB, Grafana, Home Assistant, NATS, Node-RED, OTel)")
     return warnings
 
 

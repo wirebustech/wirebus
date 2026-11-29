@@ -1,7 +1,8 @@
-# WireBus Linux udev Rules for Field Energy Hardware Interfaces
+# WireBus Linux udev Rules for Modern Field Energy, Wireless & Lab Hardware
 # Install to: /etc/udev/rules.d/99-wirebus-energy-devices.rules
 # Reload via: sudo udevadm control --reload-rules && sudo udevadm trigger
 
+# --- Serial, RS-485 Modbus RTU, DSMR P1, M-Bus & Victron VE.Direct ---
 # Victron Energy VE.Direct USB Interface (FTDI FT231X / Victron PID 0x6015)
 SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", SYMLINK+="wirebus-vedirect", GROUP="dialout", MODE="0660"
 
@@ -11,5 +12,41 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="w
 # CH340/CH341 USB-to-Serial (OpenEVSE / P1 Smart Meter / ESPHome Energy Monitors)
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="wirebus-p1meter", GROUP="dialout", MODE="0660"
 
-# Silicon Labs CP210x USB-to-UART (SmartSolar / ESP32 CT Monitors)
+# Silicon Labs CP210x USB-to-UART (SmartSolar / ESP32 CT Monitors / SONOFF ZBDongle-E)
 SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="wirebus-uart", GROUP="dialout", MODE="0660"
+
+# Prolific PL2303 USB-to-Serial (Legacy Utility Meters & Inverters)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", SYMLINK+="wirebus-serial-legacy", GROUP="dialout", MODE="0660"
+
+# Multi-Port Industrial RS-485 / RS-422 Converters (FTDI FT4232H / FT2232H & Moxa UPort)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6011", SYMLINK+="wirebus-rs422-%n", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="110a", GROUP="dialout", MODE="0660"
+
+# --- HART 4-20 mA Bell 202 FSK USB Modems (ProComSol, Microflex, MACTek Viator) ---
+# FTDI-based USB-to-HART Modems (ProComSol HM-USB-ISO / MACTek Viator / Microflex)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{product}=="*HART*", SYMLINK+="wirebus-hart", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6010", SYMLINK+="wirebus-hart-alt", GROUP="dialout", MODE="0660"
+
+# --- Matter / Thread OpenThread Border Router (OTBR) & Zigbee 3.0 Dongles ---
+# Nordic nRF52840 USB Dongle (OpenThread RCP / Matter over Thread / BLE)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="521f", SYMLINK+="wirebus-thread-rcp", GROUP="dialout", MODE="0660"
+
+# Nabu Casa Home Assistant Connect ZBT-1 / SkyConnect (Zigbee 3.0 & Thread Multiprotocol)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{product}=="*SkyConnect*", SYMLINK+="wirebus-thread-zigbee", GROUP="dialout", MODE="0660"
+
+# --- SocketCAN / CAN-FD Interfaces (LiFePO4 BMS, EVs, Chargers) ---
+# CandleLight / gs_usb Open-Source USB-to-CAN Adapter
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="606f", GROUP="plugdev", MODE="0660"
+
+# PEAK-System PCAN-USB / PCAN-USB FD
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0c72", ATTRS{idProduct}=="000c", GROUP="plugdev", MODE="0660"
+
+# --- Sub-GHz LoRaWAN Concentrators & AMR/ERT Utility Meter SDR ---
+# RTL-SDR Blog / Generic RTL2832U (Utility ERT/AMR 915MHz Smart Meter Telemetry)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2838", GROUP="plugdev", MODE="0660"
+
+# --- USBTMC Power Analyzers, Oscilloscopes & Lab Bench Instruments ---
+# Keysight / Agilent (0957), Tektronix (0699), Rigol (1ab1)
+SUBSYSTEM=="usbmisc", ATTRS{idVendor}=="0957", GROUP="plugdev", MODE="0660"
+SUBSYSTEM=="usbmisc", ATTRS{idVendor}=="0699", GROUP="plugdev", MODE="0660"
+SUBSYSTEM=="usbmisc", ATTRS{idVendor}=="1ab1", GROUP="plugdev", MODE="0660"

@@ -117,7 +117,47 @@ def cmd_list() -> int:
     return 0
 
 
-def cmd_run(target: str, quiet: bool = False, json_out: bool = False) -> int:
+def _load_bus_module() -> Any:
+    bus_path = REPO_ROOT / "scripts" / "wirebus_bus.py"
+    spec = importlib.util.spec_from_file_location("wirebus_bus_mod", str(bus_path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Unable to load {bus_path}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def cmd_run(
+    target: str,
+    quiet: bool = False,
+    json_out: bool = False,
+    publish: Optional[str] = None,
+    protocol: str = "mqtt",
+    baudrate: int = 9600,
+    dry_run: bool = False,
+) -> int:
+    if publish:
+        bus = _load_bus_module()
+        try:
+            tx_summary = bus.execute_and_publish(
+                target=target,
+                protocol=protocol,
+                endpoint=publish,
+                baudrate=baudrate,
+                dry_run=dry_run,
+            )
+        except ValueError as exc:
+            print(f"❌ {exc}", file=sys.stderr)
+            return 2
+        if json_out:
+            print(json.dumps(tx_summary, indent=2))
+        else:
+            print(f"📡 [WireBus Universal Bus] Dispatched {tx_summary['succeeded']}/{tx_summary['total_targets']} target(s) via {protocol} -> {publish}")
+            for d in tx_summary["dispatches"]:
+                badge = "✅" if d.get("ok") else "❌"
+                print(f"   ├─ {badge} {d['target']} ({d.get('payload_bytes', 0)} B)")
+        return 0 if tx_summary["succeeded"] == tx_summary["total_targets"] else 1
+
     modules = discover_modules()
     if target.lower() == "all":
         selected = modules
@@ -156,6 +196,34 @@ def cmd_run(target: str, quiet: bool = False, json_out: bool = False) -> int:
     else:
         print(f"\nSummary: {len(summary) - failures}/{len(summary)} modules passed.")
     return 1 if failures else 0
+
+
+def cmd_drivers(
+    target: str = "drivers",
+    json_out: bool = False,
+    publish: Optional[str] = None,
+    protocol: str = "mqtt",
+    baudrate: int = 9600,
+    dry_run: bool = False,
+) -> int:
+    bus = _load_bus_module()
+    resolved_target = "drivers" if target in ("all", "drivers") else f"driver:{target}"
+    tx_summary = bus.execute_and_publish(
+        target=resolved_target,
+        protocol=protocol,
+        endpoint=publish or "dry-run",
+        baudrate=baudrate,
+        dry_run=(dry_run or not publish),
+    )
+    if json_out:
+        print(json.dumps(tx_summary, indent=2))
+    else:
+        mode = f"via {protocol} -> {publish}" if publish else "(local validation)"
+        print(f"🏭 [WireBus Vendor Drivers] Executed {tx_summary['succeeded']}/{tx_summary['total_targets']} driver(s) {mode}")
+        for d in tx_summary["dispatches"]:
+            badge = "✅" if d.get("ok") else "❌"
+            print(f"   ├─ {badge} {d['target']} ({d.get('payload_bytes', 0)} B)")
+    return 0 if tx_summary["succeeded"] == tx_summary["total_targets"] else 1
 
 
 def cmd_examples(quiet: bool = False) -> int:
@@ -232,10 +300,22 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     sub.add_parser("list", help="List modules, examples, and vendor drivers")
 
-    p_run = sub.add_parser("run", help="Run a specific module or 'all'")
-    p_run.add_argument("target", help="Module prefix (e.g. 15), module name, or 'all'")
+    p_run = sub.add_parser("run", help="Run a specific module or 'all' (optionally publish over any protocol/port)")
+    p_run.add_argument("target", help="Module prefix (e.g. 15), module name, 'all', 'drivers', 'examples', or 'everything'")
     p_run.add_argument("--quiet", action="store_true", help="Suppress individual module stdout")
     p_run.add_argument("--json", action="store_true", help="Output machine-readable JSON summary")
+    p_run.add_argument("--publish", default=None, help="Endpoint URI (mqtt://, tcp://, udp://, hart-ip://, http://, serial:///dev/..., rs485:///dev/..., hart:///dev/..., dry-run)")
+    p_run.add_argument("--protocol", default="mqtt", help="Wire protocol (mqtt, sparkplugb, hart, hart-ip, modbus-tcp, modbus-rtu, iec104, mbus, dnp3, influxdb, cloudevents, otlp, mcp, etc.)")
+    p_run.add_argument("--baud", type=int, default=9600, help="Serial/RS-485/RS-422/RS-232/HART baud rate")
+    p_run.add_argument("--dry-run", action="store_true", help="Encode frames without opening external sockets/ports")
+
+    p_drv = sub.add_parser("drivers", help="Run and optionally publish vendor drivers (victron, pylontech, luxpower, siemens, sma)")
+    p_drv.add_argument("target", nargs="?", default="all", help="Driver name substring or 'all'")
+    p_drv.add_argument("--json", action="store_true", help="Output JSON summary")
+    p_drv.add_argument("--publish", default=None, help="Endpoint URI (mqtt://, tcp://, udp://, serial:///dev/..., etc.)")
+    p_drv.add_argument("--protocol", default="mqtt", help="Target wire protocol")
+    p_drv.add_argument("--baud", type=int, default=9600, help="Serial baud rate")
+    p_drv.add_argument("--dry-run", action="store_true", help="Encode only without transmitting")
 
     p_ex = sub.add_parser("examples", help="Run all reference scripts in examples/")
     p_ex.add_argument("--quiet", action="store_true", help="Suppress individual script stdout")
@@ -247,7 +327,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "list":
         return cmd_list()
     if args.command == "run":
-        return cmd_run(args.target, quiet=args.quiet, json_out=args.json)
+        return cmd_run(
+            args.target,
+            quiet=args.quiet,
+            json_out=args.json,
+            publish=args.publish,
+            protocol=args.protocol,
+            baudrate=args.baud,
+            dry_run=args.dry_run,
+        )
+    if args.command == "drivers":
+        return cmd_drivers(
+            target=args.target,
+            json_out=args.json,
+            publish=args.publish,
+            protocol=args.protocol,
+            baudrate=args.baud,
+            dry_run=args.dry_run,
+        )
     if args.command == "examples":
         return cmd_examples(quiet=args.quiet)
     if args.command == "doctor":

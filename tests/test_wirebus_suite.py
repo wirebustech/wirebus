@@ -6,6 +6,7 @@ Run via: pytest -v tests/  (or python3 -m unittest discover -s tests -v)
 
 import importlib.util
 import json
+import socket
 import struct
 import subprocess
 import sys
@@ -31,11 +32,11 @@ def load_module_from_path(name: str, rel_path: str) -> Any:
 
 
 class TestWireBusModulesAndPhysics(unittest.TestCase):
-    """Validates all 27 functional modules, physics invariants, billing, and protocols."""
+    """Validates all 31 functional modules, physics invariants, billing, and protocols."""
 
-    def test_all_30_modules_emit_valid_json(self) -> None:
+    def test_all_31_modules_emit_valid_json(self) -> None:
         mod_dirs = sorted(p for p in (REPO_ROOT / "modules").iterdir() if p.is_dir())
-        self.assertEqual(len(mod_dirs), 30, "Expected 30 functional module directories")
+        self.assertEqual(len(mod_dirs), 31, "Expected 31 functional module directories")
         for mod_dir in mod_dirs:
             py_files = sorted(p for p in mod_dir.iterdir() if p.suffix == ".py" and not p.name.startswith("_"))
             self.assertTrue(py_files, f"No .py script in {mod_dir.name}")
@@ -146,6 +147,169 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
         self.assertGreaterEqual(ai["empirical_80pct_coverage"], 50.0)
         self.assertEqual(ai["fault_recall_pct"], 100.0)
 
+    def test_module_31_modern_protocols_and_connect_cli(self) -> None:
+        m31 = load_module_from_path("wb_mod31", "modules/31-modern-protocols-connectivity/modern_connectivity_suite.py")
+
+        # 1. DNP3 IEEE 1815 CRC-16 valid frame & tamper rejection
+        frame = m31.build_dnp3_link_frame(dest=10, src=1)
+        self.assertTrue(m31.verify_dnp3_frame(frame)["valid"])
+        tampered = frame[:-1] + bytes([frame[-1] ^ 0x01])
+        self.assertFalse(m31.verify_dnp3_frame(tampered)["valid"])
+
+        # 2. LoRaWAN CayenneLPP binary encode/decode round-trip
+        lpp_raw = m31.encode_cayenne_lpp(temp_c=31.4, bus_voltage_v=52.84, inverter_current_a=18.25)
+        decoded = m31.decode_cayenne_lpp(lpp_raw)
+        self.assertAlmostEqual(decoded["channels"][1]["value"], 31.4, places=1)
+        self.assertAlmostEqual(decoded["channels"][2]["value"], 52.84, places=2)
+        self.assertAlmostEqual(decoded["channels"][3]["value"], 18.25, places=2)
+
+        # 3. IEEE 2030.5 LFDI (40 hex chars) & SFDI (12 decimal digits)
+        lfdi, sfdi = m31.compute_ieee2030_5_lfdi_sfdi("WIREBUS-TEST-CERT")
+        self.assertEqual(len(lfdi), 40)
+        self.assertEqual(len(sfdi), 12)
+        self.assertTrue(sfdi.isdigit())
+
+        # 4. WireBus Connect CLI discover, bridge-demo, frameworks, ports, and protocols JSON outputs
+        for subcmd in (
+            ["discover", "--json"],
+            ["bridge-demo", "--json"],
+            ["frameworks", "--json"],
+            ["ports", "--json"],
+            ["protocols", "--json"],
+        ):
+            proc = subprocess.run(
+                [sys.executable, "scripts/wirebus_connect.py", *subcmd],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, f"wirebus_connect {subcmd} failed: {proc.stderr}")
+            payload = json.loads(proc.stdout)
+            self.assertIsInstance(payload, dict)
+
+    def test_universal_bus_live_mqtt_hart_iec104_mbus_and_ports(self) -> None:
+        bus = load_module_from_path("wb_bus", "scripts/wirebus_bus.py")
+
+        # 1. HART 7 FSK XOR checksum validation & single-bit tamper rejection
+        hart_pkt = bus.build_hart_cmd3_response(loop_current_ma=12.40, pv_value=48.60)
+        hart_dec = bus.decode_hart_frame(hart_pkt)
+        self.assertTrue(hart_dec["valid"])
+        self.assertAlmostEqual(hart_dec["loop_current_ma"], 12.40, places=2)
+        self.assertAlmostEqual(hart_dec["pv"]["value"], 48.60, places=2)
+        bad_hart = hart_pkt[:-1] + bytes([hart_pkt[-1] ^ 0x01])
+        self.assertFalse(bus.decode_hart_frame(bad_hart)["valid"])
+
+        # 2. IEC 60870-5-104 APCI/ASDU & M-Bus EN 13757 checksum + tamper check
+        iec_pkt = bus.build_iec104_i_frame(ioa=1001, value=48.60)
+        iec_dec = bus.decode_iec104_i_frame(iec_pkt)
+        self.assertTrue(iec_dec["valid"])
+        self.assertEqual(iec_dec["ioa"], 1001)
+        self.assertAlmostEqual(iec_dec["value"], 48.60, places=2)
+
+        mbus_pkt = bus.build_mbus_long_frame(address=1, control=0x08, ci_field=0x72, user_data=b"\x04\x03\x10\x20")
+        self.assertTrue(bus.decode_mbus_long_frame(mbus_pkt)["valid"])
+        bad_mbus = mbus_pkt[:-2] + bytes([mbus_pkt[-2] ^ 0x01, 0x16])
+        self.assertFalse(bus.decode_mbus_long_frame(bad_mbus)["valid"])
+
+        # 3. Live localhost MQTT 3.1.1 broker test via wirebus_cli.py run 27 --publish mqtt://...
+        mqtt_received: list[bytes] = []
+        mqtt_srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        mqtt_srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        mqtt_srv.bind(("127.0.0.1", 0))
+        mqtt_port = mqtt_srv.getsockname()[1]
+        mqtt_srv.listen(2)
+        mqtt_srv.settimeout(10.0)
+
+        def _mini_mqtt_broker() -> None:
+            try:
+                conn, _ = mqtt_srv.accept()
+                with conn:
+                    conn.settimeout(5.0)
+                    _ = conn.recv(4096)  # CONNECT
+                    conn.sendall(b"\x20\x02\x00\x00")  # CONNACK OK
+                    chunks = bytearray()
+                    while True:
+                        chunk = conn.recv(4096)
+                        if not chunk:
+                            break
+                        chunks.extend(chunk)
+                        if b"\xe0\x00" in chunks:
+                            break
+                    mqtt_received.append(bytes(chunks))
+            finally:
+                mqtt_srv.close()
+
+        t_mqtt = threading.Thread(target=_mini_mqtt_broker, daemon=True)
+        t_mqtt.start()
+        proc_mqtt = subprocess.run(
+            [
+                sys.executable,
+                "scripts/wirebus_cli.py",
+                "run",
+                "27",
+                "--protocol",
+                "mqtt",
+                "--publish",
+                f"mqtt://127.0.0.1:{mqtt_port}/wirebus/home",
+                "--json",
+            ],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        t_mqtt.join(timeout=5.0)
+        self.assertEqual(proc_mqtt.returncode, 0, f"MQTT live publish failed: {proc_mqtt.stderr}")
+        self.assertTrue(mqtt_received, "Mini MQTT broker did not receive PUBLISH packet")
+        self.assertIn(b"wirebus/home", mqtt_received[0])
+
+        # 4. Live localhost UDP HART-IP test via wirebus_connect.py send driver:victron
+        udp_received: list[bytes] = []
+        udp_srv = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp_srv.bind(("127.0.0.1", 0))
+        udp_port = udp_srv.getsockname()[1]
+        udp_srv.settimeout(10.0)
+
+        def _udp_rx() -> None:
+            try:
+                data, _ = udp_srv.recvfrom(4096)
+                udp_received.append(data)
+            finally:
+                udp_srv.close()
+
+        t_udp = threading.Thread(target=_udp_rx, daemon=True)
+        t_udp.start()
+        proc_hart = subprocess.run(
+            [
+                sys.executable,
+                "scripts/wirebus_connect.py",
+                "send",
+                "driver:victron",
+                "--protocol",
+                "hart-ip",
+                "--endpoint",
+                f"hart-ip://127.0.0.1:{udp_port}",
+                "--json",
+            ],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        t_udp.join(timeout=5.0)
+        self.assertEqual(proc_hart.returncode, 0, f"HART-IP live send failed: {proc_hart.stderr}")
+        self.assertTrue(udp_received and udp_received[0][0] == 0x01)
+
+        # 5. All 5 vendor drivers execute & encode Sparkplug B, and unsafe serial path is blocked
+        drv_res = bus.execute_and_publish("drivers", protocol="sparkplugb", endpoint="dry-run", dry_run=True)
+        self.assertEqual(drv_res["succeeded"], 5)
+        with self.assertRaises(ValueError):
+            bus.send_over_endpoint("serial:///etc/passwd", b"blocked")
+
     def test_localhost_workbench_auth_security_headers_and_run(self) -> None:
         wb = load_module_from_path("wb_workbench", "scripts/wirebus_workbench.py")
         test_token = "test_ephemeral_token_0123456789abcdef"
@@ -159,7 +323,7 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
                 urllib.request.urlopen(f"http://127.0.0.1:{port}/api/modules", timeout=5)
             self.assertEqual(ctx.exception.code, 401)
 
-            # 2. Authenticated /api/modules returns all 30 modules + security headers
+            # 2. Authenticated /api/modules returns all 31 modules + security headers
             req = urllib.request.Request(
                 f"http://127.0.0.1:{port}/api/modules",
                 headers={"Authorization": f"Bearer {test_token}"},
@@ -168,7 +332,7 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
                 self.assertEqual(resp.headers.get("X-Frame-Options"), "DENY")
                 self.assertEqual(resp.headers.get("X-Content-Type-Options"), "nosniff")
                 mods = json.loads(resp.read().decode("utf-8"))["modules"]
-                self.assertEqual(len(mods), 30)
+                self.assertEqual(len(mods), 31)
 
             # 3. Authenticated /api/run executes allow-listed module and returns JSON
             run_req = urllib.request.Request(

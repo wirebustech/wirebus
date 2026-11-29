@@ -15,9 +15,28 @@ gnupg
 # Telemetry & Networking Prerequisites
 htop
 net-tools
+iproute2
 jq
 mosquitto
 mosquitto-clients
+
+# Modern Hardware, Fieldbus, Wireless & Zero-Trust Communications
+can-utils
+picocom
+socat
+ser2net
+ethtool
+i2c-tools
+gpiod
+usbutils
+bluez
+avahi-daemon
+avahi-utils
+wireguard-tools
+modemmanager
+libmbim-utils
+libqmi-utils
+protobuf-compiler
 
 # VMware & Virtualization Guest Compatibility Drivers
 open-vm-tools
