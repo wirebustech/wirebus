@@ -108,6 +108,9 @@ python3 scripts/wirebus_cli.py run 15
 python3 scripts/wirebus_cli.py run 16
 python3 scripts/wirebus_cli.py run all
 
+# Execute all 6 curated GitHub energy domain scripts (systems, renewables, efficiency, resilience, sustainability, security)
+python3 scripts/wirebus_cli.py domains
+
 # Execute all reference engineering examples & timing benchmarks
 python3 scripts/wirebus_cli.py examples
 python3 scripts/wirebus_cli.py benchmark
@@ -161,10 +164,18 @@ wirebus/
 │   ├── times_os_capacity_expansion.py       # TIMES-OS .DD parser & GAMS-free HiGHS LP
 │   ├── hydrogen_lcoh_electrolyzer.py        # 25 MW PEM electrolyzer LCOH sensitivity
 │   └── vpp_openadr_dispatch.py              # 24h VPP tariff arbitrage & OpenADR peak shaving
-├── scripts/                                 # Unified System Control & Health-Check Suite
-│   ├── wirebus_cli.py                       # Module orchestrator, doctor, and benchmark CLI
+├── scripts/                                 # Unified System Control & Curated Domain Scripts
+│   ├── wirebus_cli.py                       # Module & domain orchestrator, doctor, and benchmark CLI
 │   ├── scada_health_check.py                # SCADA register & Docker manifest auditor
-│   └── system_provisioning_check.sh         # OS & engineering toolchain diagnostic check
+│   ├── system_provisioning_check.sh         # OS & engineering toolchain diagnostic check
+│   └── energy-domains/                      # 6 GitHub-Aligned Functional Pillar Scripts + Catalog
+│       ├── energy_systems_dispatch.py       # oemof-solph / FINE / urbs / atlite sector-coupled LP
+│       ├── renewable_wake_and_pv_degradation.py # NREL FLORIS wake steering & RdTools YoY PV degradation
+│       ├── energy_efficiency_nilm_hvac.py   # NILMTK load disaggregation & BOPTEST/CityLearn building MPC
+│       ├── energy_resilience_mld_restoration.py # PowerModelsRestoration/ONM MLD & Grid2Op recovery
+│       ├── energy_sustainability_lca_carbon.py  # Brightway2 matrix LCA, premise 2035 & Electricity Maps shift
+│       ├── energy_security_supply_and_ics.py    # HHI/Shannon supply diversity & IEC-104/DNP3 MITRE ICS
+│       └── github_catalog.json              # Machine-readable catalog of 30 verified GitHub repos
 ├── vendor-drivers/                          # Vendor Driver Suite & Extension SDK
 │   ├── vendor_registry.py                   # CLI Manager & Extension SDK
 │   ├── victron_vrm_bridge.py                # Victron VE.Direct / VE.Bus / VRM API driver

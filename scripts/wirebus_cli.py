@@ -22,6 +22,7 @@ from typing import Dict, List, Optional
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MODULES_DIR = REPO_ROOT / "modules"
 EXAMPLES_DIR = REPO_ROOT / "examples"
+DOMAINS_DIR = REPO_ROOT / "scripts" / "energy-domains"
 DRIVERS_DIR = REPO_ROOT / "vendor-drivers"
 CONFIG_DIR = REPO_ROOT / "config"
 
@@ -67,6 +68,17 @@ def discover_examples() -> List[Path]:
     )
 
 
+def discover_domain_scripts() -> List[Path]:
+    """Discovers curated GitHub-aligned functional scripts in scripts/energy-domains/."""
+    if not DOMAINS_DIR.is_dir():
+        return []
+    return sorted(
+        p.resolve()
+        for p in DOMAINS_DIR.iterdir()
+        if p.is_file() and p.suffix == ".py" and not p.name.startswith("_") and _is_within_directory(p, DOMAINS_DIR)
+    )
+
+
 def execute_python_script(script_path: Path, allowed_root: Path, timeout_sec: int = 30) -> Dict[str, object]:
     """Executes an allow-listed repository Python script safely without shell interpolation."""
     if not _is_within_directory(script_path, allowed_root) or not script_path.is_file():
@@ -98,6 +110,7 @@ def execute_python_script(script_path: Path, allowed_root: Path, timeout_sec: in
 def cmd_list() -> int:
     modules = discover_modules()
     examples = discover_examples()
+    domain_scripts = discover_domain_scripts()
     drivers = sorted(
         p.name for p in DRIVERS_DIR.iterdir()
         if p.is_file() and p.suffix == ".py" and not p.name.startswith("_")
@@ -106,6 +119,10 @@ def cmd_list() -> int:
     print(f"⚡ WireBus Functional Modules ({len(modules)}):")
     for m in modules:
         print(f"   ├─ [{m['prefix']}] {m['id']:<42} -> {m['rel_script']}")
+
+    print(f"\n🌐 Curated Energy Domain Scripts ({len(domain_scripts)}):")
+    for ds in domain_scripts:
+        print(f"   ├─ {ds.relative_to(REPO_ROOT)}")
 
     print(f"\n🧪 Reference Examples ({len(examples)}):")
     for ex in examples:
@@ -176,11 +193,40 @@ def cmd_examples(quiet: bool = False) -> int:
     return 1 if failures else 0
 
 
+def cmd_domains(quiet: bool = False, json_out: bool = False) -> int:
+    scripts = discover_domain_scripts()
+    failures = 0
+    summary = []
+    for sc in scripts:
+        res = execute_python_script(sc, DOMAINS_DIR)
+        if not res["ok"]:
+            failures += 1
+        summary.append({
+            "script": str(sc.relative_to(REPO_ROOT)),
+            "ok": res["ok"],
+            "returncode": res["returncode"],
+            "elapsed_ms": res["elapsed_ms"],
+        })
+        if not json_out:
+            badge = "✅" if res["ok"] else "❌"
+            print(f"{badge} {sc.relative_to(REPO_ROOT)} ({res['elapsed_ms']:.1f} ms)")
+            if not quiet and res["stdout"]:
+                for line in str(res["stdout"]).rstrip().splitlines():
+                    print(f"   {line}")
+            if not res["ok"] and res["stderr"]:
+                print(f"   [stderr] {res['stderr']}", file=sys.stderr)
+    if json_out:
+        print(json.dumps({"total": len(summary), "failed": failures, "results": summary}, indent=2))
+    else:
+        print(f"\nSummary: {len(scripts) - failures}/{len(scripts)} domain scripts passed.")
+    return 1 if failures else 0
+
+
 def cmd_doctor() -> int:
     print("🩺 [WireBus System Doctor] Running Environment & Dependency Diagnostics...")
     print(f"   ├─ Python Runtime: {sys.version.split()[0]} ({sys.executable})")
     print(f"   ├─ Repository Root: {REPO_ROOT}")
-    print(f"   └─ Modules Found:   {len(discover_modules())} | Examples Found: {len(discover_examples())}")
+    print(f"   └─ Modules Found:   {len(discover_modules())} | Domain Scripts: {len(discover_domain_scripts())} | Examples: {len(discover_examples())}")
 
     packages = [
         ("numpy", "Core Numerical"),
@@ -240,6 +286,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_ex = sub.add_parser("examples", help="Run all reference scripts in examples/")
     p_ex.add_argument("--quiet", action="store_true", help="Suppress individual script stdout")
 
+    p_dom = sub.add_parser("domains", help="Run all 6 curated GitHub energy domain scripts")
+    p_dom.add_argument("--quiet", action="store_true", help="Suppress individual script stdout")
+    p_dom.add_argument("--json", action="store_true", help="Output machine-readable JSON summary")
+
     sub.add_parser("doctor", help="Check Python environment and installed energy libraries")
     sub.add_parser("benchmark", help="Benchmark execution time across all module suites")
 
@@ -250,6 +300,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_run(args.target, quiet=args.quiet, json_out=args.json)
     if args.command == "examples":
         return cmd_examples(quiet=args.quiet)
+    if args.command == "domains":
+        return cmd_domains(quiet=args.quiet, json_out=args.json)
     if args.command == "doctor":
         return cmd_doctor()
     if args.command == "benchmark":

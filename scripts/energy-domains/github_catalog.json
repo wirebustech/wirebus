@@ -1,0 +1,71 @@
+{
+  "catalog": "WireBus Curated GitHub Open-Source Energy Scripts & Ecosystems",
+  "domains": [
+    {
+      "domain": "energy-systems",
+      "script": "scripts/energy-domains/energy_systems_dispatch.py",
+      "github_repositories": [
+        { "repo": "oemof/oemof-solph", "url": "https://github.com/oemof/oemof-solph", "role": "Modular energy system LP/MILP model generator" },
+        { "repo": "FZJ-IEK3-VSA/FINE", "url": "https://github.com/FZJ-IEK3-VSA/FINE", "role": "Framework for Integrated Energy Systems Modeling" },
+        { "repo": "tum-ens/urbs", "url": "https://github.com/tum-ens/urbs", "role": "Multi-commodity regional linear energy optimization" },
+        { "repo": "pypsa/atlite", "url": "https://github.com/pypsa/atlite", "role": "Weather-to-renewable-potential conversion library" },
+        { "repo": "Sienna-Platform/PowerSystems.jl", "url": "https://github.com/Sienna-Platform/PowerSystems.jl", "role": "High-performance power system modeling in Julia" },
+        { "repo": "Breakthrough-Energy/PowerSimData", "url": "https://github.com/Breakthrough-Energy/PowerSimData", "role": "Large-scale transmission power system simulations" }
+      ]
+    },
+    {
+      "domain": "renewable-energy",
+      "script": "scripts/energy-domains/renewable_wake_and_pv_degradation.py",
+      "github_repositories": [
+        { "repo": "NREL/floris", "url": "https://github.com/NREL/floris", "role": "Controls-focused wind farm wake modeling & wake steering" },
+        { "repo": "NatLabRockies/rdtools", "url": "https://github.com/NatLabRockies/rdtools", "role": "Reproducible PV Year-on-Year degradation & soiling analysis" },
+        { "repo": "NatLabRockies/solar-data-tools", "url": "https://github.com/NatLabRockies/solar-data-tools", "role": "Statistical signal processing for unlabeled PV telemetry" },
+        { "repo": "NatLabRockies/PVDegradationTools", "url": "https://github.com/NatLabRockies/PVDegradationTools", "role": "Physical PV degradation mechanisms & Monte Carlo modeling" }
+      ]
+    },
+    {
+      "domain": "energy-efficiency",
+      "script": "scripts/energy-domains/energy_efficiency_nilm_hvac.py",
+      "github_repositories": [
+        { "repo": "nilmtk/nilmtk", "url": "https://github.com/nilmtk/nilmtk", "role": "Non-Intrusive Load Monitoring energy disaggregation toolkit" },
+        { "repo": "citylearn-project/CityLearn", "url": "https://github.com/citylearn-project/CityLearn", "role": "Multi-building energy coordination & demand response environment" },
+        { "repo": "ibpsa/project1-boptest", "url": "https://github.com/ibpsa/project1-boptest", "role": "IBPSA Building Optimization Testing Framework" },
+        { "repo": "ugr-sail/sinergym", "url": "https://github.com/ugr-sail/sinergym", "role": "EnergyPlus RL building thermal control environment" },
+        { "repo": "lbl-srg/obc", "url": "https://github.com/lbl-srg/obc", "role": "LBNL OpenBuildingControl & Control Description Language" }
+      ]
+    },
+    {
+      "domain": "energy-resilience",
+      "script": "scripts/energy-domains/energy_resilience_mld_restoration.py",
+      "github_repositories": [
+        { "repo": "lanl-ansi/PowerModelsRestoration.jl", "url": "https://github.com/lanl-ansi/PowerModelsRestoration.jl", "role": "Maximum Load Delivery & N-k power system restoration" },
+        { "repo": "lanl-ansi/PowerModelsONM.jl", "url": "https://github.com/lanl-ansi/PowerModelsONM.jl", "role": "Networked microgrid optimal restoration & operations" },
+        { "repo": "grid2op/grid2op", "url": "https://github.com/grid2op/grid2op", "role": "Real-time power grid contingency & topology reconfiguration testbed" },
+        { "repo": "NatLabRockies/REopt.jl", "url": "https://github.com/NatLabRockies/REopt.jl", "role": "Julia microgrid outage resilience optimization engine" },
+        { "repo": "Total-RD/pymgrid", "url": "https://github.com/Total-RD/pymgrid", "role": "Modular microgrid simulation and control library" },
+        { "repo": "resilient-project/resilient-project.github.io", "url": "https://github.com/resilient-project/resilient-project.github.io", "role": "Multi-vector stochastic & CVaR resilient energy layouts" }
+      ]
+    },
+    {
+      "domain": "energy-sustainability",
+      "script": "scripts/energy-domains/energy_sustainability_lca_carbon.py",
+      "github_repositories": [
+        { "repo": "brightway-lca/brightway2", "url": "https://github.com/brightway-lca/brightway2", "role": "Open-source Python Life Cycle Assessment matrix framework" },
+        { "repo": "polca/premise", "url": "https://github.com/polca/premise", "role": "Prospective IAM-coupled LCA inventory generator" },
+        { "repo": "electricitymaps/electricitymaps-contrib", "url": "https://github.com/electricitymaps/electricitymaps-contrib", "role": "Global real-time grid carbon intensity parsers & models" },
+        { "repo": "GreenDelta/openlca", "url": "https://github.com/GreenDelta/openlca", "role": "OpenLCA sustainability and environmental impact engine" }
+      ]
+    },
+    {
+      "domain": "energy-security",
+      "script": "scripts/energy-domains/energy_security_supply_and_ics.py",
+      "github_repositories": [
+        { "repo": "cisagov/icsnpp-dnp3", "url": "https://github.com/cisagov/icsnpp-dnp3", "role": "CISA Zeek DNP3 SCADA protocol analyzer" },
+        { "repo": "DINA-community/icsnpp-iec60870-5-104", "url": "https://github.com/DINA-community/icsnpp-iec60870-5-104", "role": "Spicy/Zeek IEC 60870-5-104 grid telecontrol parser" },
+        { "repo": "hm-seclab/MITRE-ATTCK-ICS-IEEE-9-Bus-Mapping", "url": "https://github.com/hm-seclab/MITRE-ATTCK-ICS-IEEE-9-Bus-Mapping", "role": "Power grid SCADA threats mapped to MITRE ATT&CK for ICS" },
+        { "repo": "heinrihs-s/IEC-60870-5-104-Threat-Scenario-Generator", "url": "https://github.com/heinrihs-s/IEC-60870-5-104-Threat-Scenario-Generator", "role": "Synthetic IEC-104 threat scenarios for SCADA IDS evaluation" },
+        { "repo": "frangelbarrera/industrial-scanner", "url": "https://github.com/frangelbarrera/industrial-scanner", "role": "Passive ICS/OT Modbus, S7comm & DNP3 asset discovery" }
+      ]
+    }
+  ]
+}
