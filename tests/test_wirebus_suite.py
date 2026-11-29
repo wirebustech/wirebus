@@ -304,11 +304,58 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
         self.assertEqual(proc_hart.returncode, 0, f"HART-IP live send failed: {proc_hart.stderr}")
         self.assertTrue(udp_received and udp_received[0][0] == 0x01)
 
-        # 5. All 5 vendor drivers execute & encode Sparkplug B, and unsafe serial path is blocked
+        # 5. All 5 vendor drivers execute & encode Sparkplug B, and unsafe serial/unix paths are blocked
         drv_res = bus.execute_and_publish("drivers", protocol="sparkplugb", endpoint="dry-run", dry_run=True)
         self.assertEqual(drv_res["succeeded"], 5)
         with self.assertRaises(ValueError):
             bus.send_over_endpoint("serial:///etc/passwd", b"blocked")
+        with self.assertRaises(ValueError):
+            bus.send_over_endpoint("unix:///etc/wirebus.sock", b"blocked")
+
+        # 6. Live Module-to-Module / Driver-to-Module routing over TCP, UDP & AF_UNIX sockets
+        r_tcp = bus.route_between_targets("01", "03", protocol="iec104", connection_type="rj45-ethernet", port_uri="loopback://tcp")
+        self.assertTrue(r_tcp["ok"])
+        self.assertTrue(r_tcp["decoded_ingress"]["valid"])
+        self.assertEqual(r_tcp["decoded_ingress"]["ioa"], 1001)
+
+        r_udp = bus.route_between_targets("19", "06", protocol="hart-ip", connection_type="hart-4-20ma", port_uri="loopback://udp")
+        self.assertTrue(r_udp["ok"])
+        self.assertTrue(r_udp["decoded_ingress"]["valid"])
+
+        r_unix = bus.route_between_targets("29", "06", protocol="mbus", connection_type="rj12-p1-mbus", port_uri="loopback://unix")
+        self.assertTrue(r_unix["ok"])
+        self.assertTrue(r_unix["decoded_ingress"]["checksum_valid"])
+
+        # 7. Direct Module 31 --connect ... --to ... CLI routing + saved config/connections.json
+        m31_route = subprocess.run(
+            [
+                sys.executable,
+                "modules/31-modern-protocols-connectivity/modern_connectivity_suite.py",
+                "--connect",
+                "driver:victron",
+                "--to",
+                "27",
+                "--protocol",
+                "modbus-rtu",
+                "--connection-type",
+                "rs485",
+                "--port",
+                "loopback://tcp",
+                "--json",
+            ],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        self.assertEqual(m31_route.returncode, 0, f"Module 31 direct route failed: {m31_route.stderr}")
+        m31_payload = json.loads(m31_route.stdout)
+        self.assertTrue(m31_payload["ok"])
+        self.assertTrue(m31_payload["decoded_ingress"]["crc16_valid"])
+
+        saved_cfg = bus.load_connections()
+        self.assertGreaterEqual(len(saved_cfg.get("routes", [])), 6)
 
     def test_localhost_workbench_auth_security_headers_and_run(self) -> None:
         wb = load_module_from_path("wb_workbench", "scripts/wirebus_workbench.py")
@@ -427,6 +474,26 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as ssrf_ctx:
                 urllib.request.urlopen(ssrf_req, timeout=5)
             self.assertEqual(ssrf_ctx.exception.code, 400)
+
+            # 7. Studio /api/routes & /api/route-run live saved-route execution
+            rt_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/routes",
+                headers={"Authorization": f"Bearer {test_token}"},
+            )
+            with urllib.request.urlopen(rt_req, timeout=5) as rt_resp:
+                rt_data = json.loads(rt_resp.read().decode("utf-8"))
+                self.assertGreaterEqual(len(rt_data["routes"]), 6)
+                self.assertIn("socketcan", rt_data["connection_types"])
+
+            rrun_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/route-run",
+                data=json.dumps({"route_id": "hydro-to-scada-hart-ip"}).encode("utf-8"),
+                method="POST",
+                headers={"Authorization": f"Bearer {test_token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(rrun_req, timeout=20) as rrun_resp:
+                rrun_body = json.loads(rrun_resp.read().decode("utf-8"))
+                self.assertEqual(rrun_body["succeeded"], 1)
         finally:
             srv.shutdown()
             srv.server_close()

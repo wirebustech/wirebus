@@ -27,11 +27,14 @@ Protocols (Wire-Level Codecs & Live Transports):
 
 import json
 import os
+import re
 import shutil
 import socket
 import struct
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -47,6 +50,30 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 MODULES_DIR = REPO_ROOT / "modules"
 DRIVERS_DIR = REPO_ROOT / "vendor-drivers"
 EXAMPLES_DIR = REPO_ROOT / "examples"
+CONNECTIONS_PATH = REPO_ROOT / "config" / "connections.json"
+
+CONNECTION_TYPES: List[str] = [
+    "rj45-ethernet",
+    "rs485",
+    "rs422",
+    "rs232",
+    "hart-4-20ma",
+    "rj12-p1-mbus",
+    "socketcan",
+    "uart-ttl",
+    "i2c-spi-1wire",
+    "usbtmc-gpib",
+    "power-line-plc",
+    "wifi",
+    "ble-gatt",
+    "thread-matter",
+    "zigbee-3",
+    "lorawan",
+    "cellular-5g",
+    "wireguard-vpn",
+    "unix-ipc",
+    "loopback-local",
+]
 
 
 # ===========================================================================
@@ -651,7 +678,377 @@ def send_over_endpoint(
             os.close(fd)
         return {"delivered": True, "transport": scheme, "device": dev_path, "baud": baudrate, "bytes_sent": written}
 
-    raise ValueError(f"Unsupported transport scheme '{scheme}'. Use mqtt://, tcp://, udp://, http(s)://, serial:///dev/..., rs485:///dev/..., hart:///dev/..., or dry-run.")
+    if scheme == "can":
+        iface = (parsed.hostname or parsed.path.lstrip("/") or "can0").strip()
+        if not re.match(r"^[a-zA-Z0-9_-]{1,15}$", iface):
+            raise ValueError(f"Invalid SocketCAN interface name: {iface}")
+        qs = urllib.parse.parse_qs(parsed.query)
+        can_id_str = qs.get("id", ["0x356"])[0]
+        can_id = int(can_id_str, 0) & 0x7FF
+        af_can = getattr(socket, "AF_CAN", None)
+        can_raw = getattr(socket, "CAN_RAW", None)
+        if af_can is None or can_raw is None:
+            raise OSError("Linux AF_CAN SocketCAN is unavailable in this kernel/Python build")
+        chunk = payload[:8]
+        can_frame = struct.pack("=IB3x8s", can_id, len(chunk), chunk.ljust(8, b"\x00"))
+        with socket.socket(af_can, socket.SOCK_RAW, can_raw) as sock:
+            sock.settimeout(5.0)
+            sock.bind((iface,))
+            sent = sock.send(can_frame)
+        return {"delivered": True, "transport": "socketcan", "interface": iface, "can_id": hex(can_id), "bytes_sent": sent}
+
+    if scheme == "unix":
+        sock_path = parsed.path
+        if not (sock_path.startswith("/tmp/") or sock_path.startswith("/run/wirebus/")):
+            raise ValueError(f"Blocked unsafe UNIX socket path (must reside under /tmp/ or /run/wirebus/): {sock_path}")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(5.0)
+            sock.connect(sock_path)
+            sock.sendall(payload)
+        return {"delivered": True, "transport": "unix-ipc", "socket": sock_path, "bytes_sent": len(payload)}
+
+    raise ValueError(
+        f"Unsupported transport scheme '{scheme}'. Use mqtt://, tcp://, udp://, hart-ip://, "
+        "http(s)://, serial:///dev/..., rs485:///dev/..., hart:///dev/..., can://can0, unix:///tmp/..., or dry-run."
+    )
+
+
+def decode_protocol_payload(raw: bytes, protocol: str) -> Dict[str, Any]:
+    """Decodes incoming binary or JSON wire bytes back into a normalized telemetry dictionary."""
+    proto = protocol.lower().strip()
+    if proto == "hart":
+        return decode_hart_frame(raw)
+    if proto == "hart-ip":
+        if len(raw) < 8 or raw[0] != 0x01:
+            return {"valid": False, "error": "Invalid HART-IP v1 header"}
+        ver, msg_type, msg_id, status, seq, byte_cnt = struct.unpack(">BBBBHH", raw[:8])
+        inner = decode_hart_frame((b"\xFF" * 5) + raw[8:])
+        return {
+            "valid": bool(inner.get("valid")),
+            "hart_ip_version": ver,
+            "msg_type": msg_type,
+            "msg_id": msg_id,
+            "status": status,
+            "seq": seq,
+            "byte_count": byte_cnt,
+            "hart_pdu": inner,
+        }
+    if proto == "modbus-tcp":
+        if len(raw) < 12:
+            return {"valid": False, "error": "Truncated Modbus TCP ADU"}
+        tx_id, proto_id, length, unit_id, fc, reg_addr, reg_val = struct.unpack(">HHHBBHH", raw[:12])
+        return {
+            "valid": proto_id == 0,
+            "tx_id": tx_id,
+            "unit_id": unit_id,
+            "function_code": fc,
+            "register_addr": reg_addr,
+            "value_u16": reg_val,
+        }
+    if proto == "modbus-rtu":
+        if len(raw) < 8:
+            return {"valid": False, "error": "Truncated Modbus RTU ADU"}
+        body = raw[:-2]
+        recv_crc = struct.unpack("<H", raw[-2:])[0]
+        crc_ok = recv_crc == modbus_crc16(body)
+        slave_id, fc, reg_addr, reg_val = struct.unpack(">BBHH", body[:6])
+        return {
+            "valid": crc_ok,
+            "crc16_valid": crc_ok,
+            "slave_id": slave_id,
+            "function_code": fc,
+            "register_addr": reg_addr,
+            "value_u16": reg_val,
+        }
+    if proto == "iec104":
+        return decode_iec104_i_frame(raw)
+    if proto == "mbus":
+        return decode_mbus_long_frame(raw)
+    if proto == "influxdb":
+        return {"valid": True, "line_protocol": raw.decode("utf-8", errors="replace").strip()}
+    try:
+        parsed = json.loads(raw.decode("utf-8"))
+        return {"valid": True, "decoded": parsed}
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return {"valid": False, "raw_hex": raw[:64].hex()}
+
+
+def _run_resolved_script(
+    name: str,
+    script_path: Path,
+    supports_json: bool,
+    ingress_payload: Optional[Dict[str, Any]] = None,
+) -> Tuple[bool, Dict[str, Any], float]:
+    """Executes an allow-listed script safely, optionally passing WIREBUS_INGRESS_JSON."""
+    env = os.environ.copy()
+    if ingress_payload is not None:
+        env["WIREBUS_INGRESS_JSON"] = json.dumps(ingress_payload)[:32768]
+    cmd = [sys.executable, str(script_path)] + (["--json"] if supports_json else [])
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        cmd,
+        cwd=str(REPO_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        shell=False,
+        check=False,
+    )
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    if proc.returncode != 0:
+        return False, {"error": proc.stderr.strip() or f"exit {proc.returncode}"}, elapsed_ms
+    if supports_json:
+        try:
+            return True, json.loads(proc.stdout), elapsed_ms
+        except json.JSONDecodeError:
+            return True, {"raw_stdout": proc.stdout.strip()}, elapsed_ms
+    return True, {"raw_stdout": proc.stdout.strip()}, elapsed_ms
+
+
+def _loopback_transfer(mode: str, wire_bytes: bytes) -> Tuple[bytes, Dict[str, Any]]:
+    """Performs an actual live localhost TCP, UDP, or AF_UNIX wire transfer for verified routing."""
+    received: List[bytes] = []
+
+    if mode == "udp":
+        srv = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        srv.bind(("127.0.0.1", 0))
+        port = srv.getsockname()[1]
+        srv.settimeout(5.0)
+
+        def _rx_udp() -> None:
+            try:
+                data, _ = srv.recvfrom(65535)
+                received.append(data)
+            finally:
+                srv.close()
+
+        t = threading.Thread(target=_rx_udp, daemon=True)
+        t.start()
+        tx = send_over_endpoint(f"udp://127.0.0.1:{port}", wire_bytes)
+        t.join(timeout=5.0)
+        return (received[0] if received else b""), tx
+
+    if mode == "unix":
+        sock_dir = tempfile.mkdtemp(prefix="wirebus_ipc_", dir="/tmp")
+        sock_path = os.path.join(sock_dir, "route.sock")
+        srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        srv.bind(sock_path)
+        srv.listen(2)
+        srv.settimeout(5.0)
+
+        def _rx_unix() -> None:
+            try:
+                conn, _ = srv.accept()
+                with conn:
+                    conn.settimeout(5.0)
+                    buf = bytearray()
+                    while True:
+                        chunk = conn.recv(65535)
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                    received.append(bytes(buf))
+            finally:
+                srv.close()
+                if os.path.exists(sock_path):
+                    os.unlink(sock_path)
+                if os.path.isdir(sock_dir):
+                    os.rmdir(sock_dir)
+
+        t = threading.Thread(target=_rx_unix, daemon=True)
+        t.start()
+        tx = send_over_endpoint(f"unix://{sock_path}", wire_bytes)
+        t.join(timeout=5.0)
+        return (received[0] if received else b""), tx
+
+    # Default: real localhost TCP socket
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    port = srv.getsockname()[1]
+    srv.listen(2)
+    srv.settimeout(5.0)
+
+    def _rx_tcp() -> None:
+        try:
+            conn, _ = srv.accept()
+            with conn:
+                conn.settimeout(5.0)
+                buf = bytearray()
+                while True:
+                    chunk = conn.recv(65535)
+                    if not chunk:
+                        break
+                    buf.extend(chunk)
+                received.append(bytes(buf))
+        finally:
+            srv.close()
+
+    t = threading.Thread(target=_rx_tcp, daemon=True)
+    t.start()
+    tx = send_over_endpoint(f"tcp://127.0.0.1:{port}", wire_bytes)
+    t.join(timeout=5.0)
+    return (received[0] if received else b""), tx
+
+
+def route_between_targets(
+    source: str,
+    destination: str,
+    protocol: str = "mqtt",
+    connection_type: str = "rj45-ethernet",
+    port_uri: str = "loopback://tcp",
+    baudrate: int = 9600,
+) -> Dict[str, Any]:
+    """
+    Connects ANY WireBus source module/driver/script to ANY destination module/driver/script
+    using the desired protocol, connection type, and port URI.
+    """
+    src_matches = resolve_targets(source)
+    dst_matches = resolve_targets(destination)
+    if not src_matches:
+        raise ValueError(f"Unknown source module/driver/script: '{source}'")
+    if not dst_matches:
+        raise ValueError(f"Unknown destination module/driver/script: '{destination}'")
+    proto = protocol.lower().strip()
+    if proto not in SUPPORTED_PROTOCOLS:
+        raise ValueError(f"Unsupported protocol '{protocol}'")
+
+    src_name, src_path, src_json = src_matches[0]
+    dst_name, dst_path, dst_json = dst_matches[0]
+
+    src_ok, src_data, src_ms = _run_resolved_script(src_name, src_path, src_json)
+    if not src_ok:
+        return {"ok": False, "stage": "source", "source": src_name, "error": src_data}
+
+    wire_bytes, content_type = format_for_protocol(src_name, src_data, proto)
+
+    if port_uri.startswith("loopback://"):
+        lb_mode = port_uri.split("://", 1)[1].lower().strip() or "tcp"
+        rx_bytes, tx_meta = _loopback_transfer(lb_mode, wire_bytes)
+        decoded_ingress = decode_protocol_payload(rx_bytes, proto)
+    else:
+        tx_meta = send_over_endpoint(
+            endpoint=port_uri,
+            payload=wire_bytes,
+            content_type=content_type,
+            default_topic=f"wirebus/route/{src_name}/to/{dst_name}",
+            baudrate=baudrate,
+            dry_run=(port_uri in ("", "dry-run")),
+        )
+        decoded_ingress = decode_protocol_payload(wire_bytes, proto)
+
+    dst_ok, dst_data, dst_ms = _run_resolved_script(
+        dst_name,
+        dst_path,
+        dst_json,
+        ingress_payload={
+            "source": src_name,
+            "protocol": proto,
+            "connection_type": connection_type,
+            "port_uri": port_uri,
+            "decoded": decoded_ingress,
+        },
+    )
+
+    return {
+        "ok": bool(src_ok and dst_ok and decoded_ingress.get("valid", True)),
+        "source": src_name,
+        "destination": dst_name,
+        "protocol": proto,
+        "connection_type": connection_type,
+        "port_uri": port_uri,
+        "wire_bytes": len(wire_bytes),
+        "wire_preview_hex": wire_bytes[:40].hex(),
+        "transport": tx_meta,
+        "decoded_ingress": decoded_ingress,
+        "source_elapsed_ms": src_ms,
+        "destination_elapsed_ms": dst_ms,
+        "destination_ok": dst_ok,
+    }
+
+
+def load_connections() -> Dict[str, Any]:
+    """Loads persistent per-module/script connection profiles from config/connections.json."""
+    if not CONNECTIONS_PATH.is_file():
+        return {"schema_version": "1.0.0", "routes": []}
+    return dict(json.loads(CONNECTIONS_PATH.read_text(encoding="utf-8")))
+
+
+def save_connection_profile(
+    route_id: str,
+    source: str,
+    destination: str,
+    protocol: str,
+    connection_type: str,
+    port_uri: str,
+    baudrate: int = 9600,
+    description: str = "",
+) -> Dict[str, Any]:
+    """Creates or updates a persistent connection profile in config/connections.json."""
+    clean_id = re.sub(r"[^a-zA-Z0-9._-]+", "-", route_id.strip()).strip("-")
+    if not clean_id:
+        raise ValueError("Invalid route_id")
+    if protocol.lower() not in SUPPORTED_PROTOCOLS:
+        raise ValueError(f"Unsupported protocol: {protocol}")
+    if connection_type not in CONNECTION_TYPES:
+        raise ValueError(f"Unsupported connection_type: {connection_type}")
+    if not resolve_targets(source):
+        raise ValueError(f"Unknown source target: {source}")
+    if not resolve_targets(destination):
+        raise ValueError(f"Unknown destination target: {destination}")
+
+    cfg = load_connections()
+    routes: List[Dict[str, Any]] = list(cfg.get("routes", []))
+    entry = {
+        "id": clean_id,
+        "source": source,
+        "destination": destination,
+        "protocol": protocol.lower(),
+        "connection_type": connection_type,
+        "port_uri": port_uri,
+        "baudrate": int(baudrate),
+        "description": description or f"{source} -> {destination} via {protocol} ({connection_type})",
+    }
+    replaced = False
+    for idx, r in enumerate(routes):
+        if r.get("id") == clean_id:
+            routes[idx] = entry
+            replaced = True
+            break
+    if not replaced:
+        routes.append(entry)
+    cfg["routes"] = routes
+    CONNECTIONS_PATH.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    return entry
+
+
+def run_saved_connection(route_id: str) -> Dict[str, Any]:
+    """Executes one saved route (or 'all' routes) from config/connections.json."""
+    cfg = load_connections()
+    routes: List[Dict[str, Any]] = list(cfg.get("routes", []))
+    selected = routes if route_id == "all" else [r for r in routes if r.get("id") == route_id]
+    if not selected:
+        raise ValueError(f"No saved connection profile matched '{route_id}'")
+    results = [
+        {
+            "route_id": r["id"],
+            **route_between_targets(
+                source=str(r["source"]),
+                destination=str(r["destination"]),
+                protocol=str(r["protocol"]),
+                connection_type=str(r.get("connection_type", "rj45-ethernet")),
+                port_uri=str(r.get("port_uri", "loopback://tcp")),
+                baudrate=int(r.get("baudrate", 9600)),
+            ),
+        }
+        for r in selected
+    ]
+    return {
+        "total_routes": len(results),
+        "succeeded": sum(1 for r in results if r.get("ok")),
+        "results": results,
+    }
 
 
 def _is_within(target: Path, root: Path) -> bool:

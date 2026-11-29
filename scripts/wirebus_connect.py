@@ -222,6 +222,32 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_listen.add_argument("--max-messages", type=int, default=1, help="Stop after receiving N messages")
     p_listen.add_argument("--timeout", type=float, default=5.0, help="Socket timeout in seconds")
 
+    p_link = sub.add_parser("link", help="Connect ANY source module/driver/script to ANY destination over a chosen protocol, connection type & port")
+    p_link.add_argument("source", help="Source module/driver/example (e.g. 01, driver:victron)")
+    p_link.add_argument("destination", help="Destination module/driver/example (e.g. 27, 06, 03)")
+    p_link.add_argument("--protocol", default="mqtt", help="Wire protocol (mqtt, hart-ip, iec104, mbus, modbus-tcp, sparkplugb, etc.)")
+    p_link.add_argument("--connection-type", default="rj45-ethernet", help="Connection type (rj45-ethernet, rs485, rs422, rs232, hart-4-20ma, socketcan, unix-ipc, etc.)")
+    p_link.add_argument("--port", default="loopback://tcp", help="Port/transport URI (loopback://tcp, loopback://udp, loopback://unix, mqtt://..., hart-ip://..., can://can0, rs485:///dev/...)")
+    p_link.add_argument("--baud", type=int, default=9600, help="Serial/HART baud rate")
+    p_link.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_routes = sub.add_parser("routes", help="List saved per-module/script connection profiles from config/connections.json")
+    p_routes.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_radd = sub.add_parser("route-add", help="Save a persistent module/script connection profile into config/connections.json")
+    p_radd.add_argument("--id", required=True, help="Unique route ID")
+    p_radd.add_argument("--source", required=True, help="Source module/driver/script")
+    p_radd.add_argument("--destination", required=True, help="Destination module/driver/script")
+    p_radd.add_argument("--protocol", default="mqtt", help="Protocol")
+    p_radd.add_argument("--connection-type", default="rj45-ethernet", help="Connection type")
+    p_radd.add_argument("--port", default="loopback://tcp", help="Port/transport URI")
+    p_radd.add_argument("--baud", type=int, default=9600, help="Baud rate")
+    p_radd.add_argument("--description", default="", help="Human description")
+
+    p_rrun = sub.add_parser("route-run", help="Execute a saved connection profile ID (or 'all')")
+    p_rrun.add_argument("route_id", help="Route ID from config/connections.json or 'all'")
+    p_rrun.add_argument("--json", action="store_true", help="Emit JSON output")
+
     args = parser.parse_args(argv)
 
     if args.command == "discover":
@@ -348,6 +374,62 @@ def main(argv: Optional[List[str]] = None) -> int:
                         received.append({"from": f"{addr[0]}:{addr[1]}", "bytes": len(data), "hex": data[:64].hex()})
         print(json.dumps({"transport": args.transport, "port": args.port, "received": received}, indent=2))
         return 0
+
+    if args.command == "link":
+        bus = _load_bus()
+        res = bus.route_between_targets(
+            source=args.source,
+            destination=args.destination,
+            protocol=args.protocol,
+            connection_type=args.connection_type,
+            port_uri=args.port,
+            baudrate=args.baud,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            badge = "✅" if res.get("ok") else "❌"
+            print(f"{badge} [WireBus Link] {res['source']} ==({res['protocol']} / {res['connection_type']} @ {res['port_uri']}, {res['wire_bytes']}B)==> {res['destination']}")
+        return 0 if res.get("ok") else 1
+
+    if args.command == "routes":
+        bus = _load_bus()
+        cfg = bus.load_connections()
+        if args.json:
+            print(json.dumps(cfg, indent=2))
+            return 0
+        routes = cfg.get("routes", [])
+        print(f"🔗 [WireBus Saved Connection Profiles ({len(routes)})]")
+        for r in routes:
+            print(f"   ├─ [{r['id']}] {r['source']} -> {r['destination']} | {r['protocol']} via {r['connection_type']} ({r['port_uri']})")
+        return 0
+
+    if args.command == "route-add":
+        bus = _load_bus()
+        entry = bus.save_connection_profile(
+            route_id=args.id,
+            source=args.source,
+            destination=args.destination,
+            protocol=args.protocol,
+            connection_type=args.connection_type,
+            port_uri=args.port,
+            baudrate=args.baud,
+            description=args.description,
+        )
+        print(json.dumps(entry, indent=2))
+        return 0
+
+    if args.command == "route-run":
+        bus = _load_bus()
+        res = bus.run_saved_connection(args.route_id)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"🔗 [WireBus Route Runner] {res['succeeded']}/{res['total_routes']} route(s) passed")
+            for r in res["results"]:
+                badge = "✅" if r.get("ok") else "❌"
+                print(f"   ├─ {badge} [{r['route_id']}] {r['source']} -> {r['destination']} ({r['protocol']} / {r['wire_bytes']}B)")
+        return 0 if res["succeeded"] == res["total_routes"] else 1
 
     return 0
 

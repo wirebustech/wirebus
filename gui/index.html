@@ -177,6 +177,65 @@
             <div id="port-catalog-box" class="port-catalog"></div>
           </div>
         </div>
+
+        <!-- Module-to-Module & Script-to-Script Connection Router -->
+        <div class="panel-card mt-gap">
+          <div class="panel-head">
+            <h3>Module-to-Module &amp; Script-to-Script Connection Router</h3>
+            <span class="muted">Connect any module, driver, or script using any protocol, connection type &amp; port</span>
+          </div>
+          <form id="route-form" class="form-stack">
+            <div class="form-row-2">
+              <label class="field-label">
+                <span>Source Module / Driver / Script</span>
+                <select id="rt-source" class="input-ctrl"></select>
+              </label>
+              <label class="field-label">
+                <span>Destination Module / Driver / Script</span>
+                <select id="rt-dest" class="input-ctrl"></select>
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label class="field-label">
+                <span>Connection Type (RJ45, RS-485, HART, CAN, BLE...)</span>
+                <select id="rt-conn-type" class="input-ctrl"></select>
+              </label>
+              <label class="field-label">
+                <span>Wire Protocol (24 Supported)</span>
+                <select id="rt-protocol" class="input-ctrl"></select>
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label class="field-label">
+                <span>Port / Transport URI</span>
+                <input id="rt-port" class="input-ctrl" type="text" value="loopback://tcp" placeholder="loopback://tcp | loopback://udp | loopback://unix | mqtt://127.0.0.1:1883/...">
+              </label>
+              <label class="field-label">
+                <span>Profile ID (optional, for saving to config/connections.json)</span>
+                <input id="rt-id" class="input-ctrl" type="text" placeholder="e.g. solar-to-home-mqtt">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">⚡ Connect &amp; Route Live</button>
+              <button type="button" id="btn-save-route" class="btn-ghost">💾 Save Connection Profile</button>
+            </div>
+          </form>
+          <div class="cli-strip compact">
+            <span class="cli-label">CLI</span>
+            <code id="rt-cli-preview" class="cli-code">python3 scripts/wirebus_connect.py link 01 27 --protocol mqtt --connection-type rj45-ethernet --port loopback://tcp</code>
+          </div>
+          <pre id="rt-result-pre" class="code-pre compact">Select a Source and Destination to route live wire frames between modules/scripts.</pre>
+
+          <h4 class="subhead">Saved Connection Profiles (config/connections.json)</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Profile ID</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Connection Type</th><th>Port URI</th><th>Action</th></tr>
+              </thead>
+              <tbody id="saved-routes-body"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 4: EXECUTION HISTORY -->

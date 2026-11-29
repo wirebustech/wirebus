@@ -95,12 +95,19 @@ def build_workbench_html(nonce: str, token: str) -> bytes:
 
 
 def _is_safe_publish_endpoint(endpoint: str) -> bool:
-    """Restricts GUI /api/publish endpoints to dry-run, localhost/127.0.0.1, or /dev/wirebus-* (prevents SSRF)."""
+    """Restricts GUI endpoints to dry-run, loopback://, localhost/127.0.0.1, can://, unix:///tmp/, or /dev/wirebus-* (prevents SSRF)."""
     ep = endpoint.strip()
     if ep in ("", "dry-run", "stdout"):
         return True
     parsed = urllib.parse.urlparse(ep)
     scheme = parsed.scheme.lower()
+    if scheme == "loopback":
+        return (parsed.hostname or parsed.path.lstrip("/") or "tcp").lower() in ("tcp", "udp", "unix")
+    if scheme == "can":
+        iface = (parsed.hostname or parsed.path.lstrip("/") or "").strip()
+        return bool(iface) and len(iface) <= 15 and all(c.isalnum() or c in "-_" for c in iface)
+    if scheme == "unix":
+        return parsed.path.startswith("/tmp/") or parsed.path.startswith("/run/wirebus/")
     if scheme in ("serial", "rs485", "rs422", "rs232", "hart"):
         return parsed.path.startswith("/dev/wirebus-")
     if scheme in ("mqtt", "mosquitto", "tcp", "udp", "hart-ip", "http", "https"):
@@ -340,7 +347,27 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             bus = _load_bus_module()
             self._send_json(
                 HTTPStatus.OK,
-                {"protocols": bus.SUPPORTED_PROTOCOLS, "live_ports": bus.scan_live_ports()},
+                {
+                    "protocols": bus.SUPPORTED_PROTOCOLS,
+                    "connection_types": bus.CONNECTION_TYPES,
+                    "live_ports": bus.scan_live_ports(),
+                },
+            )
+            return
+
+        if self.path == "/api/routes":
+            if not self._check_auth():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            bus = _load_bus_module()
+            cfg = bus.load_connections()
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "routes": cfg.get("routes", []),
+                    "protocols": bus.SUPPORTED_PROTOCOLS,
+                    "connection_types": bus.CONNECTION_TYPES,
+                },
             )
             return
 
@@ -388,7 +415,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if not self._check_rate_limit():
             self._send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Rate limit exceeded"})
             return
-        if self.path not in ("/api/run", "/api/publish"):
+        if self.path not in ("/api/run", "/api/publish", "/api/routes", "/api/route-run"):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
         if not self._check_auth():
@@ -397,6 +424,65 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
         req_body = self._read_json_body()
         if req_body is None:
+            return
+
+        if self.path == "/api/routes":
+            route_id = str(req_body.get("id", "")).strip()
+            source = str(req_body.get("source", "")).strip()
+            destination = str(req_body.get("destination", "")).strip()
+            protocol = str(req_body.get("protocol", "mqtt")).strip().lower()
+            conn_type = str(req_body.get("connection_type", "rj45-ethernet")).strip()
+            port_uri = str(req_body.get("port_uri", "loopback://tcp")).strip() or "loopback://tcp"
+            baudrate = int(req_body.get("baudrate", 9600))
+            if not _is_safe_publish_endpoint(port_uri):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Disallowed port_uri (must be loopback://, localhost, can://, unix:///tmp/, or /dev/wirebus-*)"})
+                return
+            bus = _load_bus_module()
+            try:
+                saved = bus.save_connection_profile(
+                    route_id=route_id,
+                    source=source,
+                    destination=destination,
+                    protocol=protocol,
+                    connection_type=conn_type,
+                    port_uri=port_uri,
+                    baudrate=baudrate,
+                    description=str(req_body.get("description", "")).strip(),
+                )
+            except (ValueError, OSError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            self._send_json(HTTPStatus.OK, {"saved": saved})
+            return
+
+        if self.path == "/api/route-run":
+            bus = _load_bus_module()
+            route_id = str(req_body.get("route_id", "")).strip()
+            try:
+                if route_id:
+                    res = bus.run_saved_connection(route_id)
+                else:
+                    source = str(req_body.get("source", "")).strip()
+                    destination = str(req_body.get("destination", "")).strip()
+                    protocol = str(req_body.get("protocol", "mqtt")).strip().lower()
+                    conn_type = str(req_body.get("connection_type", "rj45-ethernet")).strip()
+                    port_uri = str(req_body.get("port_uri", "loopback://tcp")).strip() or "loopback://tcp"
+                    baudrate = int(req_body.get("baudrate", 9600))
+                    if not _is_safe_publish_endpoint(port_uri):
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Disallowed port_uri for SSRF protection"})
+                        return
+                    res = bus.route_between_targets(
+                        source=source,
+                        destination=destination,
+                        protocol=protocol,
+                        connection_type=conn_type,
+                        port_uri=port_uri,
+                        baudrate=baudrate,
+                    )
+            except (ValueError, OSError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            self._send_json(HTTPStatus.OK, res)
             return
 
         if self.path == "/api/publish":

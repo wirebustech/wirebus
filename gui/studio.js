@@ -61,6 +61,17 @@
     btnRefreshPorts: document.getElementById("btn-refresh-ports"),
     livePortsBox: document.getElementById("live-ports-box"),
     portCatalogBox: document.getElementById("port-catalog-box"),
+    routeForm: document.getElementById("route-form"),
+    rtSource: document.getElementById("rt-source"),
+    rtDest: document.getElementById("rt-dest"),
+    rtConnType: document.getElementById("rt-conn-type"),
+    rtProtocol: document.getElementById("rt-protocol"),
+    rtPort: document.getElementById("rt-port"),
+    rtId: document.getElementById("rt-id"),
+    btnSaveRoute: document.getElementById("btn-save-route"),
+    rtCliPreview: document.getElementById("rt-cli-preview"),
+    rtResultPre: document.getElementById("rt-result-pre"),
+    savedRoutesBody: document.getElementById("saved-routes-body"),
     historyBody: document.getElementById("history-body"),
     btnClearHistory: document.getElementById("btn-clear-history"),
     statModules: document.getElementById("stat-modules"),
@@ -521,8 +532,72 @@
         });
       });
       updatePublishCliPreview();
+      await loadSavedRoutes();
     } catch (err) {
       els.pubResultPre.textContent = "Could not load ports: " + String(err.message || err);
+    }
+  }
+
+  function updateRouteCliPreview() {
+    const src = els.rtSource.value || "01";
+    const dst = els.rtDest.value || "27";
+    const proto = els.rtProtocol.value || "mqtt";
+    const ctype = els.rtConnType.value || "rj45-ethernet";
+    const port = els.rtPort.value.trim() || "loopback://tcp";
+    els.rtCliPreview.textContent =
+      "python3 scripts/wirebus_connect.py link " + src + " " + dst + " --protocol " + proto + " --connection-type " + ctype + " --port " + port;
+  }
+
+  async function loadSavedRoutes() {
+    try {
+      const data = await apiFetch("/api/routes");
+      els.rtProtocol.replaceChildren();
+      (data.protocols || []).forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        els.rtProtocol.appendChild(opt);
+      });
+      els.rtConnType.replaceChildren();
+      (data.connection_types || []).forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        els.rtConnType.appendChild(opt);
+      });
+      els.savedRoutesBody.replaceChildren();
+      (data.routes || []).forEach((r) => {
+        const tr = document.createElement("tr");
+        [r.id, r.source, r.destination, r.protocol, r.connection_type, r.port_uri].forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = String(val || "");
+          tr.appendChild(td);
+        });
+        const tdAct = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-primary-sm";
+        btn.textContent = "▶ Run";
+        btn.addEventListener("click", async () => {
+          els.rtResultPre.textContent = "Executing saved route " + r.id + " ...";
+          try {
+            const res = await apiFetch("/api/route-run", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ route_id: r.id }),
+            });
+            els.rtResultPre.textContent = JSON.stringify(res, null, 2);
+          } catch (err) {
+            els.rtResultPre.textContent = "Route error: " + String(err.message || err);
+          }
+        });
+        tdAct.appendChild(btn);
+        tr.appendChild(tdAct);
+        els.savedRoutesBody.appendChild(tr);
+      });
+      updateRouteCliPreview();
+    } catch (err) {
+      els.rtResultPre.textContent = "Failed to load saved routes: " + String(err.message || err);
     }
   }
 
@@ -619,13 +694,66 @@
     els.statExamples.textContent = String(catalog.counts.examples) + " Examples";
     els.statDrivers.textContent = String(catalog.counts.drivers) + " Vendor Drivers";
 
-    // Populate publish target selector
-    els.pubTarget.replaceChildren();
-    state.items.forEach((it) => {
-      const opt = document.createElement("option");
-      opt.value = it.bus_target;
-      opt.textContent = "[" + it.kind.toUpperCase() + "] " + it.title;
-      els.pubTarget.appendChild(opt);
+    // Populate publish & route target selectors
+    [els.pubTarget, els.rtSource, els.rtDest].forEach((sel) => {
+      sel.replaceChildren();
+      state.items.forEach((it) => {
+        const opt = document.createElement("option");
+        opt.value = it.bus_target;
+        opt.textContent = "[" + it.kind.toUpperCase() + "] " + it.title;
+        sel.appendChild(opt);
+      });
+    });
+    if (els.rtDest.options.length > 26) {
+      els.rtDest.selectedIndex = 26;
+    }
+
+    [els.rtSource, els.rtDest, els.rtConnType, els.rtProtocol, els.rtPort].forEach((el) => {
+      el.addEventListener("input", updateRouteCliPreview);
+      el.addEventListener("change", updateRouteCliPreview);
+    });
+
+    els.routeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      els.rtResultPre.textContent = "Routing live frames between modules/scripts...";
+      try {
+        const res = await apiFetch("/api/route-run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source: els.rtSource.value,
+            destination: els.rtDest.value,
+            protocol: els.rtProtocol.value,
+            connection_type: els.rtConnType.value,
+            port_uri: els.rtPort.value.trim() || "loopback://tcp",
+          }),
+        });
+        els.rtResultPre.textContent = JSON.stringify(res, null, 2);
+      } catch (err) {
+        els.rtResultPre.textContent = "Route error: " + String(err.message || err);
+      }
+    });
+
+    els.btnSaveRoute.addEventListener("click", async () => {
+      const rid = els.rtId.value.trim() || (els.rtSource.value + "-to-" + els.rtDest.value + "-" + els.rtProtocol.value);
+      try {
+        await apiFetch("/api/routes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: rid,
+            source: els.rtSource.value,
+            destination: els.rtDest.value,
+            protocol: els.rtProtocol.value,
+            connection_type: els.rtConnType.value,
+            port_uri: els.rtPort.value.trim() || "loopback://tcp",
+          }),
+        });
+        els.rtId.value = "";
+        await loadSavedRoutes();
+      } catch (err) {
+        els.rtResultPre.textContent = "Save failed: " + String(err.message || err);
+      }
     });
 
     buildFilterChips();

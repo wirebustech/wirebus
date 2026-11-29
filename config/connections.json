@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "description": "WireBus Persistent Per-Module & Script Communication Connection Profiles",
+  "routes": [
+    {
+      "id": "victron-to-home-nem-mqtt",
+      "source": "driver:victron",
+      "destination": "27-home-energy-net-metering",
+      "protocol": "mqtt",
+      "connection_type": "rj45-ethernet",
+      "port_uri": "loopback://tcp",
+      "baudrate": 19200,
+      "description": "Victron VE.Direct inverter telemetry routed via MQTT/RJ45 into Homeowner Net Metering (Module 27)"
+    },
+    {
+      "id": "pylontech-to-bess-can",
+      "source": "driver:pylontech",
+      "destination": "04-battery-storage",
+      "protocol": "sparkplugb",
+      "connection_type": "socketcan",
+      "port_uri": "loopback://unix",
+      "baudrate": 250000,
+      "description": "Pylontech BMS CANbus telemetry routed via Sparkplug B / SocketCAN into BESS Storage (Module 04)"
+    },
+    {
+      "id": "hydro-to-scada-hart-ip",
+      "source": "19-hydro-geothermal-marine",
+      "destination": "06-monitoring-scada-iot",
+      "protocol": "hart-ip",
+      "connection_type": "hart-4-20ma",
+      "port_uri": "loopback://udp",
+      "baudrate": 1200,
+      "description": "Hydro & Geothermal transmitter telemetry routed via HART-IP (UDP 5094) into SCADA SQL (Module 06)"
+    },
+    {
+      "id": "solar-to-microgrid-iec104",
+      "source": "01-solar-pv",
+      "destination": "03-microgrid-energy-systems",
+      "protocol": "iec104",
+      "connection_type": "rj45-ethernet",
+      "port_uri": "loopback://tcp",
+      "baudrate": 9600,
+      "description": "Solar PV generation telemetry routed via IEC 60870-5-104 into 5-Bus Microgrid OPF (Module 03)"
+    },
+    {
+      "id": "district-heat-to-scada-mbus",
+      "source": "29-district-heating-thermal-storage",
+      "destination": "06-monitoring-scada-iot",
+      "protocol": "mbus",
+      "connection_type": "rj12-p1-mbus",
+      "port_uri": "loopback://unix",
+      "baudrate": 2400,
+      "description": "District Heating thermal meter data routed via EN 13757 M-Bus into SCADA SQL (Module 06)"
+    },
+    {
+      "id": "ai-forecast-to-vpp-openadr",
+      "source": "30-energy-ai-forecasting-diagnostics",
+      "destination": "18-demand-response-vpp",
+      "protocol": "openadr3",
+      "connection_type": "rj45-ethernet",
+      "port_uri": "loopback://tcp",
+      "baudrate": 115200,
+      "description": "Probabilistic AI Forecast routed via OpenADR 3.0 into VPP Demand Response (Module 18)"
+    }
+  ]
+}

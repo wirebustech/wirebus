@@ -500,7 +500,44 @@ def run_modern_connectivity_suite(json_out: bool = False) -> Dict[str, Any]:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="WireBus Modern Device, System & Framework Connectivity Suite")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser.add_argument("--connect", default=None, help="Source module/driver/script to connect (e.g. 01, driver:victron)")
+    parser.add_argument("--to", default=None, help="Destination module/driver/script (e.g. 27, 06, 03)")
+    parser.add_argument("--protocol", default="mqtt", help="Desired protocol (mqtt, hart-ip, iec104, mbus, modbus-tcp, sparkplugb, etc.)")
+    parser.add_argument("--connection-type", default="rj45-ethernet", help="Physical/logical connection type (rj45-ethernet, rs485, hart-4-20ma, socketcan, etc.)")
+    parser.add_argument("--port", default="loopback://tcp", help="Port/transport URI (loopback://tcp, loopback://udp, loopback://unix, mqtt://..., hart-ip://..., rs485:///dev/..., can://can0)")
+    parser.add_argument("--baud", type=int, default=9600, help="Baud rate for serial/RS-485/RS-422/RS-232/HART")
+    parser.add_argument("--run-route", default=None, help="Execute a saved connection profile ID from config/connections.json (or 'all')")
     args = parser.parse_args(argv)
+
+    if args.run_route:
+        bus = _load_bus()
+        res = bus.run_saved_connection(args.run_route)
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"🔗 [Module 31 Router] Executed {res['succeeded']}/{res['total_routes']} saved route(s)")
+            for r in res["results"]:
+                badge = "✅" if r.get("ok") else "❌"
+                print(f"   ├─ {badge} [{r['route_id']}] {r['source']} -> {r['destination']} ({r['protocol']} / {r['connection_type']} / {r['wire_bytes']}B)")
+        return 0 if res["succeeded"] == res["total_routes"] else 1
+
+    if args.connect and args.to:
+        bus = _load_bus()
+        res = bus.route_between_targets(
+            source=args.connect,
+            destination=args.to,
+            protocol=args.protocol,
+            connection_type=args.connection_type,
+            port_uri=args.port,
+            baudrate=args.baud,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+        else:
+            badge = "✅" if res.get("ok") else "❌"
+            print(f"{badge} [Module 31 Link] {res['source']} ==({res['protocol']} via {res['connection_type']} @ {res['port_uri']}, {res['wire_bytes']}B)==> {res['destination']}")
+        return 0 if res.get("ok") else 1
+
     run_modern_connectivity_suite(json_out=args.json)
     return 0
 

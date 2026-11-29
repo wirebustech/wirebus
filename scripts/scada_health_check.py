@@ -94,6 +94,11 @@ def audit_telemetry_compose() -> List[str]:
         json.loads(mcp_path.read_text(encoding="utf-8"))
         print("✅ [Modern Protocols] Verified gRPC wirebus_telemetry.proto & MCP manifest")
 
+    conn_path = CONFIG_DIR / "connections.json"
+    if conn_path.is_file():
+        conn_cfg = json.loads(conn_path.read_text(encoding="utf-8"))
+        print(f"✅ [Connection Profiles] Validated {len(conn_cfg.get('routes', []))} saved module/script routes in config/connections.json")
+
     print("✅ [Telemetry Stack] Inspected config/docker-compose.yml (Mosquitto, InfluxDB, Grafana, Home Assistant, NATS, Node-RED, OTel)")
     return warnings
 
