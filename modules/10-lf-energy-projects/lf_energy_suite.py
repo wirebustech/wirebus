@@ -11,10 +11,10 @@ evaluating live MAPE (%) and RMSE (kW).
 import argparse
 import json
 import math
-from typing import Dict
+from typing import Any, Dict, List
 
 
-def run_radial_feeder_sweep() -> Dict[str, object]:
+def run_radial_feeder_sweep() -> Dict[str, Any]:
     """Backward/Forward Sweep power flow on a 10-node 12.47 kV radial feeder."""
     v_nom = 12_470.0 / math.sqrt(3.0)  # phase voltage (V)
     r_seg = 0.28  # ohm per segment
@@ -23,7 +23,7 @@ def run_radial_feeder_sweep() -> Dict[str, object]:
     p_loads = [120.0 + 18.0 * (i % 3) for i in range(10)]
     q_loads = [p * 0.32 for p in p_loads]
 
-    voltages = [v_nom] * 11
+    voltages: List[complex] = [complex(v_nom)] * 11
     total_loss_kw = 0.0
     for _ in range(8):
         # Backward sweep: accumulate branch currents

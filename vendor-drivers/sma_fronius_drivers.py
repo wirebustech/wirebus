@@ -11,7 +11,7 @@ GetInverterRealtimeData.cgi JSON payloads with device status code decoding.
 import argparse
 import json
 import struct
-from typing import Dict
+from typing import Any, Dict
 
 FRONIUS_STATUS_CODES = {
     0: "Startup",
@@ -54,7 +54,7 @@ def decode_fronius_solar_api(raw_json: str) -> Dict[str, object]:
     }
 
 
-def fetch_sma_fronius_telemetry(json_out: bool = False) -> Dict[str, object]:
+def fetch_sma_fronius_telemetry(json_out: bool = False) -> Dict[str, Any]:
     sma_pkt = struct.pack(">4sHIiHH", b"SMA\x00", 0x6069, 3004129881, 24500, 6001, 992)
     fronius_payload = json.dumps({
         "Body": {

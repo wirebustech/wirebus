@@ -12,10 +12,10 @@ import argparse
 import json
 import math
 import shutil
-from typing import Dict
+from typing import Any, Dict
 
 
-def analyze_solar_siting_dem(max_slope_deg: float = 15.0, cell_size_m: float = 30.0) -> Dict[str, object]:
+def analyze_solar_siting_dem(max_slope_deg: float = 15.0, cell_size_m: float = 30.0) -> Dict[str, Any]:
     """Runs NumPy raster slope/aspect exclusion analysis over a 1.44 km2 DEM grid."""
     import numpy as np
 

@@ -10,10 +10,19 @@ Power Flow (DC-OPF) with line thermal limits using NumPy + SciPy HiGHS.
 import argparse
 import json
 import math
-from typing import Dict, List
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 
-def solve_5bus_dc_opf() -> Dict[str, object]:
+@dataclass(frozen=True)
+class GenSpec:
+    name: str
+    bus: int
+    pmax: float
+    cost: float
+
+
+def solve_5bus_dc_opf() -> Dict[str, Any]:
     """Solves 5-bus DC Optimal Power Flow with nodal susceptance equations & thermal limits."""
     import numpy as np
     from scipy.optimize import linprog
@@ -35,10 +44,10 @@ def solve_5bus_dc_opf() -> Dict[str, object]:
         ("L3-4", 3, 4, 0.08, 140.0),
     ]
     gens = [
-        {"name": "Grid_Tie_B0", "bus": 0, "pmax": 250.0, "cost": 55.0},
-        {"name": "Solar_PV_B1", "bus": 1, "pmax": 140.0, "cost": 5.0},
-        {"name": "Wind_Farm_B3", "bus": 3, "pmax": 110.0, "cost": 8.0},
-        {"name": "Gas_Peaker_B4", "bus": 4, "pmax": 120.0, "cost": 72.0},
+        GenSpec("Grid_Tie_B0", 0, 250.0, 55.0),
+        GenSpec("Solar_PV_B1", 1, 140.0, 5.0),
+        GenSpec("Wind_Farm_B3", 3, 110.0, 8.0),
+        GenSpec("Gas_Peaker_B4", 4, 120.0, 72.0),
     ]
 
     # Decision variables: [p_g0..p_g3 (4), theta_0..theta_4 in rad (5)] -> 9 variables
@@ -47,14 +56,14 @@ def solve_5bus_dc_opf() -> Dict[str, object]:
     n_vars = n_g + n_b
     base_mva = 100.0
 
-    c = [g["cost"] for g in gens] + [0.0] * n_b
-    bounds = [(0.0, g["pmax"]) for g in gens] + [(0.0, 0.0)] + [(-0.6, 0.6)] * (n_b - 1)
+    c = [g.cost for g in gens] + [0.0] * n_b
+    bounds = [(0.0, g.pmax) for g in gens] + [(0.0, 0.0)] + [(-0.6, 0.6)] * (n_b - 1)
 
     # Nodal DC power balance: sum(p_gen_at_bus) - sum((theta_i - theta_j)/x_ij * base_mva) = load_i
     a_eq = np.zeros((n_b, n_vars))
     b_eq = np.array(loads, dtype=float)
     for gi, g in enumerate(gens):
-        a_eq[g["bus"], gi] = 1.0
+        a_eq[g.bus, gi] = 1.0
     for _, u, v, x_pu, _ in lines:
         b_ij = base_mva / x_pu
         a_eq[u, n_g + u] -= b_ij
@@ -81,7 +90,7 @@ def solve_5bus_dc_opf() -> Dict[str, object]:
 
     x = res.x
     thetas_deg = [round(math.degrees(float(x[n_g + i])), 2) for i in range(n_b)]
-    dispatch = {gens[i]["name"]: round(float(x[i]), 2) for i in range(n_g)}
+    dispatch = {gens[i].name: round(float(x[i]), 2) for i in range(n_g)}
     line_flows: List[Dict[str, object]] = []
     max_loading_pct = 0.0
     for name, u, v, x_pu, limit in lines:

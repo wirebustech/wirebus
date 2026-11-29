@@ -16,17 +16,25 @@ the trapezoid resilience recovery integral across a 12-hour restoration timeline
 
 import argparse
 import json
-from typing import Dict, List
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 
-def solve_mld_restoration() -> Dict[str, object]:
+@dataclass(frozen=True)
+class LoadSpec:
+    name: str
+    demand_kw: float
+    weight: float
+
+
+def solve_mld_restoration() -> Dict[str, Any]:
     """Solves priority-weighted Maximum Load Delivery under an N-2 line outage."""
     # Buses: Bus1 (Substation - LOST), Bus2 (Hospital Microgrid), Bus3 (Water Plant), Bus4 (Commercial Park)
     # Loads (kW) & criticality weights (PowerModelsRestoration MLD formulation)
-    loads = [
-        {"name": "Bus2_Hospital_Tier1", "demand_kw": 320.0, "weight": 100.0},
-        {"name": "Bus3_Water_Tier1", "demand_kw": 180.0, "weight": 90.0},
-        {"name": "Bus4_Commercial_Tier3", "demand_kw": 350.0, "weight": 15.0},
+    loads: List[LoadSpec] = [
+        LoadSpec("Bus2_Hospital_Tier1", 320.0, 100.0),
+        LoadSpec("Bus3_Water_Tier1", 180.0, 90.0),
+        LoadSpec("Bus4_Commercial_Tier3", 350.0, 15.0),
     ]
     # Post-damage surviving networked DER capacity (kW) & intact tie-line limit (Bus2 <-> Bus3: 240 kW, Bus3 <-> Bus4: 150 kW)
     der_bus2_cap = 420.0  # Solar + BESS + Hospital Genset
@@ -45,9 +53,9 @@ def solve_mld_restoration() -> Dict[str, object]:
             (0.0, der_bus2_cap),
             (0.0, der_bus3_cap),
             (0.0, der_bus4_cap),
-            (0.0, loads[0]["demand_kw"]),
-            (0.0, loads[1]["demand_kw"]),
-            (0.0, loads[2]["demand_kw"]),
+            (0.0, loads[0].demand_kw),
+            (0.0, loads[1].demand_kw),
+            (0.0, loads[2].demand_kw),
             (-tie_2_3_limit, tie_2_3_limit),
             (-tie_3_4_limit, tie_3_4_limit),
         ]
@@ -73,19 +81,19 @@ def solve_mld_restoration() -> Dict[str, object]:
             raise RuntimeError("LP infeasible")
     except Exception:
         # Deterministic fallback prioritizing Tier-1 loads
-        s2 = min(loads[0]["demand_kw"], der_bus2_cap)
+        s2 = min(loads[0].demand_kw, der_bus2_cap)
         export_2_3 = min(tie_2_3_limit, der_bus2_cap - s2)
-        s3 = min(loads[1]["demand_kw"], der_bus3_cap + export_2_3)
+        s3 = min(loads[1].demand_kw, der_bus3_cap + export_2_3)
         export_3_4 = min(tie_3_4_limit, max(0.0, der_bus3_cap + export_2_3 - s3))
-        s4 = min(loads[2]["demand_kw"], der_bus4_cap + export_3_4)
+        s4 = min(loads[2].demand_kw, der_bus4_cap + export_3_4)
         served = [round(s2, 1), round(s3, 1), round(s4, 1)]
         gen = [round(s2 + export_2_3, 1), round(min(der_bus3_cap, s3 - export_2_3 + export_3_4), 1), round(min(der_bus4_cap, s4), 1)]
         flows = {"f_bus2_to_bus3_kw": round(export_2_3, 1), "f_bus3_to_bus4_kw": round(export_3_4, 1)}
         solver = "Pure-Python Priority MLD Fallback"
 
-    total_demand = sum(l["demand_kw"] for l in loads)
+    total_demand = sum(l.demand_kw for l in loads)
     total_served = sum(served)
-    crit_demand = loads[0]["demand_kw"] + loads[1]["demand_kw"]
+    crit_demand = loads[0].demand_kw + loads[1].demand_kw
     crit_served = served[0] + served[1]
 
     # 12-hour trapezoid resilience recovery index (0h fault -> 2h networked islanding -> 8h partial repair -> 12h full)
@@ -97,10 +105,10 @@ def solve_mld_restoration() -> Dict[str, object]:
         "contingency": "N-2 (Substation Incomer + Feeder Tie 1-4 Lost)",
         "load_results": [
             {
-                "load": loads[i]["name"],
-                "demand_kw": loads[i]["demand_kw"],
+                "load": loads[i].name,
+                "demand_kw": loads[i].demand_kw,
                 "served_kw": served[i],
-                "served_pct": round((served[i] / loads[i]["demand_kw"]) * 100.0, 1),
+                "served_pct": round((served[i] / loads[i].demand_kw) * 100.0, 1),
             }
             for i in range(len(loads))
         ],

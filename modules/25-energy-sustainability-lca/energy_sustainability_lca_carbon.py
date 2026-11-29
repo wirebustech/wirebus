@@ -14,10 +14,10 @@ and (2) an Electricity Maps + premise carbon-aware workload/EV charging shift ca
 
 import argparse
 import json
-from typing import Dict, List
+from typing import Any, Dict, List
 
 
-def run_brightway_matrix_lca() -> Dict[str, object]:
+def run_brightway_matrix_lca() -> Dict[str, Any]:
     """Solves A*s = f and g = B*s (Brightway2 Leontief matrix LCA) per 1,000 kWh delivered."""
     # Technosphere processes:
     # 0: Silicon/Steel Manufacturing (kg)

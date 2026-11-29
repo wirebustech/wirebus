@@ -10,10 +10,10 @@ quantiles (P50 / P90 / P99), and solar-load Pearson correlation.
 import argparse
 import importlib
 import json
-from typing import Dict
+from typing import Any, Dict
 
 
-def run_power_quality_and_stats() -> Dict[str, object]:
+def run_power_quality_and_stats() -> Dict[str, Any]:
     """Computes live FFT THD (%) on a 60 Hz inverter waveform and 24h load duration quantiles."""
     import numpy as np
 

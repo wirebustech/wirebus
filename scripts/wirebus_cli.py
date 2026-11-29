@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MODULES_DIR = REPO_ROOT / "modules"
@@ -67,7 +67,7 @@ def discover_examples() -> List[Path]:
     )
 
 
-def execute_python_script(script_path: Path, allowed_root: Path, timeout_sec: int = 30) -> Dict[str, object]:
+def execute_python_script(script_path: Path, allowed_root: Path, timeout_sec: int = 30) -> Dict[str, Any]:
     """Executes an allow-listed repository Python script safely without shell interpolation."""
     if not _is_within_directory(script_path, allowed_root) or not script_path.is_file():
         return {"ok": False, "returncode": -1, "elapsed_ms": 0.0, "stdout": "", "stderr": "Blocked: path outside allow-listed root."}

@@ -76,7 +76,7 @@ def solve_capacity_expansion(
     ranked = sorted(processes, key=lambda p: (p.co2_ton_per_mwh > 0 and co2_cap_mt < 8.0, annualized_lcoe(p, discount_rate, carbon_price)))
     remaining_mwh = demand_mwh
     remaining_co2 = co2_cap_ton
-    dispatch: Dict[str, float] = {p.code: 0.0 for p in processes}
+    fallback_dispatch: Dict[str, float] = {p.code: 0.0 for p in processes}
     total_cost = 0.0
 
     for p in ranked:
@@ -86,14 +86,14 @@ def solve_capacity_expansion(
         if p.co2_ton_per_mwh > 0:
             max_gen = min(max_gen, remaining_co2 / p.co2_ton_per_mwh)
         gen = max(0.0, min(remaining_mwh, max_gen))
-        dispatch[p.code] = gen
+        fallback_dispatch[p.code] = gen
         remaining_mwh -= gen
         remaining_co2 -= gen * p.co2_ton_per_mwh
         total_cost += gen * annualized_lcoe(p, discount_rate, carbon_price)
 
     return {
         "solver": "Pure-Python Merit-Order LP Fallback",
-        "dispatch_mwh": dispatch,
+        "dispatch_mwh": fallback_dispatch,
         "total_cost_musd": total_cost / 1e6,
     }
 

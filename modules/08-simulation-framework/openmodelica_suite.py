@@ -13,17 +13,27 @@ import json
 import math
 import shutil
 import subprocess
-from typing import Dict
+from typing import Any, Dict
 
 
-def run_octave_eigenvalue_check() -> Dict[str, object]:
+def run_octave_eigenvalue_check() -> Dict[str, Any]:
     """Executes a real GNU Octave state-matrix eigenvalue stability check if octave is installed."""
     octave_bin = shutil.which("octave")
     if not octave_bin:
         return {"executed": False, "reason": "octave not installed"}
     # Linearized generator swing matrix A = [0, 376.99; -0.15, -0.35]
     expr = "A=[0, 376.99; -0.15, -0.35]; e=real(eig(A)); printf('MAX_REAL=%.4f\\n', max(e));"
-    proc = subprocess.run([octave_bin, "--quiet", "--no-gui", "--eval", expr], capture_output=True, text=True, timeout=15, shell=False)
+    try:
+        proc = subprocess.run(
+            [octave_bin, "--quiet", "--no-gui", "--eval", expr],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            shell=False,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return {"executed": False, "reason": str(exc)}
     max_real = None
     for line in proc.stdout.splitlines():
         if line.startswith("MAX_REAL="):
@@ -38,7 +48,7 @@ def run_octave_eigenvalue_check() -> Dict[str, object]:
     }
 
 
-def simulate_generator_swing_ode() -> Dict[str, object]:
+def simulate_generator_swing_ode() -> Dict[str, Any]:
     """Integrates the 2nd-order swing equation with governor droop after a +0.15 pu load step."""
     from scipy.integrate import solve_ivp
 

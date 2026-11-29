@@ -9,10 +9,10 @@ Performs (1) Scope 1, 2 (location & market-based), and 3 corporate GHG accountin
 
 import argparse
 import json
-from typing import Dict
+from typing import Any, Dict
 
 
-def compute_ghg_and_caltrack_mv(grid_ci_g_kwh: float = 385.0, rec_offset_pct: float = 40.0) -> Dict[str, object]:
+def compute_ghg_and_caltrack_mv(grid_ci_g_kwh: float = 385.0, rec_offset_pct: float = 40.0) -> Dict[str, Any]:
     """Computes Scope 1-3 corporate GHG inventory and OLS weather-normalized CalTRACK savings."""
     import numpy as np
 

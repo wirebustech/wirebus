@@ -8,7 +8,7 @@ config/docker-compose.yml for schema integrity, register collisions, and OT secu
 import json
 import sys
 from pathlib import Path
-from typing import List, Set
+from typing import Dict, List, Set
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = REPO_ROOT / "config"
@@ -44,7 +44,7 @@ def validate_vendor_registry() -> List[str]:
 
     data = json.loads(path.read_text(encoding="utf-8"))
     vendors = data.get("vendors", [])
-    categories = {}
+    categories: Dict[str, int] = {}
     total_regs = 0
     for v in vendors:
         name = v.get("vendor")

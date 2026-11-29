@@ -11,10 +11,10 @@ for standard CAN IDs: 0x351 (charge/discharge limits), 0x355 (SOC/SOH),
 import argparse
 import json
 import struct
-from typing import Dict
+from typing import Any, Dict
 
 
-def decode_pylontech_can_bundle(frames: Dict[int, bytes]) -> Dict[str, object]:
+def decode_pylontech_can_bundle(frames: Dict[int, bytes]) -> Dict[str, Any]:
     """Unpacks little-endian Pylontech CANbus payload bytes into engineering values."""
     # 0x351: Charge Voltage (0.1V), Charge Current (0.1A), Discharge Current (0.1A), Discharge Voltage (0.1V)
     cv_raw, cc_raw, dc_raw, dv_raw = struct.unpack("<hhhh", frames[0x351])
@@ -56,7 +56,7 @@ def decode_pylontech_can_bundle(frames: Dict[int, bytes]) -> Dict[str, object]:
     }
 
 
-def parse_pylontech_canbus_frame(json_out: bool = False) -> Dict[str, object]:
+def parse_pylontech_canbus_frame(json_out: bool = False) -> Dict[str, Any]:
     sample_frames = {
         0x351: struct.pack("<hhhh", 532, 1000, 1000, 470),
         0x355: struct.pack("<HHHH", 84, 98, 8400, 0),
