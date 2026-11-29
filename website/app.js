@@ -309,12 +309,12 @@ function initTerminalReplay() {
     const replayBtn = document.getElementById('btn-replay-term');
 
     const lines = [
-        { text: "[WireBus CLI] Executing 27 functional energy modules...", type: "" },
+        { text: "[WireBus CLI] Executing 30 functional energy modules...", type: "" },
         { text: "[WireBus CLI] 15-16 | RESILIENT CVaR(90%) & TIMES-OS GAMS-free HiGHS LP", type: "info" },
         { text: "[WireBus CLI] 17-20 | H2Integrate LCOH | FlexMeasures VPP | GEOPHIRES | Zeek OT", type: "success" },
         { text: "[WireBus CLI] 21-24 | oemof/FINE LP | FLORIS/RdTools | NILM/MPC | MLD Recovery", type: "highlight" },
-        { text: "[WireBus CLI] 25-26 | Brightway2 Matrix LCA | HHI Supply & MITRE ATT&CK ICS", type: "info" },
-        { text: "[WireBus CLI] 27    | Homeowner Smart Meter OBIS 1.8.0/2.8.0 & NEM 2.0/3.0 OK", type: "success" }
+        { text: "[WireBus CLI] 25-27 | Brightway2 LCA | HHI & MITRE ICS | Home OBIS NEM 3.0", type: "info" },
+        { text: "[WireBus CLI] 28-30 | DER-VET BESS Stack | pandapipes 4GDH | PVNet Quantile AI OK", type: "success" }
     ];
 
     function runReplay() {

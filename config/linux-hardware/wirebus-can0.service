@@ -1,0 +1,15 @@
+[Unit]
+Description=WireBus SocketCAN BMS Bus Interface (can0 @ 250kbps for Pylontech/BYD)
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/sbin/ip link set can0 up type can bitrate 250000 restart-ms 100
+ExecStop=/sbin/ip link set can0 down
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

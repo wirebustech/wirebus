@@ -18,18 +18,18 @@ if [[ -f "${MARKER_FILE}" ]]; then
     exit 0
 fi
 
-log "Executing initial system provisioning for WireBus v1.0.0 LTS..."
+log "Executing initial system provisioning for WireBus v1.1 LTS..."
 
-# 1. Ensure Python Virtual Environment and all 27 module dependencies are fully installed
+# 1. Ensure Python Virtual Environment and all 30 module dependencies are fully installed
 if [[ -d "/opt/wirebus/venv" ]]; then
-    log "Verifying Python scientific energy packages across all 27 modules..."
+    log "Verifying Python scientific energy packages across all 30 modules..."
     if [[ -f "/opt/wirebus/config/requirements-energy.txt" ]]; then
         /opt/wirebus/venv/bin/pip install --no-cache-dir -r /opt/wirebus/config/requirements-energy.txt >> "${LOG_FILE}" 2>&1 || log "Notice: Package sync deferred (offline installation mode)."
     fi
 fi
 
 # 2. Synchronize WireBus Modules, Examples & System Scripts into all user workspaces
-log "Synchronizing 27 WireBus energy engineering modules into user workspaces..."
+log "Synchronizing 30 WireBus energy engineering modules into user workspaces..."
 for user_dir in /home/*; do
     if [[ -d "${user_dir}" ]]; then
         u="$(basename "${user_dir}")"
@@ -79,5 +79,5 @@ for u in wirebus user ubuntu; do
 done
 
 touch "${MARKER_FILE}"
-log "First-boot provisioning finished successfully! All 27 modules ready."
+log "First-boot provisioning finished successfully! All 30 modules ready."
 exit 0

@@ -1,5 +1,5 @@
 {
-  "catalog": "WireBus Curated GitHub Open-Source Energy Modules (Modules 21-27)",
+  "catalog": "WireBus Curated GitHub Open-Source Energy Modules (Modules 21-30)",
   "modules": [
     {
       "module": "21-sector-coupled-energy-systems",
@@ -86,6 +86,38 @@
         { "repo": "davidusb-geek/emhass", "url": "https://github.com/davidusb-geek/emhass", "role": "Predictive LP optimizer for home PV, battery, TOU tariffs & net metering" },
         { "repo": "esphome/esphome", "url": "https://github.com/esphome/esphome", "role": "Local ESP32/ESP8266 firmware for smart-meter P1 & CT clamp monitors" },
         { "repo": "arendst/Tasmota", "url": "https://github.com/arendst/Tasmota", "role": "Local MQTT/HTTP energy monitoring firmware for Shelly EM & smart plugs" }
+      ]
+    },
+    {
+      "module": "28-energy-markets-bess-stacking",
+      "domain": "energy-markets",
+      "script": "modules/28-energy-markets-bess-stacking/energy_markets_suite.py",
+      "github_repositories": [
+        { "repo": "epri-dev/DER-VET", "url": "https://github.com/epri-dev/DER-VET", "role": "EPRI DER & energy storage multi-service valuation and revenue-stacking engine" },
+        { "repo": "gridstatus/gridstatus", "url": "https://github.com/gridstatus/gridstatus", "role": "Unified Python API for ISO/RTO wholesale LMPs, fuel mix, and load" },
+        { "repo": "NREL-Sienna/PowerSimulations.jl", "url": "https://github.com/NREL-Sienna/PowerSimulations.jl", "role": "Production cost modeling and security-constrained economic dispatch" }
+      ]
+    },
+    {
+      "module": "29-district-heating-thermal-storage",
+      "domain": "district-heating",
+      "script": "modules/29-district-heating-thermal-storage/district_heating_suite.py",
+      "github_repositories": [
+        { "repo": "e2nIEE/pandapipes", "url": "https://github.com/e2nIEE/pandapipes", "role": "Open-source pipeflow and district heating thermal-hydraulic network simulator" },
+        { "repo": "oemof/tespy", "url": "https://github.com/oemof/tespy", "role": "Thermal Engineering Systems in Python for heat pumps and thermal cycles" },
+        { "repo": "thermos-project/thermos", "url": "https://github.com/thermos-project/thermos", "role": "Urban district heating resource modeling and optimization system" },
+        { "repo": "ibpsa/modelica-ibpsa", "url": "https://github.com/ibpsa/modelica-ibpsa", "role": "Modelica library for building and district thermal energy systems" }
+      ]
+    },
+    {
+      "module": "30-energy-ai-forecasting-diagnostics",
+      "domain": "energy-ai-ml",
+      "script": "modules/30-energy-ai-forecasting-diagnostics/energy_ai_forecasting_suite.py",
+      "github_repositories": [
+        { "repo": "openclimatefix/PVNet", "url": "https://github.com/openclimatefix/PVNet", "role": "Multimodal probabilistic solar PV forecasting using satellite & NWP inputs" },
+        { "repo": "SolarArbiter/solarforecastarbiter-core", "url": "https://github.com/SolarArbiter/solarforecastarbiter-core", "role": "Standardized probabilistic & deterministic renewable forecast verification" },
+        { "repo": "OpenSTEF/openstef", "url": "https://github.com/OpenSTEF/openstef", "role": "Automated ML short-term electricity load & renewable forecasting" },
+        { "repo": "skforecast/skforecast", "url": "https://github.com/skforecast/skforecast", "role": "Time-series forecasting with conformal prediction intervals in Python" }
       ]
     }
   ]

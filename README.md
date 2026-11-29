@@ -98,17 +98,20 @@ WireBus organizes open-source energy engineering tools into core domain suites s
 
 ## ⚙️ Unified System Control & Automation CLI (`scripts/`)
 
-WireBus ships with an operational CLI and SCADA validation suite to orchestrate all 27 modules, run benchmarks, and audit hardware/telemetry configs:
+WireBus ships with an operational CLI, localhost engineering workbench, and SCADA validation suite to orchestrate all 30 modules, run benchmarks, and audit hardware/telemetry configs:
 
 ```bash
-# List all 27 functional modules, reference examples, and vendor drivers
+# List all 30 functional modules, reference examples, and vendor drivers
 python3 scripts/wirebus_cli.py list
 
-# Run a single module (e.g., 15 Resilience, 16 TIMES-OS, 25 LCA, 27 Home Net Metering) or all 27
+# Run a single module (e.g., 15 Resilience, 16 TIMES-OS, 27 Home Net Metering, 28 Markets, 30 Energy AI) or all 30
 python3 scripts/wirebus_cli.py run 15
-python3 scripts/wirebus_cli.py run 16
 python3 scripts/wirebus_cli.py run 27
+python3 scripts/wirebus_cli.py run 28
 python3 scripts/wirebus_cli.py run all
+
+# Launch the secure localhost-only (127.0.0.1:8765) interactive WireBus Workbench UI & JSON API
+python3 scripts/wirebus_workbench.py --port 8765
 
 # Execute all reference engineering examples & timing benchmarks
 python3 scripts/wirebus_cli.py examples
@@ -122,16 +125,16 @@ bash scripts/system_provisioning_check.sh
 
 ---
 
-## 📂 27 Functional Module Directories
+## 📂 30 Functional Module Directories
 
-WireBus is organized into 27 functional tool directories:
+WireBus is organized into 30 functional tool directories:
 
 ```
 wirebus/
 ├── assets/                                  # Official Logo & Graphic Assets
 │   ├── wirebus_icon.svg                     # 512x512 Icon Badge
 │   └── wirebus_horizontal_logo.svg          # 900x220 Horizontal Logo
-├── modules/                                 # 27 Functional Tool Directories
+├── modules/                                 # 30 Functional Tool Directories
 │   ├── 01-solar-pv/                         # pvlib-python, NREL SAM, PySAM, PVGIS, r.sun
 │   ├── 02-wind-energy/                      # OpenFAST, FAST.Farm, QBlade, windpowerlib
 │   ├── 03-microgrid-energy-systems/         # OpenDSS, pandapower, VeraGrid, Matpower, PowerModels.jl, ANDES, GridLAB-D, PyPSA, Calliope
@@ -158,8 +161,11 @@ wirebus/
 │   ├── 24-grid-restoration-resilience/      # PowerModelsRestoration.jl (MLD), PowerModelsONM.jl, Grid2Op, REopt.jl, pymgrid
 │   ├── 25-energy-sustainability-lca/        # Brightway2 matrix LCA, premise 2035 IAM scenarios, Electricity Maps carbon shift, OpenLCA
 │   ├── 26-energy-security-supply-ics/       # HHI & Shannon-Wiener supply security, IEA reserves, CISA ICSNPP-DNP3, IEC-104 & MITRE ATT&CK ICS
-│   └── 27-home-energy-net-metering/         # Home Assistant Energy, IoTaWatt, Emoncms, DSMR-Reader, evcc, EMHASS, ESPHome, Tasmota (Billing & NEM 2.0/3.0)
-├── examples/                                # Runnable Reference Engineering Scripts
+│   ├── 27-home-energy-net-metering/         # Home Assistant Energy, IoTaWatt, Emoncms, DSMR-Reader, evcc, EMHASS, ESPHome, Tasmota (Billing & NEM 2.0/3.0 + CSV)
+│   ├── 28-energy-markets-bess-stacking/     # EPRI DER-VET, GridStatus, Sienna PowerSimulations.jl — Co-optimized LMP arbitrage & frequency regulation LP
+│   ├── 29-district-heating-thermal-storage/ # pandapipes, TESPy, THERMOS, Modelica IBPSA — 4GDH pipeflow, stratified TES & industrial heat pumps
+│   └── 30-energy-ai-forecasting-diagnostics/# OpenClimateFix PVNet, Solar Forecast Arbiter, OpenSTEF, skforecast — P10/P50/P90 quantile LP & fault AI
+├── examples/                                # Runnable Reference Engineering Scripts & Sample Smart-Meter CSV
 │   ├── pvlib_irradiance.py                  # Solar PV POA irradiance & yield
 │   ├── openfast_wind_simulation.py          # Wind aero-elastic power simulation
 │   ├── pypsa_powerflow.py                   # 5-Bus Microgrid OPF via PyPSA
@@ -170,17 +176,26 @@ wirebus/
 │   ├── times_os_capacity_expansion.py       # TIMES-OS .DD parser & GAMS-free HiGHS LP
 │   ├── hydrogen_lcoh_electrolyzer.py        # 25 MW PEM electrolyzer LCOH sensitivity
 │   ├── vpp_openadr_dispatch.py              # 24h VPP tariff arbitrage & OpenADR peak shaving
-│   └── home_smart_meter_bill_simulator.py   # Bi-directional OBIS P1 smart meter & net metering bill calculator
-├── scripts/                                 # Unified System Control & Health-Check Suite
+│   ├── home_smart_meter_bill_simulator.py   # Bi-directional OBIS P1 smart meter & net metering bill calculator
+│   └── sample_home_smart_meter.csv          # Sample hourly homeowner smart-meter export for Module 27 --input-csv
+├── scripts/                                 # Unified System Control, Workbench & Health-Check Suite
 │   ├── wirebus_cli.py                       # Module orchestrator, doctor, and benchmark CLI
-│   ├── scada_health_check.py                # SCADA register & Docker manifest auditor
+│   ├── wirebus_workbench.py                 # Secure localhost (127.0.0.1) interactive UI & JSON runner
+│   ├── scada_health_check.py                # SCADA register, Mosquitto, Grafana & Docker auditor
 │   └── system_provisioning_check.sh         # OS & engineering toolchain diagnostic check
-├── config/                                  # Package manifests, SCADA maps, Docker stack & GitHub catalog
-│   ├── github_module_catalog.json           # Machine-readable catalog of 38 verified GitHub repos (Modules 21-27)
+├── config/                                  # Package manifests, SCADA maps, Docker stack, hardware udev/CAN & GitHub catalog
+│   ├── github_module_catalog.json           # Machine-readable catalog of 49 verified GitHub repos (Modules 21-30)
+│   ├── linux-hardware/                      # udev rules (VE.Direct/RS485/P1) & SocketCAN can0 systemd unit
+│   ├── grafana/provisioning/                # Pre-provisioned Flux datasource & WireBus energy overview dashboard
+│   ├── mosquitto/mosquitto.conf             # Eclipse Mosquitto MQTT telemetry broker config
+│   ├── .env.example                         # Secret template for hardened Docker Compose deployment
 │   ├── modbus_scada_map.json                # SunSpec Modbus TCP register map
 │   ├── vendor_registers.json                # Commercial vendor SCADA signal registry
 │   ├── requirements-energy.txt              # Python energy modeling & optimization packages
-│   └── docker-compose.yml                   # Grafana, InfluxDB & Home Assistant telemetry stack
+│   └── docker-compose.yml                   # Hardened Mosquitto, InfluxDB, Grafana & Home Assistant stack
+├── tests/                                   # Physics, billing, protocol & security regression tests (pytest / unittest)
+├── Dockerfile                               # Non-root WireBus container appliance (Python 3.12 + ngspice + octave)
+├── pyproject.toml                           # Installable wirebus CLI package & QA configuration
 ├── vendor-drivers/                          # Vendor Driver Suite & Extension SDK
 │   ├── vendor_registry.py                   # CLI Manager & Extension SDK
 │   ├── victron_vrm_bridge.py                # Victron VE.Direct / VE.Bus / VRM API driver

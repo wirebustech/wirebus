@@ -1,0 +1,15 @@
+# WireBus Linux udev Rules for Field Energy Hardware Interfaces
+# Install to: /etc/udev/rules.d/99-wirebus-energy-devices.rules
+# Reload via: sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# Victron Energy VE.Direct USB Interface (FTDI FT231X / Victron PID 0x6015)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", SYMLINK+="wirebus-vedirect", GROUP="dialout", MODE="0660"
+
+# Generic FTDI FT232R USB-to-RS485 Modbus RTU / DSMR P1 Smart Meter Cable
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="wirebus-rs485", GROUP="dialout", MODE="0660"
+
+# CH340/CH341 USB-to-Serial (OpenEVSE / P1 Smart Meter / ESPHome Energy Monitors)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="wirebus-p1meter", GROUP="dialout", MODE="0660"
+
+# Silicon Labs CP210x USB-to-UART (SmartSolar / ESP32 CT Monitors)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="wirebus-uart", GROUP="dialout", MODE="0660"
