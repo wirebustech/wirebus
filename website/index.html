@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WireBus — Functional Modules & Renewable Energy Linux Platform</title>
-    <meta name="description" content="WireBus is a specialized renewable energy Linux distribution featuring 20 functional module directories (Solar PV, Wind, Microgrids, Battery, Building Energy, SCADA, CAD, GIS, LF Energy, EV, Energy Finance, Carbon Accounting, Energy Resilience, Energy System Modeling, Hydrogen/P2X, VPP/DR, Hydro/Geothermal/Marine, and OT Grid Cybersecurity).">
+    <meta name="description" content="WireBus is a specialized renewable energy Linux distribution featuring 27 functional module directories spanning Solar PV, Wind, Microgrids, Battery, SCADA, CAD, GIS, LF Energy, EV, Energy Finance, Carbon Accounting, Energy Resilience, TIMES-OS Modeling, Hydrogen/P2X, VPP/DR, Hydro/Geothermal/Marine, OT Cybersecurity, Sector-Coupled Systems, FLORIS/RdTools, NILM/MPC, Grid Restoration, Matrix LCA, Energy Security, and Homeowner Energy & Net Metering.">
     <link rel="icon" type="image/svg+xml" href="wirebus_logo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,10 +45,10 @@
         <div class="nav-container">
             <a href="#" class="brand">
                 <img src="wirebus_logo.svg" alt="WireBus Logo" class="brand-logo-img">
-                <span class="brand-name">Wire<span class="highlight">Bus</span> <span class="sub-tag">20 FUNCTIONAL MODULES</span></span>
+                <span class="brand-name">Wire<span class="highlight">Bus</span> <span class="sub-tag">27 FUNCTIONAL MODULES</span></span>
             </a>
             <nav class="nav-links">
-                <a href="#functional-modules">20 Functional Modules</a>
+                <a href="#functional-modules">27 Functional Modules</a>
                 <a href="#vendor-suite">Vendor Ecosystem</a>
                 <a href="#custom-vendor-sec">Vendor SDK</a>
                 <a href="#sld">Single-Line Diagram</a>
@@ -66,15 +66,15 @@
             <div class="container hero-grid">
                 <div class="hero-content">
                     <div class="badge">
-                        <span class="pulse-dot"></span> 20 Functionally Modularized Energy Engineering Directories
+                        <span class="pulse-dot"></span> 27 Functionally Modularized Energy Engineering Directories
                     </div>
                     <h1 class="hero-title">Functionally Modularized <span class="gradient-text">Renewable Energy Suite</span></h1>
                     <p class="hero-subtitle">
-                        Organized into 20 functional directories covering Solar PV, Wind, Microgrids, Battery Storage, Building Energy, SCADA/IoT, CAD, OpenModelica, GIS, LF Energy, EV Charging, Data Science, Energy Finance, Carbon Accounting, <strong>Energy Resilience (RESILIENT)</strong>, <strong>Energy Modeling (TIMES-OS)</strong>, <strong>Green Hydrogen &amp; P2X</strong>, <strong>VPP / Demand Response</strong>, <strong>Hydro/Geothermal/Marine</strong>, and <strong>OT Grid Cybersecurity</strong>.
+                        Organized into 27 functional directories spanning Solar PV, Wind, Microgrids, Storage, Building Energy, SCADA/IoT, CAD, GIS, LF Energy, EV, Energy Finance, Carbon Accounting, <strong>Energy Resilience (RESILIENT)</strong>, <strong>Energy Modeling (TIMES-OS)</strong>, <strong>Green Hydrogen &amp; P2X</strong>, <strong>VPP/DR</strong>, <strong>Sector-Coupled Systems</strong>, <strong>Matrix LCA</strong>, <strong>Energy Security</strong>, and <strong>Homeowner Energy &amp; Net Metering</strong>.
                     </p>
                     <div class="hero-actions">
                         <a href="#functional-modules" class="btn btn-primary btn-lg">
-                            <span>📂 Explore 20 Functional Modules</span>
+                            <span>📂 Explore 27 Functional Modules</span>
                         </a>
                         <button class="btn btn-outline btn-lg" id="btn-open-add-vendor">
                             <span>➕ Add Custom Vendor App</span>
@@ -82,11 +82,11 @@
                     </div>
                     <div class="hero-stats">
                         <div class="stat-item">
-                            <span class="stat-num">20</span>
+                            <span class="stat-num">27</span>
                             <span class="stat-label">Functional Directories</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-num">75+</span>
+                            <span class="stat-num">110+</span>
                             <span class="stat-label">Open Source Tools</span>
                         </div>
                         <div class="stat-item">
@@ -107,25 +107,25 @@
                         <div class="terminal-title">python3 scripts/wirebus_cli.py run all</div>
                     </div>
                     <div class="terminal-body" id="terminal-output">
-                        <div class="term-line"><span class="prompt">[WireBus CLI]</span> Executing 20 Functional Module Suites...</div>
-                        <div class="term-line info"><span class="prompt">[WireBus CLI]</span> 15-energy-resilience: RESILIENT CVaR(90%) &amp; N-1 Survivability OK</div>
-                        <div class="term-line success"><span class="prompt">[WireBus CLI]</span> 16-energy-system-modeling: TIMES-OS GAMS-free HiGHS LP (2025-&gt;2050)</div>
-                        <div class="term-line highlight"><span class="prompt">[WireBus CLI]</span> 17-20: H2Integrate LCOH | FlexMeasures VPP | GEOPHIRES/MHKiT | Zeek OT</div>
+                        <div class="term-line"><span class="prompt">[WireBus CLI]</span> Executing 27 Functional Module Suites...</div>
+                        <div class="term-line info"><span class="prompt">[WireBus CLI]</span> 15-16: RESILIENT CVaR(90%) &amp; TIMES-OS GAMS-free HiGHS LP</div>
+                        <div class="term-line success"><span class="prompt">[WireBus CLI]</span> 21-26: oemof/FINE | FLORIS | NILM/MPC | MLD | Brightway2 LCA | ICS</div>
+                        <div class="term-line highlight"><span class="prompt">[WireBus CLI]</span> 27-home-net-metering: OBIS 1.8.0/2.8.0 Smart Meter &amp; NEM 2.0/3.0 Bill</div>
                     </div>
                     <div class="terminal-controls">
-                        <button class="btn btn-sm btn-secondary" id="btn-replay-term">▶ Run All 20 Modules</button>
+                        <button class="btn btn-sm btn-secondary" id="btn-replay-term">▶ Run All 27 Modules</button>
                         <span class="terminal-status">Modular Directory Suite</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 20 Functional Modules Explorer Section -->
+        <!-- 27 Functional Modules Explorer Section -->
         <section id="functional-modules" class="section modules-section">
             <div class="container">
                 <div class="section-header text-center">
                     <span class="section-badge">Modular Directory Architecture</span>
-                    <h2 class="section-title">20 Functional Module Directories</h2>
+                    <h2 class="section-title">27 Functional Module Directories</h2>
                     <p class="section-subtitle">Browse through the repository folders organized by engineering function.</p>
                 </div>
 
@@ -268,6 +268,55 @@
                         <h3 class="tool-name">🔐 OT Grid Cybersecurity</h3>
                         <p class="tool-desc">Zeek, CISA ICSNPP-Modbus &amp; DNP3, libiec61850, OpenPLC, INL Malcolm, NSA GRASSMARLIN, IEEE 1547-2018 ride-through &amp; IEC 62443 OT audits.</p>
                         <div class="tool-repo">📂 modules/20-grid-cybersecurity-ot-ops/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 21</span>
+                        <h3 class="tool-name">⚡ Sector-Coupled Systems</h3>
+                        <p class="tool-desc">oemof-solph, FZJ FINE, tum-ens urbs, PyPSA atlite, Sienna PowerSystems.jl, PowerSimData power + district heat + BESS dispatch LP.</p>
+                        <div class="tool-repo">📂 modules/21-sector-coupled-energy-systems/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 22</span>
+                        <h3 class="tool-name">☀️💨 Wake &amp; PV Diagnostics</h3>
+                        <p class="tool-desc">NREL FLORIS wind farm wake steering, RdTools Year-on-Year PV degradation &amp; soiling analytics, Solar Data Tools, PVDeg.</p>
+                        <div class="tool-repo">📂 modules/22-renewable-wake-pv-diagnostics/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 23</span>
+                        <h3 class="tool-name">🏢 Efficiency, NILM &amp; MPC</h3>
+                        <p class="tool-desc">NILMTK load disaggregation, CityLearn, IBPSA BOPTEST, Sinergym, LBNL OpenBuildingControl predictive thermal pre-cooling MPC.</p>
+                        <div class="tool-repo">📂 modules/23-energy-efficiency-nilm-mpc/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 24</span>
+                        <h3 class="tool-name">🛡️ Grid Restoration (MLD)</h3>
+                        <p class="tool-desc">LANL PowerModelsRestoration.jl &amp; PowerModelsONM.jl Maximum Load Delivery, RTE Grid2Op contingency control, REopt.jl, pymgrid.</p>
+                        <div class="tool-repo">📂 modules/24-grid-restoration-resilience/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 25</span>
+                        <h3 class="tool-name">🌍 Sustainability &amp; Matrix LCA</h3>
+                        <p class="tool-desc">Brightway2 Leontief matrix LCA, premise 2035 prospective IAM scenarios, Electricity Maps carbon-aware scheduling, OpenLCA.</p>
+                        <div class="tool-repo">📂 modules/25-energy-sustainability-lca/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 26</span>
+                        <h3 class="tool-name">🔐 Energy Security &amp; ICS</h3>
+                        <p class="tool-desc">HHI &amp; Shannon-Wiener supply diversity, IEA 90-day strategic reserves, CISA ICSNPP-DNP3, IEC-104 &amp; MITRE ATT&amp;CK ICS mapping.</p>
+                        <div class="tool-repo">📂 modules/26-energy-security-supply-ics/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 27</span>
+                        <h3 class="tool-name">🏠 Home Energy &amp; Net Metering</h3>
+                        <p class="tool-desc">Home Assistant Energy, IoTaWatt CT monitor, Emoncms, DSMR-Reader P1 smart meter, evcc, EMHASS, ESPHome, Tasmota — Flat, Tiered, TOU &amp; NEM 2.0/3.0 billing.</p>
+                        <div class="tool-repo">📂 modules/27-home-energy-net-metering/</div>
                     </div>
                 </div>
             </div>

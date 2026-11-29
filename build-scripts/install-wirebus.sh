@@ -218,7 +218,7 @@ setup_python_env() {
     log "Upgrading pip and wheel inside virtualenv..."
     "${venv_dir}/bin/pip" install --upgrade pip setuptools wheel
 
-    log "Installing WireBus scientific energy libraries across all 20 modules..."
+    log "Installing WireBus scientific energy libraries across all 27 modules..."
     if [[ -f "${REPO_DIR}/config/requirements-energy.txt" ]]; then
         "${venv_dir}/bin/pip" install -r "${REPO_DIR}/config/requirements-energy.txt" || warn "Some PIP dependencies failed to install."
     fi

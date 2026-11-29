@@ -309,13 +309,12 @@ function initTerminalReplay() {
     const replayBtn = document.getElementById('btn-replay-term');
 
     const lines = [
-        { text: "[WireBus CLI] Executing 20 functional energy modules...", type: "" },
-        { text: "[WireBus CLI] 15-energy-resilience | RESILIENT Stochastic CVaR(90%) & N-1 OK", type: "info" },
-        { text: "[WireBus CLI] 16-energy-modeling   | TIMES-OS GAMS-free HiGHS LP (2025->2050)", type: "success" },
-        { text: "[WireBus CLI] 17-hydrogen-p2x      | H2Integrate / ProFAST LCOH & E-Methanol", type: "highlight" },
-        { text: "[WireBus CLI] 18-vpp-demand-resp   | FlexMeasures + OpenADR 3.0 Peak Shaving", type: "info" },
-        { text: "[WireBus CLI] 19-hydro-geo-marine  | GEOPHIRES-X ORC + MHKiT Wave/Tidal Flux", type: "" },
-        { text: "[WireBus CLI] 20-grid-ot-security  | CISA ICSNPP-Modbus + IEEE 1547-2018 OK", type: "success" }
+        { text: "[WireBus CLI] Executing 27 functional energy modules...", type: "" },
+        { text: "[WireBus CLI] 15-16 | RESILIENT CVaR(90%) & TIMES-OS GAMS-free HiGHS LP", type: "info" },
+        { text: "[WireBus CLI] 17-20 | H2Integrate LCOH | FlexMeasures VPP | GEOPHIRES | Zeek OT", type: "success" },
+        { text: "[WireBus CLI] 21-24 | oemof/FINE LP | FLORIS/RdTools | NILM/MPC | MLD Recovery", type: "highlight" },
+        { text: "[WireBus CLI] 25-26 | Brightway2 Matrix LCA | HHI Supply & MITRE ATT&CK ICS", type: "info" },
+        { text: "[WireBus CLI] 27    | Homeowner Smart Meter OBIS 1.8.0/2.8.0 & NEM 2.0/3.0 OK", type: "success" }
     ];
 
     function runReplay() {

@@ -1,9 +1,10 @@
 {
-  "catalog": "WireBus Curated GitHub Open-Source Energy Scripts & Ecosystems",
-  "domains": [
+  "catalog": "WireBus Curated GitHub Open-Source Energy Modules (Modules 21-27)",
+  "modules": [
     {
+      "module": "21-sector-coupled-energy-systems",
       "domain": "energy-systems",
-      "script": "scripts/energy-domains/energy_systems_dispatch.py",
+      "script": "modules/21-sector-coupled-energy-systems/energy_systems_dispatch.py",
       "github_repositories": [
         { "repo": "oemof/oemof-solph", "url": "https://github.com/oemof/oemof-solph", "role": "Modular energy system LP/MILP model generator" },
         { "repo": "FZJ-IEK3-VSA/FINE", "url": "https://github.com/FZJ-IEK3-VSA/FINE", "role": "Framework for Integrated Energy Systems Modeling" },
@@ -14,8 +15,9 @@
       ]
     },
     {
+      "module": "22-renewable-wake-pv-diagnostics",
       "domain": "renewable-energy",
-      "script": "scripts/energy-domains/renewable_wake_and_pv_degradation.py",
+      "script": "modules/22-renewable-wake-pv-diagnostics/renewable_wake_and_pv_degradation.py",
       "github_repositories": [
         { "repo": "NREL/floris", "url": "https://github.com/NREL/floris", "role": "Controls-focused wind farm wake modeling & wake steering" },
         { "repo": "NatLabRockies/rdtools", "url": "https://github.com/NatLabRockies/rdtools", "role": "Reproducible PV Year-on-Year degradation & soiling analysis" },
@@ -24,8 +26,9 @@
       ]
     },
     {
+      "module": "23-energy-efficiency-nilm-mpc",
       "domain": "energy-efficiency",
-      "script": "scripts/energy-domains/energy_efficiency_nilm_hvac.py",
+      "script": "modules/23-energy-efficiency-nilm-mpc/energy_efficiency_nilm_hvac.py",
       "github_repositories": [
         { "repo": "nilmtk/nilmtk", "url": "https://github.com/nilmtk/nilmtk", "role": "Non-Intrusive Load Monitoring energy disaggregation toolkit" },
         { "repo": "citylearn-project/CityLearn", "url": "https://github.com/citylearn-project/CityLearn", "role": "Multi-building energy coordination & demand response environment" },
@@ -35,8 +38,9 @@
       ]
     },
     {
+      "module": "24-grid-restoration-resilience",
       "domain": "energy-resilience",
-      "script": "scripts/energy-domains/energy_resilience_mld_restoration.py",
+      "script": "modules/24-grid-restoration-resilience/energy_resilience_mld_restoration.py",
       "github_repositories": [
         { "repo": "lanl-ansi/PowerModelsRestoration.jl", "url": "https://github.com/lanl-ansi/PowerModelsRestoration.jl", "role": "Maximum Load Delivery & N-k power system restoration" },
         { "repo": "lanl-ansi/PowerModelsONM.jl", "url": "https://github.com/lanl-ansi/PowerModelsONM.jl", "role": "Networked microgrid optimal restoration & operations" },
@@ -47,8 +51,9 @@
       ]
     },
     {
+      "module": "25-energy-sustainability-lca",
       "domain": "energy-sustainability",
-      "script": "scripts/energy-domains/energy_sustainability_lca_carbon.py",
+      "script": "modules/25-energy-sustainability-lca/energy_sustainability_lca_carbon.py",
       "github_repositories": [
         { "repo": "brightway-lca/brightway2", "url": "https://github.com/brightway-lca/brightway2", "role": "Open-source Python Life Cycle Assessment matrix framework" },
         { "repo": "polca/premise", "url": "https://github.com/polca/premise", "role": "Prospective IAM-coupled LCA inventory generator" },
@@ -57,14 +62,30 @@
       ]
     },
     {
+      "module": "26-energy-security-supply-ics",
       "domain": "energy-security",
-      "script": "scripts/energy-domains/energy_security_supply_and_ics.py",
+      "script": "modules/26-energy-security-supply-ics/energy_security_supply_and_ics.py",
       "github_repositories": [
         { "repo": "cisagov/icsnpp-dnp3", "url": "https://github.com/cisagov/icsnpp-dnp3", "role": "CISA Zeek DNP3 SCADA protocol analyzer" },
         { "repo": "DINA-community/icsnpp-iec60870-5-104", "url": "https://github.com/DINA-community/icsnpp-iec60870-5-104", "role": "Spicy/Zeek IEC 60870-5-104 grid telecontrol parser" },
         { "repo": "hm-seclab/MITRE-ATTCK-ICS-IEEE-9-Bus-Mapping", "url": "https://github.com/hm-seclab/MITRE-ATTCK-ICS-IEEE-9-Bus-Mapping", "role": "Power grid SCADA threats mapped to MITRE ATT&CK for ICS" },
         { "repo": "heinrihs-s/IEC-60870-5-104-Threat-Scenario-Generator", "url": "https://github.com/heinrihs-s/IEC-60870-5-104-Threat-Scenario-Generator", "role": "Synthetic IEC-104 threat scenarios for SCADA IDS evaluation" },
         { "repo": "frangelbarrera/industrial-scanner", "url": "https://github.com/frangelbarrera/industrial-scanner", "role": "Passive ICS/OT Modbus, S7comm & DNP3 asset discovery" }
+      ]
+    },
+    {
+      "module": "27-home-energy-net-metering",
+      "domain": "home-energy-billing",
+      "script": "modules/27-home-energy-net-metering/home_energy_net_metering_suite.py",
+      "github_repositories": [
+        { "repo": "home-assistant/core", "url": "https://github.com/home-assistant/core", "role": "Home Assistant Energy dashboard for residential consumption, solar & battery tracking" },
+        { "repo": "boblemaire/IoTaWatt", "url": "https://github.com/boblemaire/IoTaWatt", "role": "Open-source 14-channel Wi-Fi CT whole-home & circuit electricity monitor" },
+        { "repo": "openenergymonitor/emoncms", "url": "https://github.com/openenergymonitor/emoncms", "role": "OpenEnergyMonitor local residential consumption, solar & heat-pump platform" },
+        { "repo": "dsmrreader/dsmr-reader", "url": "https://github.com/dsmrreader/dsmr-reader", "role": "Bi-directional P1/DSMR smart meter reader for import/export & utility billing" },
+        { "repo": "evcc-io/evcc", "url": "https://github.com/evcc-io/evcc", "role": "Zero-cloud Home Energy Management System & solar-surplus EV charging" },
+        { "repo": "davidusb-geek/emhass", "url": "https://github.com/davidusb-geek/emhass", "role": "Predictive LP optimizer for home PV, battery, TOU tariffs & net metering" },
+        { "repo": "esphome/esphome", "url": "https://github.com/esphome/esphome", "role": "Local ESP32/ESP8266 firmware for smart-meter P1 & CT clamp monitors" },
+        { "repo": "arendst/Tasmota", "url": "https://github.com/arendst/Tasmota", "role": "Local MQTT/HTTP energy monitoring firmware for Shelly EM & smart plugs" }
       ]
     }
   ]
