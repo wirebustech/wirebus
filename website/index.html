@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WireBus — Functional Modules & Renewable Energy Linux Platform</title>
-    <meta name="description" content="WireBus is a specialized renewable energy Linux distribution featuring 31 functional module directories spanning Solar PV, Wind, Microgrids, Battery, SCADA, CAD, GIS, LF Energy, EV, Finance, Carbon, Resilience, TIMES-OS Modeling, Hydrogen/P2X, VPP, Hydro/Geothermal/Marine, OT Cybersecurity, Sector-Coupled Systems, FLORIS/RdTools, NILM/MPC, Grid Restoration, Matrix LCA, Energy Security, Homeowner Net Metering, Wholesale Markets, District Heating, Energy AI, and Universal Modern Protocols & Hardware Connectivity.">
+    <title>WireBus v1.1.0 LTS — Open-Source Energy Systems, SCADA &amp; Microgrid Linux Platform</title>
+    <meta name="description" content="WireBus v1.1.0 LTS is an open-source energy systems Linux distribution featuring 31 functional modules, WireBus Engineering Studio GUI + CLI, Continuum wind resource assessment, 24 communication protocols (MQTT, HART 7/HART-IP, Modbus, DNP3, IEC-104, OPC UA, Matter 1.4, OCPP 2.0.1), 15 physical port classes (RJ45, RS-485/422/232, SocketCAN), inter-module routing, and homeowner net-metering.">
     <link rel="icon" type="image/svg+xml" href="wirebus_logo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,15 +45,16 @@
         <div class="nav-container">
             <a href="#" class="brand">
                 <img src="wirebus_logo.svg" alt="WireBus Logo" class="brand-logo-img">
-                <span class="brand-name">Wire<span class="highlight">Bus</span> <span class="sub-tag">31 FUNCTIONAL MODULES</span></span>
+                <span class="brand-name">Wire<span class="highlight">Bus</span> <span class="sub-tag">v1.1.0 LTS · 31 MODULES</span></span>
             </a>
             <nav class="nav-links">
-                <a href="#functional-modules">31 Functional Modules</a>
-                <a href="#vendor-suite">Vendor Ecosystem</a>
-                <a href="#custom-vendor-sec">Vendor SDK</a>
-                <a href="#sld">Single-Line Diagram</a>
-                <a href="#scada-map">Modbus Registry</a>
-                <a href="#download" class="btn btn-sm btn-primary">Deploy Workstation</a>
+                <a href="#functional-modules">31 Modules</a>
+                <a href="#studio-and-comms">Studio GUI &amp; Protocols</a>
+                <a href="#vendor-suite">Vendors</a>
+                <a href="#sld">SLD</a>
+                <a href="#scada-map">SCADA Map</a>
+                <a href="https://github.com/wirebustech/wirebus/wiki" target="_blank" rel="noopener noreferrer">Wiki</a>
+                <a href="#download" class="btn btn-sm btn-primary">Deploy v1.1</a>
             </nav>
             <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Menu">☰</button>
         </div>
@@ -83,15 +84,15 @@
                     <div class="hero-stats">
                         <div class="stat-item">
                             <span class="stat-num">31</span>
-                            <span class="stat-label">Functional Directories</span>
+                            <span class="stat-label">Active Modules + Logos</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-num">120+</span>
-                            <span class="stat-label">Open Source Tools</span>
+                            <span class="stat-num">24 / 15</span>
+                            <span class="stat-label">Protocols &amp; Port Classes</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-num">100%</span>
-                            <span class="stat-label">Open Source &amp; Modular</span>
+                            <span class="stat-num">GUI + CLI</span>
+                            <span class="stat-label">Studio &amp; Unified CLI</span>
                         </div>
                     </div>
                 </div>
@@ -350,6 +351,61 @@
             </div>
         </section>
 
+        <!-- WireBus Engineering Studio (GUI + CLI) & Universal Communications Architecture -->
+        <section id="studio-and-comms" class="section">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-badge">WireBus v1.1.0 LTS Platform Capabilities</span>
+                    <h2 class="section-title">Engineering Studio GUI, Universal Bus &amp; Governance</h2>
+                    <p class="section-subtitle">Use the modern localhost GUI or headless CLI seamlessly — connect any module or script across all major industrial, utility, wireless, and cloud protocols.</p>
+                </div>
+
+                <div class="grid grid-3">
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">UI + CLI CHOICE</span>
+                        <h3 class="tool-name">🖥️ WireBus Engineering Studio</h3>
+                        <p class="tool-desc">Hardened localhost (<code>127.0.0.1:8765</code>) Studio GUI with instant <code>Ctrl+K</code> search, visual KPI cards, live SVG charts, dark/light themes, 1-click JSON export, CLI command mirror, and batch benchmarking across all 31 modules, 12 examples &amp; 5 drivers.</p>
+                        <div class="tool-repo">▶ python3 scripts/wirebus_cli.py gui --open</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">24 PROTOCOLS · 15 PORTS</span>
+                        <h3 class="tool-name">🔌 Universal Bus &amp; Port HAL</h3>
+                        <p class="tool-desc">Live zero-dependency transports for <strong>MQTT/Mosquitto</strong>, <strong>Sparkplug B</strong>, <strong>HART 7 &amp; HART-IP</strong>, <strong>Modbus TCP/RTU</strong>, <strong>IEC 60870-5-104</strong>, <strong>M-Bus</strong>, <strong>DNP3</strong>, <strong>IEC 61850</strong>, <strong>OPC UA</strong>, <strong>Matter 1.4/Thread</strong>, <strong>IEEE 2030.5</strong>, <strong>OpenADR 3.0</strong>, <strong>OCPP 2.0.1</strong>, <strong>CloudEvents</strong>, <strong>OTLP</strong>, <strong>gRPC</strong> &amp; <strong>MCP</strong> over RJ45, RS-485/422/232, SocketCAN, BLE, LoRaWAN &amp; WireGuard.</p>
+                        <div class="tool-repo">▶ python3 scripts/wirebus_connect.py ports</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">INTER-MODULE ROUTER</span>
+                        <h3 class="tool-name">🔗 Module-to-Module Routing</h3>
+                        <p class="tool-desc">Link any source module, vendor driver, or example directly to any destination over live TCP, UDP, AF_UNIX, MQTT, HART-IP, SocketCAN, or RS-485 ports — with persistent profiles stored in <code>config/connections.json</code>.</p>
+                        <div class="tool-repo">▶ python3 scripts/wirebus_connect.py route-run all</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">OSES CONTINUUM WRA</span>
+                        <h3 class="tool-name">🌬️ Continuum Wind Resource</h3>
+                        <p class="tool-desc">Integrated One Source Energy Solutions <strong>Continuum</strong> workflows in Module 02: 16-sector Terrain Exposure/SRDH flow modeling, Variance Ratio &amp; Orthogonal MCP vs ERA5 ARCO, Jensen RSS array wakes, and 1/10/20-yr IEC Monte Carlo P50–P99 exceedance.</p>
+                        <div class="tool-repo">▶ examples/continuum_wind_resource_assessment.py</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">VISUAL IDENTITY</span>
+                        <h3 class="tool-name">🎨 Module &amp; Upstream Logos</h3>
+                        <p class="tool-desc">All 31 functional modules ship with bespoke domain SVGs (<code>modules/*/logo.svg</code>), while upstream-derived scripts inherit official repository logos (<code>pvlib</code>, <code>PyPSA</code>, <code>PyBaMM</code>, <code>Continuum</code>, <code>Home Assistant</code>, <code>DuckDB</code>, <code>Victron</code>) via <code>wirebus_logos.py</code>.</p>
+                        <div class="tool-repo">▶ python3 scripts/wirebus_logos.py audit</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">TEAM GOVERNANCE</span>
+                        <h3 class="tool-name">🛡️ Final Verification Gate</h3>
+                        <p class="tool-desc">Repository-managed <code>.githooks/</code>, SemVer <code>release_manager.py</code>, GitHub Branch Protection, <code>CODEOWNERS</code>, and a 7-check Final Verification Gate (secret scan, SemVer, bash, SCADA/gRPC/MCP audit, JS syntax, <code>mypy</code> &amp; full regression tests).</p>
+                        <div class="tool-repo">▶ python3 scripts/verify_before_push.py</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Commercial Vendor Directory Section -->
         <section id="vendor-suite" class="section vendor-section">
             <div class="container">
@@ -413,17 +469,17 @@
                 <div class="sld-panel glass-panel">
                     <div class="sld-controls-grid">
                         <div class="ctrl-box">
-                            <label for="solar-slider">☀️ Solar POA Irradiance ($G_{poa}$): <span id="solar-val" class="val-tag">850 W/m²</span></label>
+                            <label for="solar-slider">☀️ Solar POA Irradiance (G<sub>poa</sub>): <span id="solar-val" class="val-tag">850 W/m²</span></label>
                             <input type="range" id="solar-slider" min="0" max="1200" value="850" class="form-range">
                         </div>
 
                         <div class="ctrl-box">
-                            <label for="wind-slider">💨 Wind Velocity ($v_{wind}$): <span id="wind-val" class="val-tag">8.5 m/s</span></label>
+                            <label for="wind-slider">💨 Wind Velocity (v<sub>wind</sub>): <span id="wind-val" class="val-tag">8.5 m/s</span></label>
                             <input type="range" id="wind-slider" min="0" max="25" value="8.5" step="0.5" class="form-range">
                         </div>
 
                         <div class="ctrl-box">
-                            <label for="load-slider">🏬 Active Load ($P_{load}$): <span id="load-val" class="val-tag">42.0 kW</span></label>
+                            <label for="load-slider">🏬 Active Load (P<sub>load</sub>): <span id="load-val" class="val-tag">42.0 kW</span></label>
                             <input type="range" id="load-slider" min="10" max="100" value="42" class="form-range">
                         </div>
                     </div>
@@ -501,21 +557,43 @@
             </div>
         </section>
 
-        <!-- Quick Start -->
+        <!-- Quick Start & Deployment Options -->
         <section id="download" class="section download-section">
             <div class="container text-center">
                 <div class="download-card glass-panel">
-                    <h2 class="download-title">Deploy WireBus Workstation</h2>
-                    <p class="download-desc">Clone the repository and launch the commercial vendor driver suite.</p>
+                    <h2 class="download-title">Deploy WireBus v1.1.0 LTS</h2>
+                    <p class="download-desc">Choose your preferred workflow: launch the modern Studio GUI, run the headless CLI, pull the GHCR container image, or provision a full Ubuntu 24.04 engineering workstation.</p>
 
                     <div class="quickstart-box">
-                        <button class="copy-btn" data-copy="git clone https://github.com/wirebustech/wirebus.git && cd wirebus && python3 scripts/wirebus_cli.py run all">Copy Command</button>
-                        <code>git clone https://github.com/wirebustech/wirebus.git<br>cd wirebus && python3 scripts/wirebus_cli.py run all</code>
+                        <button class="copy-btn" data-copy="git clone https://github.com/wirebustech/wirebus.git && cd wirebus && python3 scripts/wirebus_cli.py gui --open">Copy GUI Start</button>
+                        <code>git clone https://github.com/wirebustech/wirebus.git &amp;&amp; cd wirebus<br>python3 scripts/wirebus_cli.py gui --open  # or: python3 scripts/wirebus_cli.py run all</code>
                     </div>
 
-                    <div class="download-actions">
-                        <a href="https://github.com/wirebustech/wirebus" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
-                            <span>⭐ Star GitHub Repository</span>
+                    <div class="quickstart-box" style="margin-top: 14px;">
+                        <button class="copy-btn" data-copy="docker pull ghcr.io/wirebustech/wirebus:latest && docker run --rm ghcr.io/wirebustech/wirebus:latest benchmark">Copy Docker</button>
+                        <code>docker pull ghcr.io/wirebustech/wirebus:latest<br>docker run --rm ghcr.io/wirebustech/wirebus:latest benchmark</code>
+                    </div>
+
+                    <div class="quickstart-box" style="margin-top: 14px;">
+                        <button class="copy-btn" data-copy="sudo bash build-scripts/install-wirebus.sh --full --desktop">Copy OS Installer</button>
+                        <code>sudo bash build-scripts/install-wirebus.sh --full --desktop<br>docker compose -f config/docker-compose.yml --env-file config/.env --profile comms up -d</code>
+                    </div>
+
+                    <div class="download-actions" style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px;">
+                        <a href="https://github.com/wirebustech/wirebus" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+                            <span>⭐ GitHub Repository</span>
+                        </a>
+                        <a href="https://github.com/wirebustech/wirebus/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">
+                            <span>📦 Releases (v1.1.0 LTS)</span>
+                        </a>
+                        <a href="https://github.com/wirebustech/wirebus/wiki" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">
+                            <span>📚 Documentation Wiki</span>
+                        </a>
+                        <a href="https://github.com/wirebustech/wirebus/packages" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">
+                            <span>🐳 GHCR Container Packages</span>
+                        </a>
+                        <a href="https://github.com/wirebustech/wirebus/projects" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg">
+                            <span>🗺️ Engineering Roadmap</span>
                         </a>
                     </div>
                 </div>
@@ -551,10 +629,16 @@
                     <div class="form-group">
                         <label for="vendor-proto-select">Communication Protocol:</label>
                         <select id="vendor-proto-select" class="form-select">
-                            <option value="ModbusTCP">Modbus TCP</option>
-                            <option value="ModbusRTU">Modbus RTU (RS485)</option>
-                            <option value="CANbus">CANbus / CANopen</option>
-                            <option value="REST_API">REST API / HTTP JSON</option>
+                            <option value="ModbusTCP">Modbus TCP (RJ45)</option>
+                            <option value="ModbusRTU">Modbus RTU (RS-485)</option>
+                            <option value="MQTT_SparkplugB">MQTT v5 / Sparkplug B</option>
+                            <option value="HART7_IP">HART 7 (4-20 mA) / HART-IP</option>
+                            <option value="CANbus">SocketCAN / CAN-FD / CANopen</option>
+                            <option value="OPC_UA">OPC UA (IEC 62541)</option>
+                            <option value="IEC_60870_5_104">IEC 60870-5-104 / DNP3</option>
+                            <option value="Matter_Thread">Matter 1.4 / Thread</option>
+                            <option value="OCPP_2_0_1">OCPP 2.0.1 / ISO 15118-20 V2G</option>
+                            <option value="REST_API">REST API / OpenADR 3.0 / IEEE 2030.5</option>
                             <option value="S7comm">Siemens S7comm</option>
                         </select>
                     </div>
@@ -581,17 +665,18 @@
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-brand">
-                <img src="wirebus_logo.svg" alt="WireBus Logo" class="brand-logo-img inline-footer-logo"> WireBus — Renewable Energy Vendors Platform
+                <img src="wirebus_logo.svg" alt="WireBus Logo" class="brand-logo-img inline-footer-logo"> WireBus v1.1.0 LTS — Open-Source Energy Systems &amp; SCADA OS
             </div>
             <div class="footer-links">
-                <a href="https://www.victronenergy.com/" target="_blank">Victron</a>
-                <a href="https://en.pylontech.com.cn/" target="_blank">Pylontech</a>
-                <a href="https://www.siemens-energy.com/" target="_blank">Siemens</a>
-                <a href="https://www.tesla.com/energy" target="_blank">Tesla Energy</a>
-                <a href="https://www.vestas.com/" target="_blank">Vestas</a>
+                <a href="https://github.com/wirebustech/wirebus" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://github.com/wirebustech/wirebus/wiki" target="_blank" rel="noopener noreferrer">Wiki</a>
+                <a href="https://github.com/wirebustech/wirebus/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+                <a href="https://github.com/wirebustech/wirebus/packages" target="_blank" rel="noopener noreferrer">Packages</a>
+                <a href="https://github.com/wirebustech/wirebus/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+                <a href="https://github.com/wirebustech/wirebus/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
             </div>
             <div class="footer-copy">
-                Licensed under MIT • Extensible Vendor Driver SDK (CLI & Web Builder)
+                MIT License • 31 Functional Modules • WireBus Engineering Studio GUI &amp; CLI • Universal 24-Protocol Bus
             </div>
         </div>
     </footer>
