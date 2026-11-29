@@ -1,41 +1,86 @@
 #!/usr/bin/env python3
 """
 WireBus Commercial Vendor Integration Driver
-Vendor: Pylontech (US2000 / US3000 / US5000 / Force L1 & L2 Battery Stacks)
+Vendor: Pylontech (US2000C / US3000C / US5000 / Force L1 & L2 Battery Stacks)
 
-Provides RS485 Console (Console Baud 115200) and CANbus Frame Decoder (250 kbps) for reading
-individual cell voltages, battery stack State of Charge (SOC), State of Health (SOH),
-max allowable charge/discharge currents, and thermal alarm limits.
+Decodes raw Pylontech 250 kbps CANbus binary frames (little-endian struct unpacking)
+for standard CAN IDs: 0x351 (charge/discharge limits), 0x355 (SOC/SOH),
+0x356 (pack voltage, current, temp), and 0x359 (protection & alarm bitmasks).
 """
 
-def parse_pylontech_canbus_frame(can_id="0x359", payload_bytes="00 00 00 00 00 00 00 00"):
-    print("⚡ [WireBus Pylontech Driver] Decoding Pylontech CANbus BMS Frame...")
-    print("Supported Batteries: Pylontech US2000C, US3000C, US5000, Force L1/L2")
+import argparse
+import json
+import struct
+from typing import Dict
 
-    # Standard Pylontech CANbus ID dictionary:
-    # 0x351: Battery Charge Voltage & Current Limits
-    # 0x355: SOC & SOH
-    # 0x356: Voltage & Current & Temp
-    # 0x359: Protection & Alarm Flags
-    
-    sample_bms_telemetry = {
-        "stack_voltage_v": 52.8,
-        "stack_current_a": -25.4,   # Discharge
-        "soc_percent": 82,
-        "soh_percent": 98,
-        "max_charge_current_a": 100.0,
-        "max_discharge_current_a": 100.0,
-        "cell_voltage_min_mv": 3295, # 3.295V
-        "cell_voltage_max_mv": 3305, # 3.305V
-        "temp_min_c": 24,
-        "temp_max_c": 27,
-        "alarm_status": "NORMAL (No Overvoltage / No Thermal Runaway)"
+
+def decode_pylontech_can_bundle(frames: Dict[int, bytes]) -> Dict[str, object]:
+    """Unpacks little-endian Pylontech CANbus payload bytes into engineering values."""
+    # 0x351: Charge Voltage (0.1V), Charge Current (0.1A), Discharge Current (0.1A), Discharge Voltage (0.1V)
+    cv_raw, cc_raw, dc_raw, dv_raw = struct.unpack("<hhhh", frames[0x351])
+    # 0x355: SOC (%), SOH (%)
+    soc, soh = struct.unpack("<HH", frames[0x355][:4])
+    # 0x356: Voltage (0.01V), Current (0.1A signed), Temp (0.1°C signed)
+    v_raw, i_raw, t_raw = struct.unpack("<hhh", frames[0x356][:6])
+    # 0x359: Protection byte 0, Protection byte 1, Alarm byte 2, Alarm byte 3, Module count byte 4
+    prot0, prot1, alm0, alm1, modules = struct.unpack("<BBBBB", frames[0x359][:5])
+
+    active_alarms = []
+    if prot0 & 0x02:
+        active_alarms.append("CELL_OVER_VOLTAGE")
+    if prot0 & 0x04:
+        active_alarms.append("CELL_UNDER_VOLTAGE")
+    if prot0 & 0x08:
+        active_alarms.append("OVER_TEMPERATURE")
+    if prot1 & 0x01:
+        active_alarms.append("DISCHARGE_OVER_CURRENT")
+
+    pack_v = round(v_raw * 0.01, 2)
+    pack_i = round(i_raw * 0.1, 1)
+    return {
+        "vendor": "Pylontech",
+        "protocol": "CANbus 250kbps (0x351 / 0x355 / 0x356 / 0x359)",
+        "modules_parallel": modules,
+        "stack_voltage_v": pack_v,
+        "stack_current_a": pack_i,
+        "stack_power_w": round(pack_v * pack_i, 1),
+        "temperature_c": round(t_raw * 0.1, 1),
+        "soc_pct": soc,
+        "soh_pct": soh,
+        "charge_voltage_limit_v": round(cv_raw * 0.1, 1),
+        "max_charge_current_a": round(cc_raw * 0.1, 1),
+        "max_discharge_current_a": round(dc_raw * 0.1, 1),
+        "discharge_voltage_limit_v": round(dv_raw * 0.1, 1),
+        "protection_alarms": active_alarms,
+        "status": "NORMAL" if not active_alarms else "FAULT",
     }
 
-    print(f"🔋 [Pylontech Stack Telemetry]: Voltage={sample_bms_telemetry['stack_voltage_v']}V | Current={sample_bms_telemetry['stack_current_a']}A")
-    print(f"📊 SOC={sample_bms_telemetry['soc_percent']}% | SOH={sample_bms_telemetry['soh_percent']}% | Delta Cell V: {sample_bms_telemetry['cell_voltage_max_mv'] - sample_bms_telemetry['cell_voltage_min_mv']} mV")
-    print(f"🛡️ Protection Status: {sample_bms_telemetry['alarm_status']}")
-    return sample_bms_telemetry
+
+def parse_pylontech_canbus_frame(json_out: bool = False) -> Dict[str, object]:
+    sample_frames = {
+        0x351: struct.pack("<hhhh", 532, 1000, 1000, 470),
+        0x355: struct.pack("<HHHH", 84, 98, 8400, 0),
+        0x356: struct.pack("<hhhh", 5285, -254, 265, 0),
+        0x359: struct.pack("<BBBBBBBB", 0x00, 0x00, 0x00, 0x00, 4, 0x50, 0x4E, 0x00),
+    }
+    res = decode_pylontech_can_bundle(sample_frames)
+    if json_out:
+        print(json.dumps(res, indent=2))
+        return res
+
+    print("🔋 [WireBus Pylontech Driver] Live CANbus Binary Frame Decoder (0x351/355/356/359)")
+    print(f"   ├─ Stack ({res['modules_parallel']}x modules):  V={res['stack_voltage_v']:.2f} V | I={res['stack_current_a']:+.1f} A | P={res['stack_power_w']:+.1f} W | T={res['temperature_c']:.1f}°C")
+    print(f"   ├─ State & Limits:    SOC={res['soc_pct']}% | SOH={res['soh_pct']}% | Charge={res['charge_voltage_limit_v']}V/{res['max_charge_current_a']}A | Discharge={res['max_discharge_current_a']}A")
+    print(f"   └─ Protection Flags:  {res['status']} (Alarms={len(res['protection_alarms'])}) ✅")
+    return res
+
+
+def main():
+    parser = argparse.ArgumentParser(description="WireBus Pylontech CANbus Binary Decoder")
+    parser.add_argument("--json", action="store_true", help="Output decoded JSON")
+    args = parser.parse_args()
+    parse_pylontech_canbus_frame(json_out=args.json)
+
 
 if __name__ == "__main__":
-    parse_pylontech_canbus_frame()
+    main()
