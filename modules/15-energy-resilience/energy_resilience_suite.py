@@ -5,8 +5,10 @@ Covering: RESILIENT Project (PyPSA-Eur Stochastic/CVaR), NREL REopt, Sandia PyMD
 PNNL MCOR, NRECA MicrogridUP, and Eclipse VOLTTRON.
 """
 
+import argparse
+import json
 from dataclasses import dataclass
-from typing import List, Tuple
+from typing import Any, Dict, List, Tuple
 
 
 @dataclass(frozen=True)
@@ -121,10 +123,7 @@ def simulate_islanding_survivability(
     }
 
 
-def run_energy_resilience_suite():
-    print("🛡️  [WireBus Energy Resilience Module] Initializing Stochastic Resilience & Outage Suite...")
-    print("Projects: RESILIENT (PyPSA-Eur CVaR) | NREL REopt | Sandia PyMDT | PNNL MCOR | MicrogridUP | VOLTTRON")
-
+def run_energy_resilience_suite(json_out: bool = False) -> Dict[str, Any]:
     # Site resilience assets: 450 kW critical facility microgrid
     critical_load_kw = 220.0
     pv_nom_kw = 350.0
@@ -159,7 +158,25 @@ def run_energy_resilience_suite():
     expected_cost = sum(r["probability"] * r["total_loss_usd"] for r in results)
     survival_prob = sum(r["probability"] for r in results if r["survived"]) * 100.0
     var_90, cvar_90 = compute_cvar([(r["probability"], r["total_loss_usd"]) for r in results], alpha=0.90)
+    firm_n_minus_1_kw = genset_kw + (bess_kwh * 0.70 / 4.0)
+    n_minus_1_margin_pct = ((firm_n_minus_1_kw - critical_load_kw) / critical_load_kw) * 100.0
 
+    payload: Dict[str, Any] = {
+        "scenarios": results,
+        "survival_probability_pct": round(survival_prob, 1),
+        "eens_kwh": round(eens_kwh, 2),
+        "expected_disruption_cost_usd": round(expected_cost, 2),
+        "var_90_usd": round(var_90, 2),
+        "cvar_90_usd": round(cvar_90, 2),
+        "n_minus_1_firm_kw": round(firm_n_minus_1_kw, 1),
+        "n_minus_1_margin_pct": round(n_minus_1_margin_pct, 1),
+    }
+    if json_out:
+        print(json.dumps(payload, indent=2))
+        return payload
+
+    print("🛡️  [WireBus Energy Resilience Module] Initializing Stochastic Resilience & Outage Suite...")
+    print("Projects: RESILIENT (PyPSA-Eur CVaR) | NREL REopt | Sandia PyMDT | PNNL MCOR | MicrogridUP | VOLTTRON")
     print("\n📊 [RESILIENT Two-Stage Stochastic Scenario Matrix]:")
     for r in results:
         status = "SURVIVED ✅" if r["survived"] else f"EENS {r['unserved_kwh']:.1f} kWh ⚠️"
@@ -168,17 +185,21 @@ def run_energy_resilience_suite():
             f"Cost=${r['total_loss_usd']:>9,.2f} | {status}"
         )
 
-    # N-1 Contingency check (loss of largest asset: 350 kW PV array)
-    firm_n_minus_1_kw = genset_kw + (bess_kwh * 0.70 / 4.0)  # 4h firm BESS discharge + genset
-    n_minus_1_margin_pct = ((firm_n_minus_1_kw - critical_load_kw) / critical_load_kw) * 100.0
-
     print("\n📈 [Resilience KPIs]:")
     print(f"   ├─ Outage Survival Probability:      {survival_prob:.1f}%")
     print(f"   ├─ Expected Energy Not Served (EENS): {eens_kwh:.2f} kWh/event")
     print(f"   ├─ Expected Disruption Cost:         ${expected_cost:,.2f}")
     print(f"   ├─ Tail Risk VaR(90%) / CVaR(90%):   ${var_90:,.2f} / ${cvar_90:,.2f}")
     print(f"   └─ N-1 Firm Capacity Reserve Margin: {n_minus_1_margin_pct:+.1f}% ({firm_n_minus_1_kw:.0f} kW vs {critical_load_kw:.0f} kW critical load)")
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="WireBus Energy Resilience & Outage Suite")
+    parser.add_argument("--json", action="store_true", help="Output JSON result")
+    args = parser.parse_args()
+    run_energy_resilience_suite(json_out=args.json)
 
 
 if __name__ == "__main__":
-    run_energy_resilience_suite()
+    main()

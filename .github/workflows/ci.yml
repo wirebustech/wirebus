@@ -7,32 +7,57 @@ on:
     branches: [ main ]
 
 jobs:
-  validate-scripts-and-models:
+  validate-wirebus:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v4
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Core Scientific & QA Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy mypy pytest
 
       - name: Check Shell Script Syntax
         run: |
           bash -n build-scripts/install-wirebus.sh
           bash -n build-scripts/wirebus-first-boot.sh
+          bash -n scripts/system_provisioning_check.sh
 
-      - name: Validate Python Reference Models
+      - name: Static Type Check (mypy)
         run: |
-          python -m py_compile examples/*.py
-          python examples/pvlib_irradiance.py
-          python examples/pypsa_powerflow.py
-          python examples/pybamm_battery_degradation.py
+          mypy --ignore-missing-imports modules/*/*.py scripts/*.py vendor-drivers/*.py examples/*.py tests/*.py
 
-      - name: Validate Modbus JSON Schema
+      - name: Run Physics, Billing & Protocol Regression Tests
         run: |
-          python -c "import json; json.load(open('config/modbus_scada_map.json'))"
+          pytest -v tests/
 
-      - name: Validate Docker Compose Config
+      - name: Benchmark All 27 Functional Modules & 11 Examples
         run: |
-          docker compose -f config/docker-compose.yml config
+          python scripts/wirebus_cli.py benchmark
+          python scripts/wirebus_cli.py examples --quiet
+
+      - name: Validate SCADA Maps, Catalog & Provisioning
+        run: |
+          python scripts/scada_health_check.py
+          python -c "import json; json.load(open('config/github_module_catalog.json'))"
+
+      - name: Validate Website JS Syntax
+        run: |
+          node --check website/app.js
+
+      - name: Validate Docker Compose Manifest
+        env:
+          GRAFANA_ADMIN_PASSWORD: ci_placeholder_grafana_pwd
+          INFLUXDB_ADMIN_PASSWORD: ci_placeholder_influx_pwd
+          INFLUXDB_ADMIN_TOKEN: ci_placeholder_32byte_token_value
+        run: |
+          docker compose -f config/docker-compose.yml config -q

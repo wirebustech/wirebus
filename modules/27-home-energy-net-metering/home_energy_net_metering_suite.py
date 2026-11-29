@@ -11,10 +11,13 @@ TOU + Net Billing / Feed-In Tariff (NEM 3.0).
 """
 
 import argparse
+import csv
 import json
 import math
 from dataclasses import dataclass
-from typing import Dict
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -41,14 +44,44 @@ def tou_band(hour: int) -> str:
     return "off_peak"
 
 
+def load_interval_csv(csv_path: Path) -> List[Tuple[int, float, float]]:
+    """Loads hourly (hour_of_day, consumption_kwh, generation_kwh) rows from a smart-meter CSV."""
+    resolved = csv_path.resolve()
+    if not resolved.is_file() or resolved.suffix.lower() != ".csv":
+        raise ValueError(f"Invalid CSV file path: {csv_path}")
+    if resolved.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("CSV file exceeds 10 MB safety limit")
+
+    intervals: List[Tuple[int, float, float]] = []
+    with resolved.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for idx, row in enumerate(reader):
+            ts_raw = (row.get("timestamp") or "").strip()
+            if ts_raw:
+                try:
+                    hour = datetime.fromisoformat(ts_raw).hour
+                except ValueError:
+                    hour = idx % 24
+            else:
+                hour = int(row.get("hour", idx % 24)) % 24
+            cons = max(0.0, float(row.get("consumption_kwh") or row.get("import_kwh") or 0.0))
+            gen = max(0.0, float(row.get("generation_kwh") or row.get("export_kwh") or 0.0))
+            intervals.append((hour, cons, gen))
+
+    if not intervals:
+        raise ValueError("No valid interval rows found in CSV")
+    return intervals
+
+
 def simulate_home_month(
     pv_kw: float = 7.2,
     battery_kwh: float = 13.5,
     daily_load_kwh: float = 28.0,
     days: int = 30,
     tariff: TariffPlan = TariffPlan(),
-) -> Dict[str, object]:
-    """Simulates hourly home consumption, solar PV, battery dispatch, and smart-meter billing."""
+    interval_rows: Optional[List[Tuple[int, float, float]]] = None,
+) -> Dict[str, Any]:
+    """Simulates or ingests hourly home consumption, solar PV, battery dispatch, and smart-meter billing."""
     # Normalized 24-hour residential load shape (morning bump + evening peak)
     raw_load_shape = [
         0.55, 0.50, 0.48, 0.48, 0.52, 0.65,
@@ -80,42 +113,54 @@ def simulate_home_month(
     direct_solar_used = 0.0
     battery_discharged = 0.0
 
-    for day in range(days):
-        # Deterministic weather variability across the month (clear/partly-cloudy/overcast)
-        weather_factor = 0.82 + 0.18 * math.sin(2.0 * math.pi * day / 7.0)
-        for hour in range(24):
-            load = hourly_load_kwh[hour]
-            pv = (
-                pv_kw * (max(0.0, math.sin(math.pi * (hour - 6) / 12.0)) ** 1.35) * 0.84 * weather_factor
-                if 6 <= hour <= 18 else 0.0
-            )
-            band = tou_band(hour)
-            total_load += load
-            total_pv += pv
+    if interval_rows is not None:
+        stream: List[Tuple[int, float, float]] = interval_rows
+        effective_days = max(1.0, len(interval_rows) / 24.0)
+        source_mode = f"csv_import ({len(interval_rows)} hourly intervals)"
+    else:
+        stream = []
+        for day in range(days):
+            weather_factor = 0.82 + 0.18 * math.sin(2.0 * math.pi * day / 7.0)
+            for hour in range(24):
+                load = hourly_load_kwh[hour]
+                pv = (
+                    pv_kw * (max(0.0, math.sin(math.pi * (hour - 6) / 12.0)) ** 1.35) * 0.84 * weather_factor
+                    if 6 <= hour <= 18 else 0.0
+                )
+                stream.append((hour, load, pv))
+        effective_days = float(days)
+        source_mode = "synthetic_30d_simulation"
 
-            # 1. Direct solar self-consumption
-            direct = min(load, pv)
-            direct_solar_used += direct
-            rem_load = load - direct
-            surplus_pv = pv - direct
+    for hour, load, pv in stream:
+        band = tou_band(hour)
+        total_load += load
+        total_pv += pv
 
-            # 2. Home battery charging from solar surplus & discharging during evening/deficit
-            if surplus_pv > 0 and battery_kwh > 0:
-                charge = min(bess_max_kw, surplus_pv, (battery_kwh * 0.95 - soc_kwh) / eta)
-                if charge > 0:
-                    soc_kwh += charge * eta
-                    surplus_pv -= charge
-            elif rem_load > 0 and battery_kwh > 0 and (band == "on_peak" or soc_kwh > battery_kwh * 0.35):
-                discharge = min(bess_max_kw, rem_load, (soc_kwh - min_soc_kwh) * eta)
-                if discharge > 0:
-                    soc_kwh -= discharge / eta
-                    rem_load -= discharge
-                    battery_discharged += discharge
+        # 1. Direct solar self-consumption
+        direct = min(load, pv)
+        direct_solar_used += direct
+        rem_load = load - direct
+        surplus_pv = pv - direct
 
-            # 3. Bi-directional smart meter registers (OBIS 1.8.0 Import / 2.8.0 Export)
-            import_by_band[band] += rem_load
-            export_by_band[band] += surplus_pv
+        # 2. Home battery charging from solar surplus & discharging during evening/deficit
+        if surplus_pv > 0 and battery_kwh > 0:
+            charge = min(bess_max_kw, surplus_pv, (battery_kwh * 0.95 - soc_kwh) / eta)
+            if charge > 0:
+                soc_kwh += charge * eta
+                surplus_pv -= charge
+        elif rem_load > 0 and battery_kwh > 0 and (band == "on_peak" or soc_kwh > battery_kwh * 0.35):
+            discharge = min(bess_max_kw, rem_load, (soc_kwh - min_soc_kwh) * eta)
+            if discharge > 0:
+                soc_kwh -= discharge / eta
+                rem_load -= discharge
+                battery_discharged += discharge
 
+        # 3. Bi-directional smart meter registers (OBIS 1.8.0 Import / 2.8.0 Export)
+        import_by_band[band] += rem_load
+        export_by_band[band] += surplus_pv
+
+    # Scale fixed monthly charge proportionally for sub-month CSV windows
+    fixed_charge_scaled = tariff.fixed_monthly_usd * (effective_days / 30.0)
     total_import = sum(import_by_band.values())
     total_export = sum(export_by_band.values())
     net_meter_kwh = total_import - total_export
@@ -124,26 +169,22 @@ def simulate_home_month(
     self_sufficiency_pct = (self_consumed_pv / total_load * 100.0) if total_load > 0 else 0.0
 
     # --- Billing Models ---
-    # 1. Baseline (No Solar, Flat Rate)
-    baseline_no_solar = (tariff.fixed_monthly_usd + total_load * tariff.flat_rate_kwh) * (1.0 + tariff.tax_rate)
+    baseline_no_solar = (fixed_charge_scaled + total_load * tariff.flat_rate_kwh) * (1.0 + tariff.tax_rate)
 
-    # 2. Tiered / Inclining-Block (No Solar comparison)
     t1 = min(total_load, tariff.tier1_limit_kwh)
     t2 = min(max(0.0, total_load - tariff.tier1_limit_kwh), tariff.tier2_limit_kwh - tariff.tier1_limit_kwh)
     t3 = max(0.0, total_load - tariff.tier2_limit_kwh)
     tiered_no_solar = (
-        tariff.fixed_monthly_usd
+        fixed_charge_scaled
         + t1 * tariff.tier1_rate_kwh
         + t2 * tariff.tier2_rate_kwh
         + t3 * tariff.tier3_rate_kwh
     ) * (1.0 + tariff.tax_rate)
 
-    # 3. 1:1 Net Energy Metering (NEM 2.0) — exported kWh offset imported kWh 1:1 at retail rate
     nem2_billable_kwh = max(0.0, net_meter_kwh)
     nem2_rollover_credit_kwh = max(0.0, -net_meter_kwh)
-    nem2_bill = (tariff.fixed_monthly_usd + nem2_billable_kwh * tariff.flat_rate_kwh) * (1.0 + tariff.tax_rate)
+    nem2_bill = (fixed_charge_scaled + nem2_billable_kwh * tariff.flat_rate_kwh) * (1.0 + tariff.tax_rate)
 
-    # 4. TOU + Net Billing / Export Feed-In Tariff (NEM 3.0)
     tou_import_cost = (
         import_by_band["off_peak"] * tariff.tou_off_peak_kwh
         + import_by_band["mid_peak"] * tariff.tou_mid_peak_kwh
@@ -152,14 +193,15 @@ def simulate_home_month(
     nem3_export_credit_usd = total_export * tariff.nem3_export_credit_kwh
     nem3_net_energy_usd = max(0.0, tou_import_cost - nem3_export_credit_usd)
     nem3_credit_carryover_usd = max(0.0, nem3_export_credit_usd - tou_import_cost)
-    nem3_bill = (tariff.fixed_monthly_usd + nem3_net_energy_usd) * (1.0 + tariff.tax_rate)
+    nem3_bill = (fixed_charge_scaled + nem3_net_energy_usd) * (1.0 + tariff.tax_rate)
 
     return {
         "system_config": {
+            "source_mode": source_mode,
             "pv_kw": pv_kw,
             "battery_kwh": battery_kwh,
-            "daily_load_kwh": daily_load_kwh,
-            "billing_days": days,
+            "daily_load_kwh": round(total_load / effective_days, 2),
+            "billing_days": round(effective_days, 2),
         },
         "smart_meter_obis": {
             "total_home_consumption_kwh": round(total_load, 1),
@@ -193,14 +235,17 @@ def main():
     parser.add_argument("--battery-kwh", type=float, default=13.5, help="Home battery usable capacity in kWh (default: 13.5)")
     parser.add_argument("--daily-kwh", type=float, default=28.0, help="Average daily household load in kWh (default: 28.0)")
     parser.add_argument("--days", type=int, default=30, help="Billing cycle length in days (default: 30)")
+    parser.add_argument("--input-csv", type=str, default=None, help="Path to hourly smart-meter CSV (timestamp, consumption_kwh, generation_kwh)")
     parser.add_argument("--json", action="store_true", help="Output JSON billing & telemetry statement")
     args = parser.parse_args()
 
+    intervals = load_interval_csv(Path(args.input_csv)) if args.input_csv else None
     res = simulate_home_month(
         pv_kw=max(0.0, args.pv_kw),
         battery_kwh=max(0.0, args.battery_kwh),
         daily_load_kwh=max(1.0, args.daily_kwh),
         days=max(1, min(365, args.days)),
+        interval_rows=intervals,
     )
     if args.json:
         print(json.dumps(res, indent=2))

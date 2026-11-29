@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wirebus"
+version = "2.0.0"
+description = "WireBus — Open-source energy systems, renewable modeling, resilience, SCADA, and homeowner net-metering engineering platform"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.8.0",
+    "pytest>=8.0.0",
+    "pylint>=3.0.0",
+]
+
+[project.scripts]
+wirebus = "scripts.wirebus_cli:main"
+
+[tool.setuptools]
+packages = ["scripts"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

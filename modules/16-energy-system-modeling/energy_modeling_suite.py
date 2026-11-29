@@ -5,8 +5,10 @@ Covering: TIMES-OS (kanors-emr/TIMES-OS), PyPSA-Eur, GenX, Temoa, MESSAGEix,
 EnergyScope, SpineOpt.jl, and Switch 2.0.
 """
 
+import argparse
+import json
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Any, Dict, List
 
 
 @dataclass(frozen=True)
@@ -42,7 +44,7 @@ def solve_capacity_expansion(
     co2_cap_mt: float,
     carbon_price: float,
     discount_rate: float = 0.06,
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Solves a TIMES-OS style least-cost capacity expansion LP (SciPy HiGHS or merit-order fallback)."""
     demand_mwh = demand_twh * 1e6
     co2_cap_ton = co2_cap_mt * 1e6
@@ -98,10 +100,7 @@ def solve_capacity_expansion(
     }
 
 
-def run_energy_modeling_suite():
-    print("🗺️  [WireBus Energy System Modeling Module] Initializing TIMES-OS & Multi-Period CEP Suite...")
-    print("Frameworks: TIMES-OS | PyPSA-Eur | GenX | Temoa | MESSAGEix | EnergyScope | SpineOpt.jl | Switch 2.0")
-
+def run_energy_modeling_suite(json_out: bool = False) -> Dict[str, Any]:
     # TIMES-OS Reference Energy System (RES) technology catalog
     res_processes = [
         TimesProcess("ELC_SOLAR_PV", "Utility Solar PV", 820.0, 14.0, 0.5, 0.24, 25, 0.00, 18_000.0),
@@ -118,27 +117,50 @@ def run_energy_modeling_suite():
         (2050, 102.0, 0.5, 160.0),
     ]
 
-    print("\n📊 [TIMES-OS Multi-Period Decarbonization Pathway (2025 -> 2050)]:")
+    pathway: List[Dict[str, Any]] = []
     for year, demand_twh, co2_cap_mt, carbon_price in milestones:
         sol = solve_capacity_expansion(res_processes, demand_twh, co2_cap_mt, carbon_price)
-        dispatch = sol["dispatch_mwh"]
+        dispatch: Dict[str, float] = sol["dispatch_mwh"]
         total_gen = sum(dispatch.values())
         clean_gen = sum(dispatch[p.code] for p in res_processes if p.co2_ton_per_mwh == 0.0)
         total_co2_mt = sum(dispatch[p.code] * p.co2_ton_per_mwh for p in res_processes) / 1e6
         clean_pct = (clean_gen / total_gen * 100.0) if total_gen > 0 else 0.0
+        pathway.append({
+            "year": year,
+            "demand_twh": demand_twh,
+            "co2_cap_mt": co2_cap_mt,
+            "actual_co2_mt": round(total_co2_mt, 3),
+            "clean_share_pct": round(clean_pct, 1),
+            "total_cost_musd": round(float(sol["total_cost_musd"]), 2),
+            "solver": sol["solver"],
+            "dispatch_twh": {p.code: round(dispatch[p.code] / 1e6, 2) for p in res_processes if dispatch[p.code] > 0.05e6},
+        })
 
+    payload: Dict[str, Any] = {"pathway": pathway}
+    if json_out:
+        print(json.dumps(payload, indent=2))
+        return payload
+
+    print("🗺️  [WireBus Energy System Modeling Module] Initializing TIMES-OS & Multi-Period CEP Suite...")
+    print("Frameworks: TIMES-OS | PyPSA-Eur | GenX | Temoa | MESSAGEix | EnergyScope | SpineOpt.jl | Switch 2.0")
+    print("\n📊 [TIMES-OS Multi-Period Decarbonization Pathway (2025 -> 2050)]:")
+    for item in pathway:
         print(
-            f"   ├─ Year {year} | Demand: {demand_twh:5.1f} TWh | CO2 Cap: {co2_cap_mt:4.1f} Mt "
-            f"| Actual CO2: {total_co2_mt:4.2f} Mt | Clean Share: {clean_pct:5.1f}% | "
-            f"System Cost: ${sol['total_cost_musd']:,.1f}M/yr"
+            f"   ├─ Year {item['year']} | Demand: {item['demand_twh']:5.1f} TWh | CO2 Cap: {item['co2_cap_mt']:4.1f} Mt "
+            f"| Actual CO2: {item['actual_co2_mt']:4.2f} Mt | Clean Share: {item['clean_share_pct']:5.1f}% | "
+            f"System Cost: ${item['total_cost_musd']:,.1f}M/yr"
         )
-        top_mix = ", ".join(
-            f"{p.code}={dispatch[p.code]/1e6:.1f} TWh"
-            for p in res_processes
-            if dispatch[p.code] > 0.1e6
-        )
-        print(f"   │    └─ Dispatch ({sol['solver']}): {top_mix}")
+        top_mix = ", ".join(f"{k}={v:.1f} TWh" for k, v in item["dispatch_twh"].items())
+        print(f"   │    └─ Dispatch ({item['solver']}): {top_mix}")
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="WireBus TIMES-OS Capacity Expansion Suite")
+    parser.add_argument("--json", action="store_true", help="Output JSON result")
+    args = parser.parse_args()
+    run_energy_modeling_suite(json_out=args.json)
 
 
 if __name__ == "__main__":
-    run_energy_modeling_suite()
+    main()

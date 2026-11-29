@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: WireBus Energy Dashboards
+    orgId: 1
+    folder: WireBus
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

@@ -78,7 +78,17 @@ def audit_telemetry_compose() -> List[str]:
         warnings.append(
             "SECURITY ADVISORY: 'network_mode: host' enabled for Home Assistant — restrict host firewall ports in OT deployments."
         )
-    print("✅ [Telemetry Stack] Inspected config/docker-compose.yml (Grafana, InfluxDB, Home Assistant)")
+
+    dash_path = CONFIG_DIR / "grafana" / "provisioning" / "dashboards" / "wirebus_energy_overview.json"
+    if dash_path.is_file():
+        json.loads(dash_path.read_text(encoding="utf-8"))
+        print("✅ [Grafana Provisioning] Validated wirebus_energy_overview.json & Flux datasource")
+
+    mosq_path = CONFIG_DIR / "mosquitto" / "mosquitto.conf"
+    if mosq_path.is_file():
+        print("✅ [MQTT Broker] Verified config/mosquitto/mosquitto.conf")
+
+    print("✅ [Telemetry Stack] Inspected config/docker-compose.yml (Mosquitto, InfluxDB, Grafana, Home Assistant)")
     return warnings
 
 

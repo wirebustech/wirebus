@@ -1,44 +1,65 @@
-version: '3.8'
-
 services:
-  grafana:
-    image: grafana/grafana:latest
-    container_name: wirebus-grafana
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: wirebus-mosquitto
     restart: unless-stopped
     ports:
-      - "3000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=wirebus
-      - GF_USERS_ALLOW_SIGN_UP=false
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:1883:1883"
     volumes:
-      - grafana-data:/var/lib/grafana
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
 
   influxdb:
     image: influxdb:2.7
     container_name: wirebus-influxdb
     restart: unless-stopped
     ports:
-      - "8086:8086"
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:8086:8086"
     environment:
       - DOCKER_INFLUXDB_INIT_MODE=setup
-      - DOCKER_INFLUXDB_INIT_USERNAME=wirebus
-      - DOCKER_INFLUXDB_INIT_PASSWORD=wirebus_energy
-      - DOCKER_INFLUXDB_INIT_ORG=wirebus
-      - DOCKER_INFLUXDB_INIT_BUCKET=telemetry
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_ADMIN_USER:-wirebus_influx}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_ADMIN_PASSWORD:?Set INFLUXDB_ADMIN_PASSWORD in .env}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:?Set INFLUXDB_ADMIN_TOKEN in .env}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG:-wirebus}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET:-telemetry}
     volumes:
       - influxdb-data:/var/lib/influxdb2
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: wirebus-grafana
+    restart: unless-stopped
+    depends_on:
+      - influxdb
+    ports:
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-wirebus_admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - INFLUXDB_ADMIN_TOKEN=${INFLUXDB_ADMIN_TOKEN:?Set INFLUXDB_ADMIN_TOKEN in .env}
+      - INFLUXDB_ORG=${INFLUXDB_ORG:-wirebus}
+      - INFLUXDB_BUCKET=${INFLUXDB_BUCKET:-telemetry}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
 
   homeassistant:
     image: ghcr.io/home-assistant/home-assistant:stable
     container_name: wirebus-homeassistant
     restart: unless-stopped
-    network_mode: host
+    ports:
+      - "${WIREBUS_BIND_IP:-127.0.0.1}:8123:8123"
     environment:
-      - TZ=UTC
+      - TZ=${WIREBUS_TZ:-UTC}
     volumes:
       - homeassistant-config:/config
 
 volumes:
+  mosquitto-data:
+  mosquitto-log:
   grafana-data:
   influxdb-data:
   homeassistant-config:

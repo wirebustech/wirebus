@@ -33,6 +33,9 @@ python3 modules/27-home-energy-net-metering/home_energy_net_metering_suite.py
 # Customize your home PV size, battery capacity, and daily load
 python3 modules/27-home-energy-net-metering/home_energy_net_metering_suite.py --pv-kw 10.0 --battery-kwh 13.5 --daily-kwh 34.0
 
+# Analyze a real homeowner smart-meter hourly CSV export (timestamp, consumption_kwh, generation_kwh)
+python3 modules/27-home-energy-net-metering/home_energy_net_metering_suite.py --input-csv examples/sample_home_smart_meter.csv
+
 # Export machine-readable JSON bill statement
 python3 modules/27-home-energy-net-metering/home_energy_net_metering_suite.py --json
 ```

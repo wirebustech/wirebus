@@ -6,6 +6,11 @@ PyPSA-Earth, and RESILIENT E-Fuels sector coupling.
 """
 
 
+import argparse
+import json
+from typing import Any, Dict
+
+
 def calculate_lcoh(
     electrolyzer_mw: float,
     capex_per_kw: float,
@@ -53,11 +58,7 @@ def calculate_lcoh(
     }
 
 
-def run_hydrogen_sector_suite():
-    print("💧 [WireBus Hydrogen & Sector Coupling Module] Initializing Power-to-X & LCOH Engine...")
-    print("Tools: H2Integrate | NREL HOPP | ProFAST | Multi-Vector Simulator (MVS) | PyPSA-Earth | RESILIENT E-Fuels")
-
-    # 50 MW PEM Electrolyzer coupled to dedicated Wind + Solar PPA
+def run_hydrogen_sector_suite(json_out: bool = False) -> Dict[str, Any]:
     electrolyzer_mw = 50.0
     res = calculate_lcoh(
         electrolyzer_mw=electrolyzer_mw,
@@ -67,24 +68,45 @@ def run_hydrogen_sector_suite():
         specific_kwh_per_kg=52.0,
     )
 
-    # Downstream E-Fuels conversion (stoichiometric + synthesis efficiency)
-    # Green Ammonia: ~5.65 kg NH3 per kg H2 (Haber-Bosch)
-    # E-Methanol: ~5.10 kg CH3OH per kg H2 (CO2 hydrogenation)
     ammonia_tonnes = res["annual_h2_tonnes"] * 5.65
     emethanol_tonnes = res["annual_h2_tonnes"] * 5.10
     co2_utilized_tonnes = emethanol_tonnes * 1.375
 
+    payload: Dict[str, Any] = {
+        "electrolyzer_mw": electrolyzer_mw,
+        "annual_h2_tonnes": round(res["annual_h2_tonnes"], 1),
+        "lhv_efficiency_pct": round(res["lhv_efficiency_pct"], 1),
+        "lcoh_usd_per_kg": round(res["lcoh_usd_per_kg"], 2),
+        "water_m3_per_yr": round(res["water_m3_per_yr"], 0),
+        "recoverable_heat_mwh": round(res["recoverable_heat_mwh"], 0),
+        "green_ammonia_tonnes_yr": round(ammonia_tonnes, 0),
+        "emethanol_tonnes_yr": round(emethanol_tonnes, 0),
+        "co2_utilized_tonnes_yr": round(co2_utilized_tonnes, 0),
+    }
+    if json_out:
+        print(json.dumps(payload, indent=2))
+        return payload
+
+    print("💧 [WireBus Hydrogen & Sector Coupling Module] Initializing Power-to-X & LCOH Engine...")
+    print("Tools: H2Integrate | NREL HOPP | ProFAST | Multi-Vector Simulator (MVS) | PyPSA-Earth | RESILIENT E-Fuels")
     print(f"\n⚡ [Electrolyzer Plant — {electrolyzer_mw:.0f} MW PEM Coupled to Hybrid Renewables]:")
     print(f"   ├─ Annual Green H2 Yield:     {res['annual_h2_tonnes']:,.1f} tonnes H2 / year")
     print(f"   ├─ System LHV Efficiency:     {res['lhv_efficiency_pct']:.1f}% (52.0 kWh/kg H2)")
     print(f"   ├─ Levelized Cost (LCOH):     ${res['lcoh_usd_per_kg']:.2f} / kg H2 (ProFAST DCF)")
     print(f"   ├─ Deionized Water Demand:    {res['water_m3_per_yr']:,.0f} m3 / year")
     print(f"   └─ District Heat Recovery:    {res['recoverable_heat_mwh']:,.0f} MWh_th / year")
-
     print("\n🧪 [Power-to-X Downstream Synthesis Pathways]:")
     print(f"   ├─ Green Ammonia (NH3):       {ammonia_tonnes:,.0f} tonnes/yr")
     print(f"   └─ E-Methanol (CH3OH):        {emethanol_tonnes:,.0f} tonnes/yr (captures {co2_utilized_tonnes:,.0f} tCO2/yr) ✅")
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="WireBus Green Hydrogen & Power-to-X Suite")
+    parser.add_argument("--json", action="store_true", help="Output JSON result")
+    args = parser.parse_args()
+    run_hydrogen_sector_suite(json_out=args.json)
 
 
 if __name__ == "__main__":
-    run_hydrogen_sector_suite()
+    main()

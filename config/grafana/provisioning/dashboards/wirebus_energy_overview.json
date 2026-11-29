@@ -1,0 +1,65 @@
+{
+  "uid": "wirebus-energy-overview",
+  "title": "WireBus — Microgrid SCADA & Home Net Metering Overview",
+  "tags": ["wirebus", "solar", "bess", "scada", "net-metering"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Solar PV Generation vs Site Load (kW)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "WireBus InfluxDB" },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"inverter\" and (r._field == \"pv_power_kw\" or r._field == \"load_kw\"))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Battery Stack State of Charge (SOC %)",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "WireBus InfluxDB" },
+      "fieldConfig": { "defaults": { "min": 0, "max": 100, "unit": "percent" } },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry\") |> range(start: -1h) |> filter(fn: (r) => r._measurement == \"bms\" and r._field == \"soc_pct\") |> last()"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Grid AC Frequency (Hz)",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "influxdb", "uid": "WireBus InfluxDB" },
+      "fieldConfig": { "defaults": { "unit": "hertz", "decimals": 2 } },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry\") |> range(start: -15m) |> filter(fn: (r) => r._measurement == \"grid\" and r._field == \"ac_frequency_hz\") |> last()"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Bi-Directional Smart Meter OBIS 1.8.0 Import vs 2.8.0 Export (kWh)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "datasource": { "type": "influxdb", "uid": "WireBus InfluxDB" },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"telemetry\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"smart_meter\" and (r._field == \"obis_1_8_0_import_kwh\" or r._field == \"obis_2_8_0_export_kwh\"))"
+        }
+      ]
+    }
+  ]
+}

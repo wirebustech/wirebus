@@ -6,6 +6,15 @@ __pycache__/
 .Python
 venv/
 /opt/wirebus/venv
+.mypy_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local environment files
+.env
+config/.env
 
 # Operating System & IDE
 .DS_Store
