@@ -218,10 +218,19 @@ setup_python_env() {
     log "Upgrading pip and wheel inside virtualenv..."
     "${venv_dir}/bin/pip" install --upgrade pip setuptools wheel
 
-    log "Installing WireBus scientific energy libraries across all 30 modules..."
+    log "Installing WireBus scientific energy libraries across all 31 modules..."
     if [[ -f "${REPO_DIR}/config/requirements-energy.txt" ]]; then
+        mkdir -p /opt/wirebus/config
+        cp "${REPO_DIR}/config/requirements-energy.txt" /opt/wirebus/config/requirements-energy.txt 2>/dev/null || true
         "${venv_dir}/bin/pip" install -r "${REPO_DIR}/config/requirements-energy.txt" || warn "Some PIP dependencies failed to install."
     fi
+    for subdir in modules examples vendor-drivers releases; do
+        if [[ -d "${REPO_DIR}/${subdir}" ]]; then
+            mkdir -p "/opt/wirebus/${subdir}"
+            cp -r "${REPO_DIR}/${subdir}/"* "/opt/wirebus/${subdir}/" 2>/dev/null || true
+        fi
+    done
+    cp "${REPO_DIR}/VERSION" /opt/wirebus/VERSION 2>/dev/null || true
 
     # Install system CLI & GUI helpers into /opt/wirebus and /usr/local/bin
     if [[ -d "${REPO_DIR}/scripts" ]]; then
@@ -250,6 +259,7 @@ Terminal=false
 Type=Application
 Categories=Development;Engineering;Science;
 EOF
+    cp /usr/share/applications/wirebus-studio.desktop /etc/skel/Desktop/ 2>/dev/null || true
 
     # Create system-wide symlink for python3-wirebus
     ln -sf "${venv_dir}/bin/python3" /usr/local/bin/python3-wirebus
@@ -261,6 +271,15 @@ setup_telemetry_stack() {
     if [[ -f "${REPO_DIR}/config/docker-compose.yml" ]]; then
         cp "${REPO_DIR}/config/docker-compose.yml" /opt/wirebus/telemetry/docker-compose.yml
     fi
+    if [[ -f "${REPO_DIR}/config/.env.example" ]]; then
+        cp "${REPO_DIR}/config/.env.example" /opt/wirebus/telemetry/.env.example
+    fi
+    for tdir in mosquitto grafana protocols; do
+        if [[ -d "${REPO_DIR}/config/${tdir}" ]]; then
+            mkdir -p "/opt/wirebus/telemetry/${tdir}"
+            cp -r "${REPO_DIR}/config/${tdir}/"* "/opt/wirebus/telemetry/${tdir}/" 2>/dev/null || true
+        fi
+    done
 
     log "Deploying SunSpec Modbus register map..."
     mkdir -p /opt/wirebus/scada

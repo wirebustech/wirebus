@@ -98,43 +98,52 @@ WireBus organizes open-source energy engineering tools into core domain suites s
 
 ## ⚙️ Unified System Control & Automation CLI (`scripts/`)
 
-WireBus ships with an operational CLI, localhost engineering workbench, and SCADA validation suite to orchestrate all 30 modules, run benchmarks, and audit hardware/telemetry configs:
+WireBus ships with an operational CLI, **WireBus Engineering Studio** localhost GUI, universal 24-protocol / 15-port communication bus, logo inheritance engine, and SCADA validation suite to orchestrate all 31 modules, run benchmarks, and audit hardware/telemetry configs:
 
 ```bash
-# List all 30 functional modules, reference examples, and vendor drivers
+# List all 31 functional modules, reference examples, and vendor drivers
 python3 scripts/wirebus_cli.py list
 
-# Run a single module (e.g., 15 Resilience, 16 TIMES-OS, 27 Home Net Metering, 28 Markets, 30 Energy AI) or all 30
+# Run a single module (e.g., 15 Resilience, 27 Home Net Metering, 30 Energy AI, 31 Protocols) or all 31
 python3 scripts/wirebus_cli.py run 15
 python3 scripts/wirebus_cli.py run 27
-python3 scripts/wirebus_cli.py run 28
+python3 scripts/wirebus_cli.py run 31
 python3 scripts/wirebus_cli.py run all
 
-# Launch the secure localhost-only (127.0.0.1:8765) interactive WireBus Workbench UI & JSON API
-python3 scripts/wirebus_workbench.py --port 8765
+# Publish ANY module or vendor driver live over MQTT, HART-IP, RS-485 Modbus, Sparkplug B, InfluxDB, or OTLP
+python3 scripts/wirebus_cli.py run 27 --protocol mqtt --publish mqtt://127.0.0.1:1883/wirebus/home
+python3 scripts/wirebus_connect.py send driver:victron --protocol hart-ip --endpoint hart-ip://127.0.0.1:5094
+python3 scripts/wirebus_connect.py ports
+
+# Launch the modern localhost-only (127.0.0.1:8765) WireBus Engineering Studio GUI
+python3 scripts/wirebus_cli.py gui --open
+# or: make gui
 
 # Execute all reference engineering examples & timing benchmarks
 python3 scripts/wirebus_cli.py examples
 python3 scripts/wirebus_cli.py benchmark
 
-# Run environment diagnostics & SCADA register/Docker config health checks
+# Run environment diagnostics, logo audit & SCADA register/Docker config health checks
 python3 scripts/wirebus_cli.py doctor
+python3 scripts/wirebus_logos.py audit
 python3 scripts/scada_health_check.py
 bash scripts/system_provisioning_check.sh
 ```
 
 ---
 
-## 📂 30 Functional Module Directories
+## 📂 31 Functional Module Directories
 
-WireBus is organized into 30 functional tool directories:
+WireBus is organized into 31 functional tool directories (each with its own bespoke `logo.svg`):
 
 ```
 wirebus/
-├── assets/                                  # Official Logo & Graphic Assets
+├── assets/                                  # Official Logo, Module SVGs & Inherited Script Logos
 │   ├── wirebus_icon.svg                     # 512x512 Icon Badge
-│   └── wirebus_horizontal_logo.svg          # 900x220 Horizontal Logo
-├── modules/                                 # 30 Functional Tool Directories
+│   ├── wirebus_horizontal_logo.svg          # 900x220 Horizontal Logo
+│   └── logos/                               # 31 module SVGs, 12 upstream-inherited logos & 15 custom script SVGs
+├── gui/                                     # WireBus Engineering Studio modern localhost GUI (HTML/CSS/DOM-safe JS)
+├── modules/                                 # 31 Functional Tool Directories
 │   ├── 01-solar-pv/                         # pvlib-python, NREL SAM, PySAM, PVGIS, r.sun
 │   ├── 02-wind-energy/                      # OpenFAST, FAST.Farm, QBlade, windpowerlib
 │   ├── 03-microgrid-energy-systems/         # OpenDSS, pandapower, VeraGrid, Matpower, PowerModels.jl, ANDES, GridLAB-D, PyPSA, Calliope
@@ -164,7 +173,8 @@ wirebus/
 │   ├── 27-home-energy-net-metering/         # Home Assistant Energy, IoTaWatt, Emoncms, DSMR-Reader, evcc, EMHASS, ESPHome, Tasmota (Billing & NEM 2.0/3.0 + CSV)
 │   ├── 28-energy-markets-bess-stacking/     # EPRI DER-VET, GridStatus, Sienna PowerSimulations.jl — Co-optimized LMP arbitrage & frequency regulation LP
 │   ├── 29-district-heating-thermal-storage/ # pandapipes, TESPy, THERMOS, Modelica IBPSA — 4GDH pipeflow, stratified TES & industrial heat pumps
-│   └── 30-energy-ai-forecasting-diagnostics/# OpenClimateFix PVNet, Solar Forecast Arbiter, OpenSTEF, skforecast — P10/P50/P90 quantile LP & fault AI
+│   ├── 30-energy-ai-forecasting-diagnostics/# OpenClimateFix PVNet, Solar Forecast Arbiter, OpenSTEF, skforecast — P10/P50/P90 quantile LP & fault AI
+│   └── 31-modern-protocols-connectivity/    # Matter 1.4/Thread, IEEE 2030.5, OpenADR 3.0, OCPP 2.0.1/ISO 15118-20, HART 7/HART-IP, DNP3, IEC-104, M-Bus, OPC UA, MQTT/Sparkplug B, gRPC, OTLP & MCP
 ├── examples/                                # Runnable Reference Engineering Scripts & Sample Smart-Meter CSV
 │   ├── pvlib_irradiance.py                  # Solar PV POA irradiance & yield
 │   ├── openfast_wind_simulation.py          # Wind aero-elastic power simulation
@@ -178,10 +188,14 @@ wirebus/
 │   ├── vpp_openadr_dispatch.py              # 24h VPP tariff arbitrage & OpenADR peak shaving
 │   ├── home_smart_meter_bill_simulator.py   # Bi-directional OBIS P1 smart meter & net metering bill calculator
 │   └── sample_home_smart_meter.csv          # Sample hourly homeowner smart-meter export for Module 27 --input-csv
-├── scripts/                                 # Unified System Control, Workbench & Health-Check Suite
-│   ├── wirebus_cli.py                       # Module orchestrator, doctor, and benchmark CLI
-│   ├── wirebus_workbench.py                 # Secure localhost (127.0.0.1) interactive UI & JSON runner
-│   ├── scada_health_check.py                # SCADA register, Mosquitto, Grafana & Docker auditor
+├── scripts/                                 # Unified System Control, Studio GUI, Universal Bus & QA Suite
+│   ├── wirebus_cli.py                       # Module/driver orchestrator, publisher, GUI launcher & benchmark CLI
+│   ├── wirebus_workbench.py                 # WireBus Engineering Studio localhost (127.0.0.1) GUI & API server
+│   ├── wirebus_bus.py                       # Universal 24-protocol & 15-physical-port communication HAL
+│   ├── wirebus_connect.py                   # Live port discovery, frame tester, bridge & protocol transmitter CLI
+│   ├── wirebus_logos.py                     # 31-module SVG generator & upstream repo logo inheritance engine
+│   ├── verify_before_push.py                # Mandatory 7-check Final Verification Gate before commit/push
+│   ├── scada_health_check.py                # SCADA register, Mosquitto, Grafana, gRPC/MCP & Docker auditor
 │   └── system_provisioning_check.sh         # OS & engineering toolchain diagnostic check
 ├── config/                                  # Package manifests, SCADA maps, Docker stack, hardware udev/CAN & GitHub catalog
 │   ├── github_module_catalog.json           # Machine-readable catalog of 49 verified GitHub repos (Modules 21-30)

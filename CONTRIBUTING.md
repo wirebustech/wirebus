@@ -64,9 +64,9 @@ The Final Verification Gate enforces:
 2. Version consistency (`VERSION`, `pyproject.toml`, `build-scripts/`, `releases/vX.Y.Z/`)
 3. Shell script syntax (`bash -n`)
 4. SCADA, Mosquitto, Grafana & Docker config audit (`0` errors, `0` advisories)
-5. Frontend JS syntax (`node --check website/app.js`)
+5. Frontend JS syntax (`node --check website/app.js gui/studio.js`)
 6. Static type checking (`mypy` with `0` errors across all Python files)
-7. Full regression suite (`tests/` — all 30 modules `--json`, physics invariants, protocol checksums, and localhost Workbench security tests)
+7. Full regression suite (`tests/` — all 31 modules `--json`, physics invariants, protocol checksums, logo inheritance, and localhost Studio GUI security tests)
 
 ---
 

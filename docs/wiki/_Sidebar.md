@@ -1,7 +1,7 @@
 ### ⚡ WireBus Wiki
 
 - [Home](Home)
-- [Functional Modules (01–30)](Functional-Modules-Catalog)
+- [Functional Modules (01–31)](Functional-Modules-Catalog)
 - [Homeowner Monitoring & Net Metering](Homeowner-Energy-and-Net-Metering)
 - [SCADA & Field Hardware](SCADA-and-Hardware-Setup)
 - [Developer Workflow & Verification](Developer-Workflow-and-Verification-Gate)

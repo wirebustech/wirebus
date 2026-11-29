@@ -34,7 +34,7 @@ jobs:
         run: |
           python scripts/verify_before_push.py
 
-      - name: Benchmark All 30 Functional Modules & 11 Examples
+      - name: Benchmark All 31 Functional Modules & 11 Examples
         run: |
           python scripts/wirebus_cli.py benchmark
           python scripts/wirebus_cli.py examples --quiet

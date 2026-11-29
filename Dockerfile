@@ -17,10 +17,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd --create-home --shell /bin/bash wirebus
 
 WORKDIR /opt/wirebus
-COPY pyproject.toml README.md LICENSE ./
+COPY VERSION pyproject.toml README.md LICENSE ./
+COPY assets ./assets
 COPY config ./config
+COPY gui ./gui
 COPY modules ./modules
 COPY examples ./examples
+COPY releases ./releases
 COPY scripts ./scripts
 COPY vendor-drivers ./vendor-drivers
 COPY docs ./docs

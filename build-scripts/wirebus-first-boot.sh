@@ -20,16 +20,16 @@ fi
 
 log "Executing initial system provisioning for WireBus v1.1 LTS..."
 
-# 1. Ensure Python Virtual Environment and all 30 module dependencies are fully installed
+# 1. Ensure Python Virtual Environment and all 31 module dependencies are fully installed
 if [[ -d "/opt/wirebus/venv" ]]; then
-    log "Verifying Python scientific energy packages across all 30 modules..."
+    log "Verifying Python scientific energy packages across all 31 modules..."
     if [[ -f "/opt/wirebus/config/requirements-energy.txt" ]]; then
         /opt/wirebus/venv/bin/pip install --no-cache-dir -r /opt/wirebus/config/requirements-energy.txt >> "${LOG_FILE}" 2>&1 || log "Notice: Package sync deferred (offline installation mode)."
     fi
 fi
 
 # 2. Synchronize WireBus Modules, Examples & System Scripts into all user workspaces
-log "Synchronizing 30 WireBus energy engineering modules into user workspaces..."
+log "Synchronizing 31 WireBus energy engineering modules into user workspaces..."
 for user_dir in /home/*; do
     if [[ -d "${user_dir}" ]]; then
         u="$(basename "${user_dir}")"
@@ -65,9 +65,11 @@ if command -v systemctl >/dev/null 2>&1; then
     systemctl enable docker >/dev/null 2>&1 || log "Warning: Docker service enable returned non-zero."
 fi
 
-if [[ -f "/opt/wirebus/telemetry/docker-compose.yml" ]] && command -v docker >/dev/null 2>&1; then
+if [[ -f "/opt/wirebus/telemetry/docker-compose.yml" ]] && [[ -f "/opt/wirebus/telemetry/.env" ]] && command -v docker >/dev/null 2>&1; then
     log "Launching SCADA telemetry & energy monitoring stack..."
-    (cd /opt/wirebus/telemetry && docker compose up -d) >> "${LOG_FILE}" 2>&1 || log "Notice: Telemetry container startup deferred (offline or images pending)."
+    (cd /opt/wirebus/telemetry && docker compose --env-file .env up -d) >> "${LOG_FILE}" 2>&1 || log "Notice: Telemetry container startup deferred (offline or images pending)."
+else
+    log "Notice: Copy /opt/wirebus/telemetry/.env.example to .env with strong secrets before starting Docker SCADA stack."
 fi
 
 # 4. Add default system user(s) to docker group
@@ -79,5 +81,5 @@ for u in wirebus user ubuntu; do
 done
 
 touch "${MARKER_FILE}"
-log "First-boot provisioning finished successfully! All 30 modules ready."
+log "First-boot provisioning finished successfully! All 31 modules ready."
 exit 0
