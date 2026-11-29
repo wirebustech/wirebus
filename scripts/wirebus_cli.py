@@ -47,11 +47,13 @@ def discover_modules() -> List[Dict[str, str]]:
             if p.is_file() and p.suffix == ".py" and not p.name.startswith("_")
         )
         if py_files and _is_within_directory(py_files[0], MODULES_DIR):
+            logo_file = mod_dir / "logo.svg"
             discovered.append({
                 "id": mod_dir.name,
                 "prefix": mod_dir.name.split("-", 1)[0],
                 "script": str(py_files[0].resolve()),
                 "rel_script": str(py_files[0].relative_to(REPO_ROOT)),
+                "logo": str(logo_file.relative_to(REPO_ROOT)) if logo_file.is_file() else "",
             })
     return discovered
 

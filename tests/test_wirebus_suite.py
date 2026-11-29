@@ -362,9 +362,44 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as bad_ctx:
                 urllib.request.urlopen(bad_req, timeout=5)
             self.assertEqual(bad_ctx.exception.code, 400)
+
+            # 5. Workbench serves allow-listed module SVG logo and rejects traversal
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/logo/01-solar-pv", timeout=5) as logo_resp:
+                self.assertIn("image/svg+xml", logo_resp.headers.get("Content-Type", ""))
+                self.assertIn(b"<svg", logo_resp.read(256))
+            with self.assertRaises(urllib.error.HTTPError) as bad_logo:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/api/logo/../etc/passwd", timeout=5)
+            self.assertEqual(bad_logo.exception.code, 404)
         finally:
             srv.shutdown()
             srv.server_close()
+
+    def test_module_and_script_logo_inheritance_registry(self) -> None:
+        wl = load_module_from_path("wb_logos", "scripts/wirebus_logos.py")
+        ok, summary = wl.audit_logos()
+        self.assertTrue(ok, f"Logo audit failed: {summary}")
+        self.assertEqual(summary["modules_total"], 31)
+        self.assertEqual(summary["missing"], [])
+        self.assertEqual(summary["scripts_inherited_upstream"], 12)
+        self.assertGreaterEqual(summary["scripts_custom_functional"], 15)
+
+        # Verify upstream inheritance metadata & custom functional fallback
+        pvlib_logo = wl.resolve_logo("examples/pvlib_irradiance.py")
+        self.assertIsNotNone(pvlib_logo)
+        self.assertEqual(pvlib_logo["source"], "inherited_upstream")
+        self.assertEqual(pvlib_logo["upstream_repo"], "pvlib/pvlib-python")
+        self.assertTrue((REPO_ROOT / pvlib_logo["logo_path"]).is_file())
+
+        bus_logo = wl.resolve_logo("scripts/wirebus_bus.py")
+        self.assertIsNotNone(bus_logo)
+        self.assertEqual(bus_logo["source"], "custom_functional")
+        self.assertIn("<svg", (REPO_ROOT / bus_logo["logo_path"]).read_text(encoding="utf-8"))
+
+        # Verify every module logo.svg is valid SVG with zero script tags
+        for mod_dir in sorted(p for p in (REPO_ROOT / "modules").iterdir() if p.is_dir()):
+            svg_text = (mod_dir / "logo.svg").read_text(encoding="utf-8")
+            self.assertTrue(svg_text.lstrip().startswith("<svg"), f"Invalid SVG in {mod_dir.name}")
+            self.assertNotIn("<script", svg_text.lower())
 
     def test_release_manager_and_secret_scanner(self) -> None:
         rm = load_module_from_path("wb_release_mgr", "scripts/release_manager.py")

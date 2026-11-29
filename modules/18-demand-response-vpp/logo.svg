@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VPP &amp; DR">
+  <defs>
+    <linearGradient id="bgCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B0E"/>
+      <stop offset="55%" stop-color="#0D1417"/>
+      <stop offset="100%" stop-color="#132026"/>
+    </linearGradient>
+    <linearGradient id="accentA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#4CE293"/>
+    </linearGradient>
+    <linearGradient id="accentB" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4CE293"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <pattern id="techGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#A78BFA" stroke-width="1" stroke-opacity="0.07"/>
+    </pattern>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#bgCard)" stroke="url(#accentA)" stroke-width="6"/>
+  <rect x="16" y="16" width="480" height="480" rx="88" fill="url(#techGrid)"/>
+  <rect x="44" y="42" width="108" height="40" rx="20" fill="#A78BFA" fill-opacity="0.18" stroke="#A78BFA" stroke-width="2.5"/>
+  <text x="98" y="68" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="20" fill="#A78BFA" letter-spacing="1.5">MOD 18</text>
+  <text x="466" y="68" text-anchor="end" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="16" fill="#64748B" letter-spacing="2">WIREBUS</text>
+  <g><path d="M174 222 C148 222 134 202 142 180 C150 158 176 154 190 162 C202 132 246 124 274 146 C306 138 344 160 344 192 C368 196 376 222 350 232 H174 Z" fill="url(#accentA)" fill-opacity="0.2" stroke="url(#accentA)" stroke-width="10" stroke-linejoin="round"/><path d="M188 232 V296 M256 232 V312 M324 232 V296" stroke="url(#accentB)" stroke-width="8" stroke-linecap="round"/><circle cx="188" cy="306" r="18" fill="url(#accentB)"/><circle cx="256" cy="322" r="20" fill="url(#accentA)"/><circle cx="324" cy="306" r="18" fill="url(#accentB)"/></g>
+  <text x="256" y="418" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="34" fill="#F8FAFC" letter-spacing="2">VPP &amp; DR</text>
+  <text x="256" y="454" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="18" fill="#A78BFA" letter-spacing="2.2">OPENADR &amp; FFR</text>
+</svg>

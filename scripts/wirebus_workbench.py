@@ -65,8 +65,9 @@ def build_workbench_html(nonce: str, token: str) -> bytes:
     .grid {{ display: grid; grid-template-columns: 340px 1fr; gap: 20px; }}
     .panel {{ background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 16px; }}
     .mod-list {{ max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }}
-    button.mod-btn {{ text-align: left; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 10px; cursor: pointer; font-family: monospace; }}
+    button.mod-btn {{ display: flex; align-items: center; gap: 10px; text-align: left; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; cursor: pointer; font-family: monospace; }}
     button.mod-btn:hover {{ border-color: #38bdf8; }}
+    img.mod-logo {{ width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0; }}
     pre {{ background: #020617; color: #86efac; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; min-height: 360px; }}
     .status {{ font-size: 13px; color: #fbbf24; margin-bottom: 10px; }}
   </style>
@@ -74,7 +75,7 @@ def build_workbench_html(nonce: str, token: str) -> bytes:
 <body>
   <div class="wrap">
     <h1>WireBus Local Engineering Workbench</h1>
-    <p class="sub">Localhost-only (127.0.0.1) runner across all 30 WireBus functional energy modules.</p>
+    <p class="sub">Localhost-only (127.0.0.1) runner across all 31 WireBus functional energy modules.</p>
     <div class="grid">
       <div class="panel">
         <div class="status" id="mod-count">Loading modules...</div>
@@ -103,7 +104,16 @@ def build_workbench_html(nonce: str, token: str) -> bytes:
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'mod-btn';
-        btn.textContent = '[' + m.prefix + '] ' + m.id;
+        if (m.logo_url) {{
+          const img = document.createElement('img');
+          img.src = m.logo_url;
+          img.alt = m.id;
+          img.className = 'mod-logo';
+          btn.appendChild(img);
+        }}
+        const lbl = document.createElement('span');
+        lbl.textContent = '[' + m.prefix + '] ' + m.id;
+        btn.appendChild(lbl);
         btn.addEventListener('click', () => runModule(m.id));
         modListEl.appendChild(btn);
       }});
@@ -219,8 +229,36 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             if not self._check_auth():
                 self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
                 return
-            mods = [{"id": m["id"], "prefix": m["prefix"], "script": m["rel_script"]} for m in self.server.modules]
+            mods = [
+                {
+                    "id": m["id"],
+                    "prefix": m["prefix"],
+                    "script": m["rel_script"],
+                    "logo_url": f"/api/logo/{m['id']}",
+                }
+                for m in self.server.modules
+            ]
             self._send_json(HTTPStatus.OK, {"modules": mods})
+            return
+
+        if self.path.startswith("/api/logo/"):
+            mod_id = self.path[len("/api/logo/") :].strip()
+            if mod_id not in self.server.module_map:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Logo not found"})
+                return
+            logo_path = (MODULES_DIR / mod_id / "logo.svg").resolve()
+            if not _is_within_directory(logo_path, MODULES_DIR) or not logo_path.is_file():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Logo file missing"})
+                return
+            raw_svg = logo_path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox;")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw_svg)))
+            self.end_headers()
+            self.wfile.write(raw_svg)
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})

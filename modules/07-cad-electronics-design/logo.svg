@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CAD &amp; SPICE">
+  <defs>
+    <linearGradient id="bgCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B0E"/>
+      <stop offset="55%" stop-color="#0D1417"/>
+      <stop offset="100%" stop-color="#132026"/>
+    </linearGradient>
+    <linearGradient id="accentA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="accentB" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <pattern id="techGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.07"/>
+    </pattern>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#bgCard)" stroke="url(#accentA)" stroke-width="6"/>
+  <rect x="16" y="16" width="480" height="480" rx="88" fill="url(#techGrid)"/>
+  <rect x="44" y="42" width="108" height="40" rx="20" fill="#F59E0B" fill-opacity="0.18" stroke="#F59E0B" stroke-width="2.5"/>
+  <text x="98" y="68" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="20" fill="#F59E0B" letter-spacing="1.5">MOD 07</text>
+  <text x="466" y="68" text-anchor="end" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="16" fill="#64748B" letter-spacing="2">WIREBUS</text>
+  <g><rect x="184" y="168" width="144" height="144" rx="18" fill="url(#accentA)" fill-opacity="0.18" stroke="url(#accentA)" stroke-width="10"/><path d="M214 132v36M256 132v36M298 132v36M214 312v36M256 312v36M298 312v36M148 202h36M148 240h36M148 278h36M328 202h36M328 240h36M328 278h36" stroke="url(#accentB)" stroke-width="9" stroke-linecap="round"/><path d="M210 242 C216 216 232 216 238 242 C244 216 260 216 266 242 C272 216 288 216 294 242" fill="none" stroke="url(#accentB)" stroke-width="9" stroke-linecap="round"/></g>
+  <text x="256" y="418" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="34" fill="#F8FAFC" letter-spacing="2">CAD &amp; SPICE</text>
+  <text x="256" y="454" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="18" fill="#F59E0B" letter-spacing="2.2">POWER ELECTRONICS</text>
+</svg>

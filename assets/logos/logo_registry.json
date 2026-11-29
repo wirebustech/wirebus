@@ -1,0 +1,530 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "Modules use bespoke domain SVGs; scripts inherit their initial upstream repository logo when available and otherwise receive a custom functional SVG.",
+  "modules": {
+    "01-solar-pv": {
+      "id": "01-solar-pv",
+      "source": "module_custom",
+      "logo_path": "modules/01-solar-pv/logo.svg",
+      "mirror_path": "assets/logos/modules/01-solar-pv.svg",
+      "emblem": "solar",
+      "title": "SOLAR PV",
+      "subtitle": "IRRADIANCE & POA"
+    },
+    "02-wind-energy": {
+      "id": "02-wind-energy",
+      "source": "module_custom",
+      "logo_path": "modules/02-wind-energy/logo.svg",
+      "mirror_path": "assets/logos/modules/02-wind-energy.svg",
+      "emblem": "wind",
+      "title": "WIND ENERGY",
+      "subtitle": "AERODYNAMICS & AEP"
+    },
+    "03-microgrid-energy-systems": {
+      "id": "03-microgrid-energy-systems",
+      "source": "module_custom",
+      "logo_path": "modules/03-microgrid-energy-systems/logo.svg",
+      "mirror_path": "assets/logos/modules/03-microgrid-energy-systems.svg",
+      "emblem": "microgrid",
+      "title": "MICROGRID",
+      "subtitle": "DC-OPF & DISPATCH"
+    },
+    "04-battery-storage": {
+      "id": "04-battery-storage",
+      "source": "module_custom",
+      "logo_path": "modules/04-battery-storage/logo.svg",
+      "mirror_path": "assets/logos/modules/04-battery-storage.svg",
+      "emblem": "battery",
+      "title": "BESS STORAGE",
+      "subtitle": "ECM & SEI AGING"
+    },
+    "05-building-energy": {
+      "id": "05-building-energy",
+      "source": "module_custom",
+      "logo_path": "modules/05-building-energy/logo.svg",
+      "mirror_path": "assets/logos/modules/05-building-energy.svg",
+      "emblem": "building",
+      "title": "BUILDING",
+      "subtitle": "THERMAL & ASHRAE"
+    },
+    "06-monitoring-scada-iot": {
+      "id": "06-monitoring-scada-iot",
+      "source": "module_custom",
+      "logo_path": "modules/06-monitoring-scada-iot/logo.svg",
+      "mirror_path": "assets/logos/modules/06-monitoring-scada-iot.svg",
+      "emblem": "scada",
+      "title": "SCADA & IOT",
+      "subtitle": "SQL TELEMETRY"
+    },
+    "07-cad-electronics-design": {
+      "id": "07-cad-electronics-design",
+      "source": "module_custom",
+      "logo_path": "modules/07-cad-electronics-design/logo.svg",
+      "mirror_path": "assets/logos/modules/07-cad-electronics-design.svg",
+      "emblem": "electronics",
+      "title": "CAD & SPICE",
+      "subtitle": "POWER ELECTRONICS"
+    },
+    "08-simulation-framework": {
+      "id": "08-simulation-framework",
+      "source": "module_custom",
+      "logo_path": "modules/08-simulation-framework/logo.svg",
+      "mirror_path": "assets/logos/modules/08-simulation-framework.svg",
+      "emblem": "simulation",
+      "title": "SIMULATION",
+      "subtitle": "ODE & EIGENVALUES"
+    },
+    "09-gis-spatial": {
+      "id": "09-gis-spatial",
+      "source": "module_custom",
+      "logo_path": "modules/09-gis-spatial/logo.svg",
+      "mirror_path": "assets/logos/modules/09-gis-spatial.svg",
+      "emblem": "gis",
+      "title": "GIS SPATIAL",
+      "subtitle": "DEM SOLAR SITING"
+    },
+    "10-lf-energy-projects": {
+      "id": "10-lf-energy-projects",
+      "source": "module_custom",
+      "logo_path": "modules/10-lf-energy-projects/logo.svg",
+      "mirror_path": "assets/logos/modules/10-lf-energy-projects.svg",
+      "emblem": "lf_energy",
+      "title": "LF ENERGY",
+      "subtitle": "FEEDER & OPENSTEF"
+    },
+    "11-ev-charging": {
+      "id": "11-ev-charging",
+      "source": "module_custom",
+      "logo_path": "modules/11-ev-charging/logo.svg",
+      "mirror_path": "assets/logos/modules/11-ev-charging.svg",
+      "emblem": "ev",
+      "title": "EV CHARGING",
+      "subtitle": "OCPP & V2G DEPOT"
+    },
+    "12-data-science-base": {
+      "id": "12-data-science-base",
+      "source": "module_custom",
+      "logo_path": "modules/12-data-science-base/logo.svg",
+      "mirror_path": "assets/logos/modules/12-data-science-base.svg",
+      "emblem": "datascience",
+      "title": "DATA SCIENCE",
+      "subtitle": "FFT & ANALYTICS"
+    },
+    "13-energy-finance-economics": {
+      "id": "13-energy-finance-economics",
+      "source": "module_custom",
+      "logo_path": "modules/13-energy-finance-economics/logo.svg",
+      "mirror_path": "assets/logos/modules/13-energy-finance-economics.svg",
+      "emblem": "finance",
+      "title": "FINANCE",
+      "subtitle": "LCOE, IRR & DSCR"
+    },
+    "14-carbon-accounting-energy-efficiency": {
+      "id": "14-carbon-accounting-energy-efficiency",
+      "source": "module_custom",
+      "logo_path": "modules/14-carbon-accounting-energy-efficiency/logo.svg",
+      "mirror_path": "assets/logos/modules/14-carbon-accounting-energy-efficiency.svg",
+      "emblem": "carbon",
+      "title": "CARBON GHG",
+      "subtitle": "SCOPE 1-3 & M&V"
+    },
+    "15-energy-resilience": {
+      "id": "15-energy-resilience",
+      "source": "module_custom",
+      "logo_path": "modules/15-energy-resilience/logo.svg",
+      "mirror_path": "assets/logos/modules/15-energy-resilience.svg",
+      "emblem": "resilience",
+      "title": "RESILIENCE",
+      "subtitle": "CVAR & OUTAGE LP"
+    },
+    "16-energy-system-modeling": {
+      "id": "16-energy-system-modeling",
+      "source": "module_custom",
+      "logo_path": "modules/16-energy-system-modeling/logo.svg",
+      "mirror_path": "assets/logos/modules/16-energy-system-modeling.svg",
+      "emblem": "modeling",
+      "title": "MACRO MODEL",
+      "subtitle": "TIMES-OS CAPACITY"
+    },
+    "17-hydrogen-sector-coupling": {
+      "id": "17-hydrogen-sector-coupling",
+      "source": "module_custom",
+      "logo_path": "modules/17-hydrogen-sector-coupling/logo.svg",
+      "mirror_path": "assets/logos/modules/17-hydrogen-sector-coupling.svg",
+      "emblem": "hydrogen",
+      "title": "HYDROGEN H2",
+      "subtitle": "PEM & E-FUELS"
+    },
+    "18-demand-response-vpp": {
+      "id": "18-demand-response-vpp",
+      "source": "module_custom",
+      "logo_path": "modules/18-demand-response-vpp/logo.svg",
+      "mirror_path": "assets/logos/modules/18-demand-response-vpp.svg",
+      "emblem": "vpp",
+      "title": "VPP & DR",
+      "subtitle": "OPENADR & FFR"
+    },
+    "19-hydro-geothermal-marine": {
+      "id": "19-hydro-geothermal-marine",
+      "source": "module_custom",
+      "logo_path": "modules/19-hydro-geothermal-marine/logo.svg",
+      "mirror_path": "assets/logos/modules/19-hydro-geothermal-marine.svg",
+      "emblem": "hydro_geo",
+      "title": "HYDRO & GEO",
+      "subtitle": "WATER & MARINE"
+    },
+    "20-grid-cybersecurity-ot-ops": {
+      "id": "20-grid-cybersecurity-ot-ops",
+      "source": "module_custom",
+      "logo_path": "modules/20-grid-cybersecurity-ot-ops/logo.svg",
+      "mirror_path": "assets/logos/modules/20-grid-cybersecurity-ot-ops.svg",
+      "emblem": "cyber",
+      "title": "OT CYBERSEC",
+      "subtitle": "IEC 62443 & ZEEK"
+    },
+    "21-sector-coupled-energy-systems": {
+      "id": "21-sector-coupled-energy-systems",
+      "source": "module_custom",
+      "logo_path": "modules/21-sector-coupled-energy-systems/logo.svg",
+      "mirror_path": "assets/logos/modules/21-sector-coupled-energy-systems.svg",
+      "emblem": "sector_coupled",
+      "title": "SECTOR COUPLE",
+      "subtitle": "POWER+HEAT+BESS"
+    },
+    "22-renewable-wake-pv-diagnostics": {
+      "id": "22-renewable-wake-pv-diagnostics",
+      "source": "module_custom",
+      "logo_path": "modules/22-renewable-wake-pv-diagnostics/logo.svg",
+      "mirror_path": "assets/logos/modules/22-renewable-wake-pv-diagnostics.svg",
+      "emblem": "wake_pv",
+      "title": "WAKE & PV QA",
+      "subtitle": "FLORIS & RDTOOLS"
+    },
+    "23-energy-efficiency-nilm-mpc": {
+      "id": "23-energy-efficiency-nilm-mpc",
+      "source": "module_custom",
+      "logo_path": "modules/23-energy-efficiency-nilm-mpc/logo.svg",
+      "mirror_path": "assets/logos/modules/23-energy-efficiency-nilm-mpc.svg",
+      "emblem": "nilm_mpc",
+      "title": "NILM & MPC",
+      "subtitle": "DISAGGREGATION"
+    },
+    "24-grid-restoration-resilience": {
+      "id": "24-grid-restoration-resilience",
+      "source": "module_custom",
+      "logo_path": "modules/24-grid-restoration-resilience/logo.svg",
+      "mirror_path": "assets/logos/modules/24-grid-restoration-resilience.svg",
+      "emblem": "restoration",
+      "title": "RESTORATION",
+      "subtitle": "N-2 BLACK START"
+    },
+    "25-energy-sustainability-lca": {
+      "id": "25-energy-sustainability-lca",
+      "source": "module_custom",
+      "logo_path": "modules/25-energy-sustainability-lca/logo.svg",
+      "mirror_path": "assets/logos/modules/25-energy-sustainability-lca.svg",
+      "emblem": "lca",
+      "title": "MATRIX LCA",
+      "subtitle": "LEONTIEF IMPACT"
+    },
+    "26-energy-security-supply-ics": {
+      "id": "26-energy-security-supply-ics",
+      "source": "module_custom",
+      "logo_path": "modules/26-energy-security-supply-ics/logo.svg",
+      "mirror_path": "assets/logos/modules/26-energy-security-supply-ics.svg",
+      "emblem": "security_supply",
+      "title": "ICS SECURITY",
+      "subtitle": "HHI & ATT&CK ICS"
+    },
+    "27-home-energy-net-metering": {
+      "id": "27-home-energy-net-metering",
+      "source": "module_custom",
+      "logo_path": "modules/27-home-energy-net-metering/logo.svg",
+      "mirror_path": "assets/logos/modules/27-home-energy-net-metering.svg",
+      "emblem": "home_nem",
+      "title": "HOME & NEM",
+      "subtitle": "OBIS & NET BILLING"
+    },
+    "28-energy-markets-bess-stacking": {
+      "id": "28-energy-markets-bess-stacking",
+      "source": "module_custom",
+      "logo_path": "modules/28-energy-markets-bess-stacking/logo.svg",
+      "mirror_path": "assets/logos/modules/28-energy-markets-bess-stacking.svg",
+      "emblem": "markets",
+      "title": "MARKETS",
+      "subtitle": "LMP & REG STACK"
+    },
+    "29-district-heating-thermal-storage": {
+      "id": "29-district-heating-thermal-storage",
+      "source": "module_custom",
+      "logo_path": "modules/29-district-heating-thermal-storage/logo.svg",
+      "mirror_path": "assets/logos/modules/29-district-heating-thermal-storage.svg",
+      "emblem": "district_heat",
+      "title": "DISTRICT HEAT",
+      "subtitle": "4GDH & TES"
+    },
+    "30-energy-ai-forecasting-diagnostics": {
+      "id": "30-energy-ai-forecasting-diagnostics",
+      "source": "module_custom",
+      "logo_path": "modules/30-energy-ai-forecasting-diagnostics/logo.svg",
+      "mirror_path": "assets/logos/modules/30-energy-ai-forecasting-diagnostics.svg",
+      "emblem": "ai_forecast",
+      "title": "ENERGY AI",
+      "subtitle": "QUANTILE & FAULTS"
+    },
+    "31-modern-protocols-connectivity": {
+      "id": "31-modern-protocols-connectivity",
+      "source": "module_custom",
+      "logo_path": "modules/31-modern-protocols-connectivity/logo.svg",
+      "mirror_path": "assets/logos/modules/31-modern-protocols-connectivity.svg",
+      "emblem": "protocols",
+      "title": "PROTOCOLS",
+      "subtitle": "HAL, MQTT & HART"
+    }
+  },
+  "scripts": {
+    "examples/duckdb_energy_analytics.py": {
+      "script": "examples/duckdb_energy_analytics.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "duckdb/duckdb",
+      "upstream_url": "https://github.com/duckdb/duckdb",
+      "logo_path": "assets/logos/upstream/duckdb_duckdb.jpg",
+      "fallback_logo_path": "assets/logos/scripts/duckdb_energy_analytics.svg"
+    },
+    "examples/home_smart_meter_bill_simulator.py": {
+      "script": "examples/home_smart_meter_bill_simulator.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "home-assistant/core",
+      "upstream_url": "https://github.com/home-assistant/core",
+      "logo_path": "assets/logos/upstream/home-assistant_core.png",
+      "fallback_logo_path": "assets/logos/scripts/home_smart_meter_bill_simulator.svg"
+    },
+    "examples/hydrogen_lcoh_electrolyzer.py": {
+      "script": "examples/hydrogen_lcoh_electrolyzer.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "NREL/HOPP",
+      "upstream_url": "https://github.com/NREL/HOPP",
+      "logo_path": "assets/logos/upstream/nrel_hopp.png",
+      "fallback_logo_path": "assets/logos/scripts/hydrogen_lcoh_electrolyzer.svg"
+    },
+    "examples/openfast_wind_simulation.py": {
+      "script": "examples/openfast_wind_simulation.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "OpenFAST/openfast",
+      "upstream_url": "https://github.com/OpenFAST/openfast",
+      "logo_path": "assets/logos/upstream/openfast_openfast.png",
+      "fallback_logo_path": "assets/logos/scripts/openfast_wind_simulation.svg"
+    },
+    "examples/pvlib_irradiance.py": {
+      "script": "examples/pvlib_irradiance.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "pvlib/pvlib-python",
+      "upstream_url": "https://github.com/pvlib/pvlib-python",
+      "logo_path": "assets/logos/upstream/pvlib_pvlib-python.png",
+      "fallback_logo_path": "assets/logos/scripts/pvlib_irradiance.svg"
+    },
+    "examples/pybamm_battery_degradation.py": {
+      "script": "examples/pybamm_battery_degradation.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "pybamm-team/PyBaMM",
+      "upstream_url": "https://github.com/pybamm-team/PyBaMM",
+      "logo_path": "assets/logos/upstream/pybamm-team_pybamm.png",
+      "fallback_logo_path": "assets/logos/scripts/pybamm_battery_degradation.svg"
+    },
+    "examples/pypsa_powerflow.py": {
+      "script": "examples/pypsa_powerflow.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "PyPSA/PyPSA",
+      "upstream_url": "https://github.com/PyPSA/PyPSA",
+      "logo_path": "assets/logos/upstream/pypsa_pypsa.png",
+      "fallback_logo_path": "assets/logos/scripts/pypsa_powerflow.svg"
+    },
+    "examples/resilient_stochastic_outage.py": {
+      "script": "examples/resilient_stochastic_outage.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "resilient-project/resilient-project.github.io",
+      "upstream_url": "https://github.com/resilient-project/resilient-project.github.io",
+      "logo_path": "assets/logos/upstream/resilient-project_resilient-project.github.io.png",
+      "fallback_logo_path": "assets/logos/scripts/resilient_stochastic_outage.svg"
+    },
+    "examples/scada_modbus_client.py": {
+      "script": "examples/scada_modbus_client.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "pymodbus-dev/pymodbus",
+      "upstream_url": "https://github.com/pymodbus-dev/pymodbus",
+      "logo_path": "assets/logos/upstream/pymodbus-dev_pymodbus.png",
+      "fallback_logo_path": "assets/logos/scripts/scada_modbus_client.svg"
+    },
+    "examples/times_os_capacity_expansion.py": {
+      "script": "examples/times_os_capacity_expansion.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "etsap-TIMES/TIMES_model",
+      "upstream_url": "https://github.com/etsap-TIMES/TIMES_model",
+      "logo_path": "assets/logos/upstream/etsap-times_times_model.jpg",
+      "fallback_logo_path": "assets/logos/scripts/times_os_capacity_expansion.svg"
+    },
+    "examples/vpp_openadr_dispatch.py": {
+      "script": "examples/vpp_openadr_dispatch.py",
+      "category": "examples",
+      "source": "inherited_upstream",
+      "upstream_repo": "OpenLEADR/openleadr-python",
+      "upstream_url": "https://github.com/OpenLEADR/openleadr-python",
+      "logo_path": "assets/logos/upstream/openleadr_openleadr-python.png",
+      "fallback_logo_path": "assets/logos/scripts/vpp_openadr_dispatch.svg"
+    },
+    "vendor-drivers/luxpower_cloud_client.py": {
+      "script": "vendor-drivers/luxpower_cloud_client.py",
+      "category": "vendor-drivers",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/luxpower_cloud_client.svg",
+      "emblem": "driver",
+      "title": "LUXPOWER",
+      "subtitle": "MODBUS RTU"
+    },
+    "vendor-drivers/pylontech_bms_reader.py": {
+      "script": "vendor-drivers/pylontech_bms_reader.py",
+      "category": "vendor-drivers",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/pylontech_bms_reader.svg",
+      "emblem": "battery",
+      "title": "PYLONTECH",
+      "subtitle": "CANBUS BMS"
+    },
+    "vendor-drivers/siemens_s7_scada.py": {
+      "script": "vendor-drivers/siemens_s7_scada.py",
+      "category": "vendor-drivers",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/siemens_s7_scada.svg",
+      "emblem": "scada",
+      "title": "SIEMENS S7",
+      "subtitle": "S7 DB10 SCADA"
+    },
+    "vendor-drivers/sma_fronius_drivers.py": {
+      "script": "vendor-drivers/sma_fronius_drivers.py",
+      "category": "vendor-drivers",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/sma_fronius_drivers.svg",
+      "emblem": "solar",
+      "title": "SMA FRONIUS",
+      "subtitle": "SPEEDWIRE & API"
+    },
+    "vendor-drivers/vendor_registry.py": {
+      "script": "vendor-drivers/vendor_registry.py",
+      "category": "vendor-drivers",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/vendor_registry.svg",
+      "emblem": "driver",
+      "title": "VENDOR SDK",
+      "subtitle": "DRIVER REGISTRY"
+    },
+    "vendor-drivers/victron_vrm_bridge.py": {
+      "script": "vendor-drivers/victron_vrm_bridge.py",
+      "category": "vendor-drivers",
+      "source": "inherited_upstream",
+      "upstream_repo": "victronenergy/venus",
+      "upstream_url": "https://github.com/victronenergy/venus",
+      "logo_path": "assets/logos/upstream/victronenergy_venus.jpg",
+      "fallback_logo_path": "assets/logos/scripts/victron_vrm_bridge.svg"
+    },
+    "scripts/configure_github_governance.py": {
+      "script": "scripts/configure_github_governance.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/configure_github_governance.svg",
+      "emblem": "governance",
+      "title": "GOVERNANCE",
+      "subtitle": "BRANCH PROTECT"
+    },
+    "scripts/release_manager.py": {
+      "script": "scripts/release_manager.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/release_manager.svg",
+      "emblem": "modeling",
+      "title": "RELEASE MGR",
+      "subtitle": "SEMVER ENGINE"
+    },
+    "scripts/scada_health_check.py": {
+      "script": "scripts/scada_health_check.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/scada_health_check.svg",
+      "emblem": "cyber",
+      "title": "SCADA AUDIT",
+      "subtitle": "OT HEALTH CHECK"
+    },
+    "scripts/setup_github_features.py": {
+      "script": "scripts/setup_github_features.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/setup_github_features.svg",
+      "emblem": "protocols",
+      "title": "GH SETUP",
+      "subtitle": "REPO BOOTSTRAP"
+    },
+    "scripts/verify_before_push.py": {
+      "script": "scripts/verify_before_push.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/verify_before_push.svg",
+      "emblem": "governance",
+      "title": "VERIFY GATE",
+      "subtitle": "FINAL GATE CI"
+    },
+    "scripts/wirebus_bus.py": {
+      "script": "scripts/wirebus_bus.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/wirebus_bus.svg",
+      "emblem": "bus",
+      "title": "WIREBUS BUS",
+      "subtitle": "UNIVERSAL HAL"
+    },
+    "scripts/wirebus_cli.py": {
+      "script": "scripts/wirebus_cli.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/wirebus_cli.svg",
+      "emblem": "cli",
+      "title": "WIREBUS CLI",
+      "subtitle": "ORCHESTRATOR"
+    },
+    "scripts/wirebus_connect.py": {
+      "script": "scripts/wirebus_connect.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/wirebus_connect.svg",
+      "emblem": "protocols",
+      "title": "CONNECT",
+      "subtitle": "PORTS & BRIDGE"
+    },
+    "scripts/wirebus_logos.py": {
+      "script": "scripts/wirebus_logos.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/wirebus_logos.svg",
+      "emblem": "ai_forecast",
+      "title": "LOGO ENGINE",
+      "subtitle": "SVG & INHERIT"
+    },
+    "scripts/wirebus_workbench.py": {
+      "script": "scripts/wirebus_workbench.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/wirebus_workbench.svg",
+      "emblem": "scada",
+      "title": "WORKBENCH",
+      "subtitle": "LOCALHOST UI"
+    }
+  }
+}
