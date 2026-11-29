@@ -309,11 +309,13 @@ function initTerminalReplay() {
     const replayBtn = document.getElementById('btn-replay-term');
 
     const lines = [
-        { text: "[WireBus SDK] Loaded WireBus Vendor Registry...", type: "" },
-        { text: "[WireBus SDK] Victron Energy | Solar | VE.Bus / VE.Direct / VRM", type: "info" },
-        { text: "[WireBus SDK] Siemens Energy | Hydro | S7comm TCP 102 / Spectrum SCADA", type: "success" },
-        { text: "[WireBus SDK] Vestas Wind | Wind | VMP SCADA Gateway", type: "highlight" },
-        { text: "[WireBus SDK] CATL BESS | Storage | EnerOne Modbus TCP", type: "" }
+        { text: "[WireBus CLI] Executing 20 functional energy modules...", type: "" },
+        { text: "[WireBus CLI] 15-energy-resilience | RESILIENT Stochastic CVaR(90%) & N-1 OK", type: "info" },
+        { text: "[WireBus CLI] 16-energy-modeling   | TIMES-OS GAMS-free HiGHS LP (2025->2050)", type: "success" },
+        { text: "[WireBus CLI] 17-hydrogen-p2x      | H2Integrate / ProFAST LCOH & E-Methanol", type: "highlight" },
+        { text: "[WireBus CLI] 18-vpp-demand-resp   | FlexMeasures + OpenADR 3.0 Peak Shaving", type: "info" },
+        { text: "[WireBus CLI] 19-hydro-geo-marine  | GEOPHIRES-X ORC + MHKiT Wave/Tidal Flux", type: "" },
+        { text: "[WireBus CLI] 20-grid-ot-security  | CISA ICSNPP-Modbus + IEEE 1547-2018 OK", type: "success" }
     ];
 
     function runReplay() {
@@ -325,9 +327,9 @@ function initTerminalReplay() {
 
                 const promptSpan = document.createElement('span');
                 promptSpan.className = 'prompt';
-                promptSpan.textContent = line.text.substring(0, 18);
+                promptSpan.textContent = line.text.substring(0, 14);
 
-                const contentText = document.createTextNode(line.text.substring(18));
+                const contentText = document.createTextNode(line.text.substring(14));
 
                 lineDiv.appendChild(promptSpan);
                 lineDiv.appendChild(contentText);

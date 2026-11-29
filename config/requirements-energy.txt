@@ -39,6 +39,15 @@ numpy-financial>=1.0.0
 # Carbon Content & Energy Efficiency (Module 14)
 codecarbon>=2.3.0
 
+# Energy Resilience & Macro Energy Modeling (Modules 15 & 16 — RESILIENT / TIMES-OS / PyPSA-Eur)
+linopy>=0.3.0
+highspy>=1.7.0
+pyomo>=6.7.0
+
+# Demand Response, VPP & Marine/Geothermal Renewables (Modules 18 & 19)
+openleadr>=0.5.34
+mhkit>=0.8.0
+
 # Data Engineering & Analytics (Module 06/12)
 duckdb>=0.9.0
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WireBus — Functional Modules & Renewable Energy Linux Platform</title>
-    <meta name="description" content="WireBus is a specialized renewable energy Linux distribution featuring 14 functional module directories (Solar PV, Wind, Microgrids, Battery, Building Energy, SCADA, CAD, GIS, LF Energy, EV, Energy Finance, Carbon Accounting).">
+    <meta name="description" content="WireBus is a specialized renewable energy Linux distribution featuring 20 functional module directories (Solar PV, Wind, Microgrids, Battery, Building Energy, SCADA, CAD, GIS, LF Energy, EV, Energy Finance, Carbon Accounting, Energy Resilience, Energy System Modeling, Hydrogen/P2X, VPP/DR, Hydro/Geothermal/Marine, and OT Grid Cybersecurity).">
     <link rel="icon" type="image/svg+xml" href="wirebus_logo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,10 +45,10 @@
         <div class="nav-container">
             <a href="#" class="brand">
                 <img src="wirebus_logo.svg" alt="WireBus Logo" class="brand-logo-img">
-                <span class="brand-name">Wire<span class="highlight">Bus</span> <span class="sub-tag">14 FUNCTIONAL MODULES</span></span>
+                <span class="brand-name">Wire<span class="highlight">Bus</span> <span class="sub-tag">20 FUNCTIONAL MODULES</span></span>
             </a>
             <nav class="nav-links">
-                <a href="#functional-modules">14 Functional Modules</a>
+                <a href="#functional-modules">20 Functional Modules</a>
                 <a href="#vendor-suite">Vendor Ecosystem</a>
                 <a href="#custom-vendor-sec">Vendor SDK</a>
                 <a href="#sld">Single-Line Diagram</a>
@@ -66,15 +66,15 @@
             <div class="container hero-grid">
                 <div class="hero-content">
                     <div class="badge">
-                        <span class="pulse-dot"></span> 14 Functionally Modularized Renewable Energy Directories
+                        <span class="pulse-dot"></span> 20 Functionally Modularized Energy Engineering Directories
                     </div>
                     <h1 class="hero-title">Functionally Modularized <span class="gradient-text">Renewable Energy Suite</span></h1>
                     <p class="hero-subtitle">
-                        Organized into 14 functional directories covering **Solar PV**, **Wind Energy**, **Microgrids**, **Battery Storage**, **Building Energy**, **SCADA/IoT**, **CAD Design**, **OpenModelica**, **GIS**, **LF Energy**, **EV Charging**, **Data Science Base**, **Energy Finance**, and **Carbon Accounting & Energy Efficiency**.
+                        Organized into 20 functional directories covering Solar PV, Wind, Microgrids, Battery Storage, Building Energy, SCADA/IoT, CAD, OpenModelica, GIS, LF Energy, EV Charging, Data Science, Energy Finance, Carbon Accounting, <strong>Energy Resilience (RESILIENT)</strong>, <strong>Energy Modeling (TIMES-OS)</strong>, <strong>Green Hydrogen &amp; P2X</strong>, <strong>VPP / Demand Response</strong>, <strong>Hydro/Geothermal/Marine</strong>, and <strong>OT Grid Cybersecurity</strong>.
                     </p>
                     <div class="hero-actions">
                         <a href="#functional-modules" class="btn btn-primary btn-lg">
-                            <span>📂 Explore 14 Functional Modules</span>
+                            <span>📂 Explore 20 Functional Modules</span>
                         </a>
                         <button class="btn btn-outline btn-lg" id="btn-open-add-vendor">
                             <span>➕ Add Custom Vendor App</span>
@@ -82,16 +82,16 @@
                     </div>
                     <div class="hero-stats">
                         <div class="stat-item">
-                            <span class="stat-num">14</span>
+                            <span class="stat-num">20</span>
                             <span class="stat-label">Functional Directories</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-num">45+</span>
+                            <span class="stat-num">75+</span>
                             <span class="stat-label">Open Source Tools</span>
                         </div>
                         <div class="stat-item">
                             <span class="stat-num">100%</span>
-                            <span class="stat-label">Open Source & Modular</span>
+                            <span class="stat-label">Open Source &amp; Modular</span>
                         </div>
                     </div>
                 </div>
@@ -104,28 +104,28 @@
                             <span class="btn-dot yellow"></span>
                             <span class="btn-dot green"></span>
                         </div>
-                        <div class="terminal-title">for f in modules/*/*.py; do python3 "$f"; done</div>
+                        <div class="terminal-title">python3 scripts/wirebus_cli.py run all</div>
                     </div>
                     <div class="terminal-body" id="terminal-output">
-                        <div class="term-line"><span class="prompt">[WireBus Modules]</span> Executing 14 Functional Module Suites...</div>
-                        <div class="term-line info"><span class="prompt">[WireBus Modules]</span> 01-solar-pv: pvlib, SAM, PySAM, PVGIS, r.sun</div>
-                        <div class="term-line success"><span class="prompt">[WireBus Modules]</span> 13-energy-finance: LCOE ($51.51/MWh), PPA ($52.50), NPV ($403.5k)</div>
-                        <div class="term-line highlight"><span class="prompt">[WireBus Modules]</span> 14-carbon-efficiency: 385 gCO2/kWh, Scope 1-3 Audit, CalTRACK M&V</div>
+                        <div class="term-line"><span class="prompt">[WireBus CLI]</span> Executing 20 Functional Module Suites...</div>
+                        <div class="term-line info"><span class="prompt">[WireBus CLI]</span> 15-energy-resilience: RESILIENT CVaR(90%) &amp; N-1 Survivability OK</div>
+                        <div class="term-line success"><span class="prompt">[WireBus CLI]</span> 16-energy-system-modeling: TIMES-OS GAMS-free HiGHS LP (2025-&gt;2050)</div>
+                        <div class="term-line highlight"><span class="prompt">[WireBus CLI]</span> 17-20: H2Integrate LCOH | FlexMeasures VPP | GEOPHIRES/MHKiT | Zeek OT</div>
                     </div>
                     <div class="terminal-controls">
-                        <button class="btn btn-sm btn-secondary" id="btn-replay-term">▶ Run All 14 Modules</button>
+                        <button class="btn btn-sm btn-secondary" id="btn-replay-term">▶ Run All 20 Modules</button>
                         <span class="terminal-status">Modular Directory Suite</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 14 Functional Modules Explorer Section -->
+        <!-- 20 Functional Modules Explorer Section -->
         <section id="functional-modules" class="section modules-section">
             <div class="container">
                 <div class="section-header text-center">
                     <span class="section-badge">Modular Directory Architecture</span>
-                    <h2 class="section-title">14 Functional Module Directories</h2>
+                    <h2 class="section-title">20 Functional Module Directories</h2>
                     <p class="section-subtitle">Browse through the repository folders organized by engineering function.</p>
                 </div>
 
@@ -223,9 +223,51 @@
 
                     <div class="glass-card tool-card">
                         <span class="tool-tag">MODULE 14</span>
-                        <h3 class="tool-name">🌱 Carbon & Energy Efficiency</h3>
-                        <p class="tool-desc">CodeCarbon, openEEmeter, Green Metrics Tool, ghg-calculator, OWID CO2 Dataset, Kepler, Scope 1-3 GHG audit, grid carbon intensity ($gCO_2/kWh$), CalTRACK M&V.</p>
+                        <h3 class="tool-name">🌱 Carbon &amp; Energy Efficiency</h3>
+                        <p class="tool-desc">CodeCarbon, openEEmeter, Green Metrics Tool, ghg-calculator, OWID CO2 Dataset, Kepler, Scope 1-3 GHG audit, grid carbon intensity (gCO2/kWh), CalTRACK M&amp;V.</p>
                         <div class="tool-repo">📂 modules/14-carbon-accounting-energy-efficiency/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 15</span>
+                        <h3 class="tool-name">🛡️ Energy Resilience</h3>
+                        <p class="tool-desc">RESILIENT Project (PyPSA-Eur stochastic &amp; CVaR), NREL REopt, Sandia PyMDT, PNNL MCOR, NRECA MicrogridUP, Eclipse VOLTTRON, outage survivability &amp; N-1 checks.</p>
+                        <div class="tool-repo">📂 modules/15-energy-resilience/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 16</span>
+                        <h3 class="tool-name">🗺️ Energy System Modeling</h3>
+                        <p class="tool-desc">TIMES-OS (kanors-emr GAMS-free .DD LP), PyPSA-Eur, GenX, Temoa, MESSAGEix, EnergyScope, SpineOpt.jl, Switch 2.0 multi-period capacity expansion.</p>
+                        <div class="tool-repo">📂 modules/16-energy-system-modeling/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 17</span>
+                        <h3 class="tool-name">💧 Hydrogen &amp; Sector Coupling</h3>
+                        <p class="tool-desc">NREL H2Integrate (GreenHEART), HOPP, ProFAST LCOH DCF, Multi-Vector Simulator (MVS), PyPSA-Earth, green ammonia &amp; e-methanol synthesis.</p>
+                        <div class="tool-repo">📂 modules/17-hydrogen-sector-coupling/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 18</span>
+                        <h3 class="tool-name">🔀 VPP &amp; Demand Response</h3>
+                        <p class="tool-desc">LF Energy FlexMeasures, OpenLEADR (OpenADR 3.0), OpenFMB, Eclipse VOLTTRON, GridWorks, BEMServer dynamic tariff arbitrage &amp; peak shaving.</p>
+                        <div class="tool-repo">📂 modules/18-demand-response-vpp/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 19</span>
+                        <h3 class="tool-name">🌊 Hydro, Geothermal &amp; Marine</h3>
+                        <p class="tool-desc">NREL GEOPHIRES-X binary ORC geothermal, U.S. DOE MHKiT-Python wave &amp; tidal flux, WEC-Sim, HydroPowerSimulations.jl run-of-river &amp; pumped storage.</p>
+                        <div class="tool-repo">📂 modules/19-hydro-geothermal-marine/</div>
+                    </div>
+
+                    <div class="glass-card tool-card">
+                        <span class="tool-tag">MODULE 20</span>
+                        <h3 class="tool-name">🔐 OT Grid Cybersecurity</h3>
+                        <p class="tool-desc">Zeek, CISA ICSNPP-Modbus &amp; DNP3, libiec61850, OpenPLC, INL Malcolm, NSA GRASSMARLIN, IEEE 1547-2018 ride-through &amp; IEC 62443 OT audits.</p>
+                        <div class="tool-repo">📂 modules/20-grid-cybersecurity-ot-ops/</div>
                     </div>
                 </div>
             </div>
@@ -390,12 +432,12 @@
                     <p class="download-desc">Clone the repository and launch the commercial vendor driver suite.</p>
 
                     <div class="quickstart-box">
-                        <button class="copy-btn" data-copy="git clone https://github.com/wirebustech/WireBus.git && cd WireBus && ./build-scripts/install-wirebus.sh --core">Copy Command</button>
-                        <code>git clone https://github.com/wirebustech/WireBus.git<br>cd WireBus && ./build-scripts/install-wirebus.sh --core</code>
+                        <button class="copy-btn" data-copy="git clone https://github.com/wirebustech/wirebus.git && cd wirebus && python3 scripts/wirebus_cli.py run all">Copy Command</button>
+                        <code>git clone https://github.com/wirebustech/wirebus.git<br>cd wirebus && python3 scripts/wirebus_cli.py run all</code>
                     </div>
 
                     <div class="download-actions">
-                        <a href="https://github.com/wirebustech/WireBus" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+                        <a href="https://github.com/wirebustech/wirebus" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
                             <span>⭐ Star GitHub Repository</span>
                         </a>
                     </div>

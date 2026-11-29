@@ -20,16 +20,16 @@ fi
 
 log "Executing initial system provisioning for WireBus v1.0.0 LTS..."
 
-# 1. Ensure Python Virtual Environment and all 14 module dependencies are fully installed
+# 1. Ensure Python Virtual Environment and all 20 module dependencies are fully installed
 if [[ -d "/opt/wirebus/venv" ]]; then
-    log "Verifying Python scientific energy packages across all 14 modules..."
+    log "Verifying Python scientific energy packages across all 20 modules..."
     if [[ -f "/opt/wirebus/config/requirements-energy.txt" ]]; then
         /opt/wirebus/venv/bin/pip install --no-cache-dir -r /opt/wirebus/config/requirements-energy.txt >> "${LOG_FILE}" 2>&1 || log "Notice: Package sync deferred (offline installation mode)."
     fi
 fi
 
-# 2. Synchronize WireBus Modules & Examples into all user workspaces
-log "Synchronizing 14 WireBus energy engineering modules into user workspaces..."
+# 2. Synchronize WireBus Modules, Examples & System Scripts into all user workspaces
+log "Synchronizing 20 WireBus energy engineering modules into user workspaces..."
 for user_dir in /home/*; do
     if [[ -d "${user_dir}" ]]; then
         u="$(basename "${user_dir}")"
@@ -42,6 +42,10 @@ for user_dir in /home/*; do
         if [[ -d "/opt/wirebus/examples" ]]; then
             mkdir -p "${user_dir}/WireBus-Modules/examples"
             cp -r /opt/wirebus/examples/* "${user_dir}/WireBus-Modules/examples/" 2>/dev/null || true
+        fi
+        if [[ -d "/opt/wirebus/scripts" ]]; then
+            mkdir -p "${user_dir}/WireBus-Modules/scripts"
+            cp -r /opt/wirebus/scripts/* "${user_dir}/WireBus-Modules/scripts/" 2>/dev/null || true
         fi
         
         # Copy desktop shortcuts to user desktop
@@ -75,5 +79,5 @@ for u in wirebus user ubuntu; do
 done
 
 touch "${MARKER_FILE}"
-log "First-boot provisioning finished successfully! All 14 modules ready."
+log "First-boot provisioning finished successfully! All 20 modules ready."
 exit 0

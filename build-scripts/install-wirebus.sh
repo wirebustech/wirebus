@@ -73,10 +73,10 @@ PRETTY_NAME="WireBus 1.0.0 LTS (Energy & Microgrid Engineering OS)"
 VERSION_ID="1.0.0"
 VERSION_CODENAME=noble
 UBUNTU_CODENAME=noble
-HOME_URL="https://github.com/wirebustech/WireBus"
-SUPPORT_URL="https://github.com/wirebustech/WireBus/issues"
-BUG_REPORT_URL="https://github.com/wirebustech/WireBus/issues"
-PRIVACY_POLICY_URL="https://github.com/wirebustech/WireBus"
+HOME_URL="https://github.com/wirebustech/wirebus"
+SUPPORT_URL="https://github.com/wirebustech/wirebus/issues"
+BUG_REPORT_URL="https://github.com/wirebustech/wirebus/issues"
+PRIVACY_POLICY_URL="https://github.com/wirebustech/wirebus"
 LOGO=wirebus-logo
 EOF
 
@@ -218,9 +218,17 @@ setup_python_env() {
     log "Upgrading pip and wheel inside virtualenv..."
     "${venv_dir}/bin/pip" install --upgrade pip setuptools wheel
 
-    log "Installing WireBus scientific energy libraries across all 14 modules..."
+    log "Installing WireBus scientific energy libraries across all 20 modules..."
     if [[ -f "${REPO_DIR}/config/requirements-energy.txt" ]]; then
         "${venv_dir}/bin/pip" install -r "${REPO_DIR}/config/requirements-energy.txt" || warn "Some PIP dependencies failed to install."
+    fi
+
+    # Install system CLI helper into /opt/wirebus and /usr/local/bin
+    if [[ -d "${REPO_DIR}/scripts" ]]; then
+        mkdir -p /opt/wirebus/scripts
+        cp -r "${REPO_DIR}/scripts/"* /opt/wirebus/scripts/ 2>/dev/null || true
+        chmod +x /opt/wirebus/scripts/wirebus_cli.py /opt/wirebus/scripts/scada_health_check.py /opt/wirebus/scripts/system_provisioning_check.sh 2>/dev/null || true
+        ln -sf /opt/wirebus/scripts/wirebus_cli.py /usr/local/bin/wirebus-cli 2>/dev/null || true
     fi
 
     # Create system-wide symlink for python3-wirebus

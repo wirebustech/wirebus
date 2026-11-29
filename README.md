@@ -80,56 +80,105 @@ This automatically registers the equipment in `config/vendor_registers.json` and
 
 ## 🧰 Core Engineering Domain Modules
 
-WireBus organizes open-source energy engineering tools into 5 primary domain suites:
+WireBus organizes open-source energy engineering tools into core domain suites spanning generation, resilience, macro energy modeling, sector coupling, VPP operations, and OT cybersecurity:
 
 | Domain Category | Integrated Open-Source Tools | Key Applications |
 |---|---|---|
 | ⚡ **Power-System Modelling & Analysis** | **OpenDSS**, **pandapower**, **VeraGrid**, **Matpower**, **PowerModels.jl**, **ANDES**, **GridLAB-D** | Transmission & distribution power flow, AC/DC OPF, dynamic stability, short-circuit, and feeder simulation |
 | ☀️🌱 **Energy Planning & Renewables** | **PyPSA**, **OSeMOSYS**, **Calliope**, **NREL SAM** (PySAM), **pvlib-python**, **OpenFAST**, **EnergyPlus** | Sector-coupled energy transition planning, aero-elastic wind simulation, solar PV irradiance, and building HVAC modeling |
-| 🔬 **Engineering Computation** | **GNUOctave**, **Scilab / Xcos**, **OpenModelica**, **FEMM**, **openEMS** | High-performance matrix computing, dynamic block-diagram modeling, Modelica physical simulation, and electromagnetic finite element analysis |
-| 📐 **Electrical & Electronics Design** | **QElectroTech**, **KiCad**, **ngspice**, **draw.io**, **LibreCAD** | Electrical single-line schematics, power electronics PCB design, SPICE transient simulation, microgrid architecture drawing, and 2D CAD drafting |
+| 🛡️ **Energy Resilience & Outage Planning** | **RESILIENT Project** (`resilient-project.github.io`), **NREL REopt**, **Sandia PyMDT**, **PNNL MCOR**, **MicrogridUP** | Two-stage stochastic optimization, CVaR tail-risk planning, extreme weather / Dunkelflaute stress tests, and multi-day islanding |
+| 🗺️ **Macro Energy System Modeling** | **TIMES-OS** (`kanors-emr/TIMES-OS`), **PyPSA-Eur**, **GenX**, **Temoa**, **MESSAGEix**, **EnergyScope**, **SpineOpt.jl**, **Switch 2.0** | GAMS-free TIMES `.DD` matrix optimization, multi-period capacity expansion (2025–2050), and national decarbonization pathways |
+| 💧🔀 **Hydrogen, VPP & Baseload Renewables** | **H2Integrate**, **HOPP**, **ProFAST**, **FlexMeasures**, **OpenLEADR**, **OpenFMB**, **GEOPHIRES-X**, **MHKiT** | Green H₂ / e-fuels LCOH, OpenADR 3.0 VPP peak shaving, run-of-river hydro, geothermal ORC, and wave/tidal physics |
+| 🔐 **OT Grid Cybersecurity & Protection** | **Zeek**, **CISA ICSNPP (Modbus/DNP3)**, **libiec61850**, **OpenPLC**, **INL Malcolm**, **GRASSMARLIN** | Passive SCADA anomaly detection, IEEE 1547-2018 DER ride-through verification, and IEC 62443 OT zone auditing |
+| 🔬 **Engineering Computation & CAD** | **GNUOctave**, **Scilab/Xcos**, **OpenModelica**, **FEMM**, **QElectroTech**, **KiCad**, **ngspice**, **LibreCAD** | Physical simulation, electrical single-line schematics, power electronics PCB layout, and SPICE transient analysis |
 | 📊 **Data Engineering & Visualisation** | **DuckDB**, **PostgreSQL** (PostGIS), **Grafana**, **QGIS** | Fast analytical SQL queries, spatial/time-series data infrastructure, real-time SCADA telemetry dashboards, and GIS spatial mapping |
 
 ---
 
-## 📂 14 Functional Module Directories
+## ⚙️ Unified System Control & Automation CLI (`scripts/`)
 
-WireBus is organized into 14 functional tool directories:
+WireBus ships with an operational CLI and SCADA validation suite to orchestrate all 20 modules, run benchmarks, and audit hardware/telemetry configs:
+
+```bash
+# List all 20 functional modules, reference examples, and vendor drivers
+python3 scripts/wirebus_cli.py list
+
+# Run a single module (e.g., Module 15 Energy Resilience or Module 16 TIMES-OS) or all 20
+python3 scripts/wirebus_cli.py run 15
+python3 scripts/wirebus_cli.py run 16
+python3 scripts/wirebus_cli.py run all
+
+# Execute all reference engineering examples & timing benchmarks
+python3 scripts/wirebus_cli.py examples
+python3 scripts/wirebus_cli.py benchmark
+
+# Run environment diagnostics & SCADA register/Docker config health checks
+python3 scripts/wirebus_cli.py doctor
+python3 scripts/scada_health_check.py
+bash scripts/system_provisioning_check.sh
+```
+
+---
+
+## 📂 20 Functional Module Directories
+
+WireBus is organized into 20 functional tool directories:
 
 ```
-WireBus/
-├── assets/                         # Official Logo & Graphic Assets
-│   ├── wirebus_icon.svg          # 512x512 Icon Badge
-│   └── wirebus_horizontal_logo.svg # 900x220 Horizontal Logo
-├── modules/                        # 14 Functional Tool Directories
-│   ├── 01-solar-pv/                # pvlib-python, NREL SAM, PySAM, PVGIS, r.sun
-│   ├── 02-wind-energy/             # OpenFAST, FAST.Farm, QBlade, windpowerlib
-│   ├── 03-microgrid-energy-systems/# OpenDSS, pandapower, VeraGrid, Matpower, PowerModels.jl, ANDES, GridLAB-D, PyPSA, Calliope
-│   ├── 04-battery-storage/         # PyBaMM, OpenEMS
-│   ├── 05-building-energy/         # EnergyPlus, OpenStudio
-│   ├── 06-monitoring-scada-iot/    # DuckDB, PostgreSQL, Grafana, Home Assistant, emoncms
-│   ├── 07-cad-electronics-design/  # QElectroTech, KiCad, ngspice, draw.io, LibreCAD, FreeCAD
-│   ├── 08-simulation-framework/    # GNUOctave, Scilab/Xcos, OpenModelica, FEMM, openEMS
-│   ├── 09-gis-spatial/             # QGIS, GRASS GIS
-│   ├── 10-lf-energy-projects/      # GridAPPS-D, OpenSTEF, PowerGridModel, OperatorFabric, openEEmeter
-│   ├── 11-ev-charging/             # EVerest Core, OpenEVSE
-│   ├── 12-data-science-base/       # DuckDB, NumPy, pandas, SciPy, matplotlib, JupyterLab
-│   ├── 13-energy-finance-economics/# pyPPA, NREL PySAM Financials, levelisedcost, PyThermoNomics, OpenPyTEA
-│   └── 14-carbon-accounting-energy-efficiency/# CodeCarbon, openEEmeter, Green Metrics Tool, ghg-calculator, OWID CO2 Dataset, Kepler
-├── vendor-drivers/                 # Vendor Driver Suite & Extension SDK
-│   ├── vendor_registry.py          # CLI Manager & Extension SDK
-│   ├── victron_vrm_bridge.py       # Victron VE.Direct / VE.Bus / VRM API driver
-│   ├── pylontech_bms_reader.py     # Pylontech CANbus & RS485 BMS decoder
-│   ├── siemens_s7_scada.py         # Siemens S7-1200/1500 PLC S7comm driver
-│   ├── luxpower_cloud_client.py    # LuxpowerTek inverter & Lux Cloud client
-│   ├── sma_fronius_drivers.py      # SMA Speedwire & Fronius Solar.API drivers
+wirebus/
+├── assets/                                  # Official Logo & Graphic Assets
+│   ├── wirebus_icon.svg                     # 512x512 Icon Badge
+│   └── wirebus_horizontal_logo.svg          # 900x220 Horizontal Logo
+├── modules/                                 # 20 Functional Tool Directories
+│   ├── 01-solar-pv/                         # pvlib-python, NREL SAM, PySAM, PVGIS, r.sun
+│   ├── 02-wind-energy/                      # OpenFAST, FAST.Farm, QBlade, windpowerlib
+│   ├── 03-microgrid-energy-systems/         # OpenDSS, pandapower, VeraGrid, Matpower, PowerModels.jl, ANDES, GridLAB-D, PyPSA, Calliope
+│   ├── 04-battery-storage/                  # PyBaMM, OpenEMS
+│   ├── 05-building-energy/                  # EnergyPlus, OpenStudio
+│   ├── 06-monitoring-scada-iot/             # DuckDB, PostgreSQL, Grafana, Home Assistant, emoncms
+│   ├── 07-cad-electronics-design/           # QElectroTech, KiCad, ngspice, draw.io, LibreCAD, FreeCAD
+│   ├── 08-simulation-framework/             # GNUOctave, Scilab/Xcos, OpenModelica, FEMM, openEMS
+│   ├── 09-gis-spatial/                      # QGIS, GRASS GIS
+│   ├── 10-lf-energy-projects/               # GridAPPS-D, OpenSTEF, PowerGridModel, OperatorFabric, openEEmeter
+│   ├── 11-ev-charging/                      # EVerest Core, OpenEVSE
+│   ├── 12-data-science-base/                # DuckDB, NumPy, pandas, SciPy, matplotlib, JupyterLab
+│   ├── 13-energy-finance-economics/         # pyPPA, NREL PySAM Financials, levelisedcost, PyThermoNomics, OpenPyTEA
+│   ├── 14-carbon-accounting-energy-efficiency/ # CodeCarbon, openEEmeter, Green Metrics Tool, ghg-calculator, OWID CO2, Kepler
+│   ├── 15-energy-resilience/                # RESILIENT Project (PyPSA-Eur Stochastic/CVaR), NREL REopt, Sandia PyMDT, PNNL MCOR, MicrogridUP, VOLTTRON
+│   ├── 16-energy-system-modeling/           # TIMES-OS (GAMS-free .DD LP), PyPSA-Eur, GenX, Temoa, MESSAGEix, EnergyScope, SpineOpt.jl, Switch 2.0
+│   ├── 17-hydrogen-sector-coupling/         # NREL H2Integrate, HOPP, ProFAST (LCOH), Multi-Vector Simulator, PyPSA-Earth, RESILIENT E-Fuels
+│   ├── 18-demand-response-vpp/              # FlexMeasures, OpenLEADR (OpenADR), OpenFMB, Eclipse VOLTTRON, GridWorks, BEMServer
+│   ├── 19-hydro-geothermal-marine/          # GEOPHIRES-X, MHKiT-Python, WEC-Sim, HydroPowerSimulations.jl
+│   └── 20-grid-cybersecurity-ot-ops/        # Zeek, CISA ICSNPP (Modbus/DNP3), libiec61850, OpenPLC, INL Malcolm, GRASSMARLIN
+├── examples/                                # Runnable Reference Engineering Scripts
+│   ├── pvlib_irradiance.py                  # Solar PV POA irradiance & yield
+│   ├── openfast_wind_simulation.py          # Wind aero-elastic power simulation
+│   ├── pypsa_powerflow.py                   # 5-Bus Microgrid OPF via PyPSA
+│   ├── pybamm_battery_degradation.py        # Lithium-ion SPM electrochemical degradation
+│   ├── duckdb_energy_analytics.py           # In-process DuckDB telemetry SQL analytics
+│   ├── scada_modbus_client.py               # SunSpec Modbus TCP telemetry client
+│   ├── resilient_stochastic_outage.py       # RESILIENT two-stage stochastic & CVaR BESS sizing
+│   ├── times_os_capacity_expansion.py       # TIMES-OS .DD parser & GAMS-free HiGHS LP
+│   ├── hydrogen_lcoh_electrolyzer.py        # 25 MW PEM electrolyzer LCOH sensitivity
+│   └── vpp_openadr_dispatch.py              # 24h VPP tariff arbitrage & OpenADR peak shaving
+├── scripts/                                 # Unified System Control & Health-Check Suite
+│   ├── wirebus_cli.py                       # Module orchestrator, doctor, and benchmark CLI
+│   ├── scada_health_check.py                # SCADA register & Docker manifest auditor
+│   └── system_provisioning_check.sh         # OS & engineering toolchain diagnostic check
+├── vendor-drivers/                          # Vendor Driver Suite & Extension SDK
+│   ├── vendor_registry.py                   # CLI Manager & Extension SDK
+│   ├── victron_vrm_bridge.py                # Victron VE.Direct / VE.Bus / VRM API driver
+│   ├── pylontech_bms_reader.py              # Pylontech CANbus & RS485 BMS decoder
+│   ├── siemens_s7_scada.py                  # Siemens S7-1200/1500 PLC S7comm driver
+│   ├── luxpower_cloud_client.py             # LuxpowerTek inverter & Lux Cloud client
+│   ├── sma_fronius_drivers.py               # SMA Speedwire & Fronius Solar.API drivers
 │   └── templates/
-│       └── custom_vendor_template.py # Boilerplate template for new custom vendors
-├── build-scripts/                  # Installer & Systemd provisioning hooks
-│   ├── install-wirebus.sh          # System dependency & engineering suite installer
-│   └── wirebus-first-boot.sh       # First-boot telemetry & module sync service
-├── docs/                           # Package catalog & reference documentation
-├── website/                        # Technical Workstation Portal & Microgrid Visualizer
+│       └── custom_vendor_template.py        # Boilerplate template for new custom vendors
+├── build-scripts/                           # Installer & Systemd provisioning hooks
+│   ├── install-wirebus.sh                   # System dependency & engineering suite installer
+│   └── wirebus-first-boot.sh                # First-boot telemetry & module sync service
+├── docs/                                    # Package catalog & reference documentation
+├── website/                                 # Technical Workstation Portal & Microgrid Visualizer
 ├── LICENSE
 └── README.md
 ```

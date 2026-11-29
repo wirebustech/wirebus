@@ -59,3 +59,75 @@ WireBus aggregates world-class open-source tools for power system modeling, rene
 | **PostgreSQL** | [`postgres/postgres`](https://github.com/postgres/postgres) | Enterprise relational DB with PostGIS spatial and TimescaleDB time-series extensions |
 | **Grafana** | [`grafana/grafana`](https://github.com/grafana/grafana) | Operational SCADA telemetry visual dashboards |
 | **QGIS** | [`qgis/QGIS`](https://github.com/qgis/QGIS) | Geospatial GIS mapping, spatial analytics, and map rendering engine |
+
+---
+
+## 🛡️ 6. Energy Resilience and Outage Planning (Module 15)
+| Package | Upstream Repository | Description |
+|---|---|---|
+| **RESILIENT Project** | [`resilient-project/resilient-project.github.io`](https://github.com/resilient-project/resilient-project.github.io) | Multi-vector energy infrastructure planning under uncertainty with PyPSA-Eur two-stage stochastic & CVaR optimization |
+| **NREL REopt API** | [`NatLabRockies/REopt_API`](https://github.com/NatLabRockies/REopt_API) | Microgrid techno-economic sizing and critical-load outage survivability analysis |
+| **Sandia PyMDT (MDT)** | [`sandialabs/pymdt`](https://github.com/sandialabs/pymdt) | Microgrid Design Toolkit for multi-objective cost, reliability, and resilience trade-off search |
+| **PNNL MCOR** | [`pnnl/MCOR`](https://github.com/pnnl/MCOR) | Microgrid Component Optimization for Resiliency during sustained grid blackouts |
+| **NRECA MicrogridUP** | [`nreca-bts/microgridup`](https://github.com/nreca-bts/microgridup) | Distribution microgrid siting and multi-day islanding planning software |
+
+---
+
+## 🗺️ 7. Macro Energy System Modeling (Module 16)
+| Package | Upstream Repository | Description |
+|---|---|---|
+| **TIMES-OS** | [`kanors-emr/TIMES-OS`](https://github.com/kanors-emr/TIMES-OS) | Open-source, GAMS-free implementation of the IEA-ETSAP TIMES `.DD` energy model generator |
+| **TIMES-OS Models** | [`kanors-emr/TIMES-OS-models`](https://github.com/kanors-emr/TIMES-OS-models) | Public benchmark TIMES models and HiGHS/CPLEX validation suite |
+| **PyPSA-Eur** | [`PyPSA/pypsa-eur`](https://github.com/PyPSA/pypsa-eur) | Open sector-coupled European transmission, heat, transport, and hydrogen network model |
+| **GenX** | [`GenXProject/GenX`](https://github.com/GenXProject/GenX) | High-resolution electricity capacity expansion model in Julia |
+| **Temoa** | [`temoaproject/temoa`](https://github.com/temoaproject/temoa) | Open-source bottom-up energy economy optimization model in Python |
+| **MESSAGEix** | [`iiasa/message_ix`](https://github.com/iiasa/message_ix) | IIASA integrated assessment & multi-sector energy transition modeling platform |
+| **EnergyScope** | [`energyscope/EnergyScope`](https://github.com/energyscope/EnergyScope) | Strategic whole-energy system MILP planning across power, heating, mobility, and industry |
+| **SpineOpt.jl** | [`spine-tools/SpineOpt.jl`](https://github.com/spine-tools/SpineOpt.jl) | Flexible multi-energy and stochastic investment/operational framework in Julia |
+| **Switch 2.0** | [`switch-model/switch`](https://github.com/switch-model/switch) | Multi-period, multi-node power system decarbonization & transmission expansion model |
+
+---
+
+## 💧 8. Green Hydrogen, E-Fuels & Sector Coupling (Module 17)
+| Package | Upstream Repository | Description |
+|---|---|---|
+| **H2Integrate** | [`NatLabRockies/H2Integrate`](https://github.com/NatLabRockies/H2Integrate) | NREL OpenMDAO hybrid energy & green hydrogen / ammonia / steel systems engineering framework |
+| **NREL HOPP** | [`NREL/HOPP`](https://github.com/NREL/HOPP) | Hybrid Optimization and Performance Platform for wind, solar, and storage plants |
+| **NREL ProFAST** | [`NatLabRockies/ProFAST`](https://github.com/NatLabRockies/ProFAST) | Production Financial Analysis Scenario Tool for GAAP LCOH/LCOE modeling |
+| **Multi-Vector Simulator** | [`rl-institut/multi-vector-simulator`](https://github.com/rl-institut/multi-vector-simulator) | Local sector-coupled electricity, heat, and gas/hydrogen optimization engine |
+| **PyPSA-Earth** | [`pypsa-meets-earth/pypsa-earth`](https://github.com/pypsa-meets-earth/pypsa-earth) | Global open-source power and sector-coupled hydrogen/e-fuel network model |
+
+---
+
+## 🔀 9. Demand Response, VPP & Transactive Energy (Module 18)
+| Package | Upstream Repository | Description |
+|---|---|---|
+| **FlexMeasures** | [`FlexMeasures/flexmeasures`](https://github.com/FlexMeasures/flexmeasures) | LF Energy real-time flexibility forecasting, scheduling, and VPP dispatch engine |
+| **OpenLEADR** | [`OpenLEADR/openleadr-python`](https://github.com/OpenLEADR/openleadr-python) | Open-source OpenADR Automated Demand Response VTN/VEN stack |
+| **OpenFMB** | [`openfmb`](https://github.com/openfmb) | LF Energy field message bus interoperability standard for microgrid edge control |
+| **Eclipse VOLTTRON** | [`VOLTTRON/volttron`](https://github.com/VOLTTRON/volttron) | Distributed sensing and transactive DER agent execution platform |
+| **GridWorks** | [`thegridelectric/gridworks`](https://github.com/thegridelectric/gridworks) | Actor-based transactive energy and grid-interactive thermal storage framework |
+| **BEMServer** | [`BEMServer/bemserver-core`](https://github.com/BEMServer/bemserver-core) | Open-source building energy management and flexibility telemetry backend |
+
+---
+
+## 🌊 10. Hydro, Geothermal & Marine Energy (Module 19)
+| Package | Upstream Repository | Description |
+|---|---|---|
+| **GEOPHIRES-X** | [`NatLabRockies/GEOPHIRES-X`](https://github.com/NatLabRockies/GEOPHIRES-X) | NREL geothermal and EGS subsurface thermal & techno-economic LCOE simulator |
+| **MHKiT-Python** | [`MHKiT-Software/MHKiT-Python`](https://github.com/MHKiT-Software/MHKiT-Python) | U.S. DOE Marine and Hydrokinetic Toolkit for wave, tidal, and river energy |
+| **WEC-Sim** | [`WEC-Sim/WEC-Sim`](https://github.com/WEC-Sim/WEC-Sim) | NREL/Sandia wave energy converter multi-body hydrodynamic simulator |
+| **HydroPowerSimulations.jl** | [`NREL-Sienna/HydroPowerSimulations.jl`](https://github.com/NREL-Sienna/HydroPowerSimulations.jl) | Cascaded hydropower and pumped-storage operational simulation in Julia |
+
+---
+
+## 🔐 11. OT/ICS Grid Cybersecurity & Protection (Module 20)
+| Package | Upstream Repository | Description |
+|---|---|---|
+| **Zeek** | [`zeek/zeek`](https://github.com/zeek/zeek) | Passive OT/IT network security monitoring for substation telemetry |
+| **CISA ICSNPP-Modbus** | [`cisagov/icsnpp-modbus`](https://github.com/cisagov/icsnpp-modbus) | Zeek Modbus TCP protocol analyzer for unauthorized write & setpoint inspection |
+| **CISA ICSNPP-DNP3** | [`cisagov/icsnpp-dnp3`](https://github.com/cisagov/icsnpp-dnp3) | Zeek DNP3 SCADA protocol analyzer for substation RTU/IED monitoring |
+| **libiec61850** | [`mz-automation/libiec61850`](https://github.com/mz-automation/libiec61850) | Open-source IEC 61850 MMS, GOOSE, and Sampled Values substation library |
+| **OpenPLC** | [`thiagoralves/OpenPLC_v3`](https://github.com/thiagoralves/OpenPLC_v3) | Open-source IEC 61131-3 PLC runtime for microgrid SCADA testbeds |
+| **INL Malcolm** | [`idaholab/Malcolm`](https://github.com/idaholab/Malcolm) | Idaho National Laboratory ICS/OT network traffic visualization & threat hunting |
+| **NSA GRASSMARLIN** | [`nsacyber/GRASSMARLIN`](https://github.com/nsacyber/GRASSMARLIN) | Passive ICS/SCADA asset discovery and topological mapping |
