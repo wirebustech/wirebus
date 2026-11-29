@@ -15,6 +15,7 @@ build/
 # Secrets & local environment files
 .env
 config/.env
+iso-builder/autoinstall/user-data
 
 # Operating System & IDE
 .DS_Store

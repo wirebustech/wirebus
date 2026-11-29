@@ -123,6 +123,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "build-scripts/wirebus-first-boot.sh",
         "scripts/system_provisioning_check.sh",
         "scripts/setup_dev_hooks.sh",
+        "iso-builder/build-wirebus-iso.sh",
     ]
     existing_sh = [s for s in sh_files if (REPO_ROOT / s).is_file()]
     sh_ok = True

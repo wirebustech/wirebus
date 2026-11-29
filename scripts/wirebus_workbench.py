@@ -309,7 +309,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 HTTPStatus.OK,
                 {
                     "status": "ok",
-                    "version": "1.1.0",
+                    "version": "1.2.0",
                     "modules": len(self.server.modules),
                     "examples": len(self.server.example_map),
                     "drivers": len(self.server.driver_map),

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WireBus v1.1 Workstation Installer Script
+# WireBus v1.2 Workstation Installer Script
 # Supported modes: --core (default), --full, --desktop
 
 set -euo pipefail
@@ -13,7 +13,7 @@ INSTALL_DESKTOP=0
 
 show_help() {
     cat << EOF
-WireBus v1.1 Workstation Installer Script
+WireBus v1.2 Workstation Installer Script
 
 Options:
   --core       Install core energy Python libraries & essential APT dependencies (default)
@@ -66,11 +66,11 @@ setup_os_branding() {
     # 1. /etc/os-release
     cat << 'EOF' > /etc/os-release
 NAME="WireBus"
-VERSION="1.1 (Noble Numbat Base)"
+VERSION="1.2 (Noble Numbat Base)"
 ID=wirebus
 ID_LIKE=ubuntu
-PRETTY_NAME="WireBus 1.1 LTS (Energy & Microgrid Engineering OS)"
-VERSION_ID="1.1"
+PRETTY_NAME="WireBus 1.2 LTS (Energy & Microgrid Engineering OS)"
+VERSION_ID="1.2"
 VERSION_CODENAME=noble
 UBUNTU_CODENAME=noble
 HOME_URL="https://github.com/wirebustech/wirebus"
@@ -83,14 +83,14 @@ EOF
     # 2. /etc/lsb-release
     cat << 'EOF' > /etc/lsb-release
 DISTRIB_ID="WireBus"
-DISTRIB_RELEASE=1.1
+DISTRIB_RELEASE=1.2
 DISTRIB_CODENAME=noble
-DISTRIB_DESCRIPTION="WireBus 1.1 LTS (Energy Engineering Platform)"
+DISTRIB_DESCRIPTION="WireBus 1.2 LTS (Energy Engineering Platform)"
 EOF
 
     # 3. /etc/issue and /etc/issue.net
-    echo -e "WireBus 1.1 LTS \\n \\l" > /etc/issue
-    echo "WireBus 1.1 LTS" > /etc/issue.net
+    echo -e "WireBus 1.2 LTS \\n \\l" > /etc/issue
+    echo "WireBus 1.2 LTS" > /etc/issue.net
 
     # 4. Hostname
     echo "wirebus" > /etc/hostname
@@ -105,14 +105,14 @@ EOF
     cat << 'EOF' > /etc/update-motd.d/00-wirebus-header
 #!/bin/sh
 echo "============================================================"
-echo "  ⚡ WireBus v1.1 LTS - Microgrid & Energy Engineering OS"
+echo "  ⚡ WireBus v1.2 LTS - Microgrid & Energy Engineering OS"
 echo "  🌱 Open-Source Energy Simulation & SCADA Control Platform"
 echo "============================================================"
 EOF
     chmod +x /etc/update-motd.d/00-wirebus-header 2>/dev/null || true
     cat << 'EOF' > /etc/motd
 ============================================================
-  ⚡ WireBus v1.1 LTS - Microgrid & Energy Engineering OS
+  ⚡ WireBus v1.2 LTS - Microgrid & Energy Engineering OS
   🌱 Open-Source Energy Simulation & SCADA Control Platform
 ============================================================
 EOF

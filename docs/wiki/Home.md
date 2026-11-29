@@ -1,4 +1,4 @@
-# ⚡ WireBus v1.1.0 LTS — Documentation Wiki
+# ⚡ WireBus v1.2.0 LTS — Documentation Wiki
 
 Welcome to the official **WireBus** Wiki—an open-source Linux distribution and engineering workstation platform engineered for **power systems analysis, renewable energy, microgrid resilience, energy modeling, industrial SCADA, and homeowner electricity & net-metering monitoring**.
 

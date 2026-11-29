@@ -10,8 +10,10 @@ for standard CAN IDs: 0x351 (charge/discharge limits), 0x355 (SOC/SOH),
 
 import argparse
 import json
+import re
+import socket
 import struct
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 def decode_pylontech_can_bundle(frames: Dict[int, bytes]) -> Dict[str, Any]:
@@ -56,14 +58,44 @@ def decode_pylontech_can_bundle(frames: Dict[int, bytes]) -> Dict[str, Any]:
     }
 
 
-def parse_pylontech_canbus_frame(json_out: bool = False) -> Dict[str, Any]:
-    sample_frames = {
-        0x351: struct.pack("<hhhh", 532, 1000, 1000, 470),
-        0x355: struct.pack("<HHHH", 84, 98, 8400, 0),
-        0x356: struct.pack("<hhhh", 5285, -254, 265, 0),
-        0x359: struct.pack("<BBBBBBBB", 0x00, 0x00, 0x00, 0x00, 4, 0x50, 0x4E, 0x00),
-    }
-    res = decode_pylontech_can_bundle(sample_frames)
+def read_pylontech_socketcan(interface: str, timeout: float = 3.0) -> Dict[int, bytes]:
+    """Reads live Pylontech CAN IDs (0x351, 0x355, 0x356, 0x359) over Linux SocketCAN AF_CAN."""
+    if not re.match(r"^[a-zA-Z0-9_-]{1,15}$", interface):
+        raise ValueError(f"Invalid SocketCAN interface name: {interface}")
+    af_can = getattr(socket, "AF_CAN", None)
+    can_raw = getattr(socket, "CAN_RAW", None)
+    if af_can is None or can_raw is None:
+        raise OSError("Linux AF_CAN SocketCAN unavailable in this kernel")
+    required = {0x351, 0x355, 0x356, 0x359}
+    collected: Dict[int, bytes] = {}
+    with socket.socket(af_can, socket.SOCK_RAW, can_raw) as sock:
+        sock.settimeout(timeout)
+        sock.bind((interface,))
+        while len(collected) < len(required):
+            raw = sock.recv(16)
+            can_id, dlc, data = struct.unpack("=IB3x8s", raw)
+            cid = can_id & 0x7FF
+            if cid in required:
+                collected[cid] = data[:dlc]
+    return collected
+
+
+def parse_pylontech_canbus_frame(
+    json_out: bool = False,
+    can_interface: Optional[str] = None,
+    timeout: float = 3.0,
+) -> Dict[str, Any]:
+    if can_interface:
+        frames = read_pylontech_socketcan(can_interface, timeout=timeout)
+    else:
+        frames = {
+            0x351: struct.pack("<hhhh", 532, 1000, 1000, 470),
+            0x355: struct.pack("<HHHH", 84, 98, 8400, 0),
+            0x356: struct.pack("<hhhh", 5285, -254, 265, 0),
+            0x359: struct.pack("<BBBBBBBB", 0x00, 0x00, 0x00, 0x00, 4, 0x50, 0x4E, 0x00),
+        }
+    res = decode_pylontech_can_bundle(frames)
+    res["source_mode"] = f"live_socketcan:{can_interface}" if can_interface else "reference_frame"
     if json_out:
         print(json.dumps(res, indent=2))
         return res
@@ -75,11 +107,14 @@ def parse_pylontech_canbus_frame(json_out: bool = False) -> Dict[str, Any]:
     return res
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description="WireBus Pylontech CANbus Binary Decoder")
+    parser.add_argument("--can", default=None, help="Live Linux SocketCAN interface (e.g. can0, vcan0)")
+    parser.add_argument("--timeout", type=float, default=3.0, help="CAN receive timeout in seconds")
     parser.add_argument("--json", action="store_true", help="Output decoded JSON")
     args = parser.parse_args()
-    parse_pylontech_canbus_frame(json_out=args.json)
+    parse_pylontech_canbus_frame(json_out=args.json, can_interface=args.can, timeout=args.timeout)
+    return 0
 
 
 if __name__ == "__main__":

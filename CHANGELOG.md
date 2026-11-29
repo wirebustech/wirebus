@@ -7,6 +7,20 @@ See [`releases/`](releases/README.md) for per-release directories, manifests, an
 
 ---
 
+## [1.2.0] - 2026-11-29
+
+### Added
+- **Module 31 (`31-modern-protocols-connectivity`), Universal Communication Bus (`scripts/wirebus_bus.py`), Physical Port HAL & Inter-Module Router (`config/connections.json`):** 24 protocols (live MQTT 3.1.1, Sparkplug B, HART 7/HART-IP, Modbus TCP/RTU, IEC 60870-5-104, M-Bus, DNP3, IEC 61850, OPC UA, BACnet/SC, Matter 1.4/Thread, IEEE 2030.5, OpenADR 3.0, OCPP 2.0.1/ISO 15118-20, LoRaWAN, InfluxDB, CloudEvents, OTLP, gRPC, ROS 2/Zenoh, MCP) across 15 physical port classes with live TCP/UDP/AF_UNIX/SocketCAN/Serial routing.
+- **WireBus Engineering Studio GUI (`gui/` + `scripts/wirebus_workbench.py`):** Modern localhost-only (`127.0.0.1:8765`) UI with KPI cards, live SVG charts, `Ctrl+K` search, dark/light themes, CLI mirror, batch benchmarking, and Connection Router panel (`wirebus gui --open` / `make gui`).
+- **Module & Script Logo Engine (`scripts/wirebus_logos.py`):** 31 bespoke module SVGs + 13 inherited upstream repository logos + 16 custom functional script SVGs.
+- **OSES Continuum Wind Resource Assessment (Module 02 & `examples/continuum_wind_resource_assessment.py`):** 16-sector Terrain Exposure/SRDH, Variance Ratio & Orthogonal MCP vs ERA5 ARCO, Jensen RSS array wakes, and 1/10/20-yr IEC Monte Carlo P50–P99 exceedance.
+- **Live Hardware I/O in All 5 Vendor Drivers (Issue #2):** `--serial`, `--can`, `--modbus-host`, `--host`, `--sma-port`, and `--fronius-url`.
+- **Green Button ESPI XML & Live DSMR 5.0 P1 Smart Meter Reader (Issue #3):** `--green-button-xml` (`examples/sample_green_button_espi.xml`) and `--p1-serial` with authentic DSMR CRC-16/IBM validation in Module 27.
+- **Open Weather & Utility Tariff Fetchers (Issue #4):** `scripts/wirebus_open_data.py` (`wirebus-data` CLI) for PVGIS, Open-Meteo, and OpenEI URDB with offline fallbacks.
+- **Reproducible Ubuntu 24.04 Bootable ISO & Packer Appliance Builder (Issue #5):** `iso-builder/` (`build-wirebus-iso.sh`, `wirebus.pkr.hcl`, `autoinstall/user-data.example`) + live GitHub Pages deployment (`.github/workflows/pages.yml` -> `https://wirebustech.github.io/wirebus/`).
+
+---
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

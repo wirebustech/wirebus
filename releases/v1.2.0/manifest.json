@@ -1,0 +1,23 @@
+{
+  "product": "WireBus",
+  "version": "1.2.0",
+  "release_tag": "v1.2.0",
+  "channel": "stable-lts",
+  "release_date": "2026-11-29",
+  "repository": "https://github.com/wirebustech/wirebus",
+  "homepage": "https://wirebustech.github.io/wirebus/",
+  "os_base": "Ubuntu 24.04 LTS (Noble Numbat)",
+  "python_supported": [">=3.10", "3.11", "3.12", "3.13"],
+  "components": {
+    "functional_modules": 31,
+    "example_scripts": 12,
+    "vendor_drivers": 6,
+    "curated_github_repos": 50,
+    "supported_protocols": 24,
+    "physical_port_classes": 15,
+    "saved_connection_routes": 7,
+    "uniform_json_cli_modules": 31
+  },
+  "verification_gate": "python3 scripts/verify_before_push.py",
+  "release_notes": "releases/v1.2.0/RELEASE_NOTES.md"
+}

@@ -6,7 +6,8 @@ This directory organizes **WireBus** into dedicated versioned release sections s
 
 | Version | Channel / Branch | Status | Modules | Release Date | Directory |
 |---|---|---|---|---|---|
-| **v1.1.0** | `main` / `v1.1.0` | **Current Stable (LTS)** | 31 Active Modules | 2026-11-28 | [`releases/v1.1.0/`](v1.1.0/RELEASE_NOTES.md) |
+| **v1.2.0** | `main` / `v1.2.0` | **Current Stable (LTS)** | 31 Active Modules + Studio GUI + ISO Builder | 2026-11-29 | [`releases/v1.2.0/`](v1.2.0/RELEASE_NOTES.md) |
+| **v1.1.0** | Tag `v1.1.0` | Previous Stable LTS | 31 Active Modules | 2026-11-28 | [`releases/v1.1.0/`](v1.1.0/RELEASE_NOTES.md) |
 | **v1.0.0** | Tag `v1.0.0` | Archived Baseline | 14 Core Modules | 2026-10-07 | [`releases/v1.0.0/`](v1.0.0/RELEASE_NOTES.md) |
 
 ## Versioning Policy (SemVer 2.0.0)

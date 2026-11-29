@@ -560,6 +560,95 @@ class TestWireBusModulesAndPhysics(unittest.TestCase):
         self.assertEqual(ex_data["era5_arco_node"]["snapped_lat"], 41.25)
         self.assertEqual(ex_data["era5_arco_node"]["snapped_lon_360"], 255.25)
 
+    def test_v1_2_live_hardware_green_button_dsmr_open_data_and_iso(self) -> None:
+        # 1. Live localhost Modbus TCP socket test for Luxpower driver (Issue #2)
+        lux = load_module_from_path("wb_lux_live", "vendor-drivers/luxpower_cloud_client.py")
+        sample_rtu = lux.build_sample_luxpower_rtu_frame()
+        mb_resp = struct.pack(">HHH", 1, 0, len(sample_rtu) - 2) + sample_rtu[:-2]
+        srv_mb = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv_mb.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv_mb.bind(("127.0.0.1", 0))
+        mb_port = srv_mb.getsockname()[1]
+        srv_mb.listen(1)
+        srv_mb.settimeout(5.0)
+
+        def _mb_srv() -> None:
+            try:
+                conn, _ = srv_mb.accept()
+                with conn:
+                    _ = conn.recv(256)
+                    conn.sendall(mb_resp)
+            finally:
+                srv_mb.close()
+
+        t_mb = threading.Thread(target=_mb_srv, daemon=True)
+        t_mb.start()
+        live_lux = lux.fetch_luxpower_telemetry(modbus_host="127.0.0.1", port=mb_port)
+        t_mb.join(timeout=5.0)
+        self.assertTrue(live_lux["crc16_valid"])
+        self.assertTrue(str(live_lux["source_mode"]).startswith("live_modbus_tcp:"))
+
+        # 2. Live localhost S7 TCP socket test for Siemens driver + security checks (Issue #2)
+        s7 = load_module_from_path("wb_s7_live", "vendor-drivers/siemens_s7_scada.py")
+        raw_s7 = struct.pack(">ffHHB", 15.2, 11.4, 720, 5, 0x03)
+        srv_s7 = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv_s7.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv_s7.bind(("127.0.0.1", 0))
+        s7_port = srv_s7.getsockname()[1]
+        srv_s7.listen(1)
+        srv_s7.settimeout(5.0)
+
+        def _s7_srv() -> None:
+            try:
+                conn, _ = srv_s7.accept()
+                with conn:
+                    _ = conn.recv(256)
+                    conn.sendall(raw_s7)
+            finally:
+                srv_s7.close()
+
+        t_s7 = threading.Thread(target=_s7_srv, daemon=True)
+        t_s7.start()
+        live_s7 = s7.read_siemens_plc_db(db_number=10, host="127.0.0.1", port=s7_port)
+        t_s7.join(timeout=5.0)
+        self.assertAlmostEqual(live_s7["hydro_flow_m3_s"], 15.2, places=1)
+
+        vic = load_module_from_path("wb_vic_sec", "vendor-drivers/victron_vrm_bridge.py")
+        with self.assertRaises(ValueError):
+            vic.read_vedirect_serial("/etc/passwd")
+        pyl = load_module_from_path("wb_pyl_sec", "vendor-drivers/pylontech_bms_reader.py")
+        with self.assertRaises(ValueError):
+            pyl.read_pylontech_socketcan("can0;id")
+        sma = load_module_from_path("wb_sma_sec", "vendor-drivers/sma_fronius_drivers.py")
+        with self.assertRaises(ValueError):
+            sma.fetch_live_fronius_json("file:///etc/passwd")
+
+        # 3. Module 27 Green Button ESPI XML & DSMR 5.0 P1 CRC-16 tamper check (Issue #3)
+        m27 = load_module_from_path("wb_mod27_v12", "modules/27-home-energy-net-metering/home_energy_net_metering_suite.py")
+        gb_rows = m27.load_green_button_xml(REPO_ROOT / "examples" / "sample_green_button_espi.xml")
+        self.assertEqual(len(gb_rows), 24)
+        gb_sim = m27.simulate_home_month(battery_kwh=13.5, interval_rows=gb_rows)
+        self.assertGreater(gb_sim["smart_meter_obis"]["total_solar_generation_kwh"], 35.0)
+
+        p1_raw = m27.build_sample_dsmr_p1_telegram()
+        p1_ok = m27.parse_dsmr_p1_telegram(p1_raw)
+        self.assertTrue(p1_ok["valid"])
+        self.assertGreater(p1_ok["obis_1_8_0_total_import_kwh"], 7000.0)
+        p1_bad = p1_raw.replace("004120.450", "004120.451")
+        self.assertFalse(m27.parse_dsmr_p1_telegram(p1_bad)["valid"])
+
+        # 4. Open Weather & Utility Tariff fetchers offline + SSRF allow-list (Issue #4)
+        od = load_module_from_path("wb_opendata", "scripts/wirebus_open_data.py")
+        self.assertGreater(od.fetch_pvgis_solar(offline=True)["annual_energy_kwh"], 5000.0)
+        self.assertGreater(od.fetch_open_meteo_forecast(offline=True)["peak_ghi_w_m2"], 500.0)
+        self.assertIn("E-TOU-C", od.fetch_openei_urdb_tariff("PG&E", offline=True)["tariff_name"])
+        with self.assertRaises(ValueError):
+            od._safe_https_get_json("https://evil.example.com/secret")
+
+        # 5. Bootable ISO & Packer recipes exist (Issue #5)
+        self.assertTrue((REPO_ROOT / "iso-builder" / "build-wirebus-iso.sh").is_file())
+        self.assertTrue((REPO_ROOT / "iso-builder" / "wirebus.pkr.hcl").is_file())
+
     def test_release_manager_and_secret_scanner(self) -> None:
         rm = load_module_from_path("wb_release_mgr", "scripts/release_manager.py")
         self.assertEqual(rm.check_version_consistency(), [])

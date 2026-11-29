@@ -10,7 +10,13 @@ validates the VE.Direct modulo-256 frame checksum, converts engineering units
 
 import argparse
 import json
-from typing import Dict
+import os
+from typing import Dict, Optional
+
+try:
+    import termios
+except ImportError:
+    termios = None  # type: ignore[assignment]
 
 CHARGE_STATES = {
     0: "Off",
@@ -70,8 +76,31 @@ def parse_vedirect_frame(raw_frame: bytes) -> Dict[str, object]:
     }
 
 
-def fetch_victron_telemetry(json_out: bool = False) -> Dict[str, object]:
-    res = parse_vedirect_frame(build_sample_vedirect_frame())
+def read_vedirect_serial(device: str, baudrate: int = 19200, max_bytes: int = 512) -> bytes:
+    """Reads a live VE.Direct ASCII frame from a Linux serial port (e.g., /dev/wirebus-vedirect)."""
+    if not device.startswith("/dev/"):
+        raise ValueError(f"Blocked unsafe serial path (must start with /dev/): {device}")
+    fd = os.open(device, os.O_RDONLY | os.O_NOCTTY)
+    try:
+        if termios is not None:
+            attrs = termios.tcgetattr(fd)
+            bconst = getattr(termios, f"B{baudrate}", termios.B19200)
+            attrs[4] = bconst
+            attrs[5] = bconst
+            termios.tcsetattr(fd, termios.TCSANOW, attrs)
+        return os.read(fd, max_bytes)
+    finally:
+        os.close(fd)
+
+
+def fetch_victron_telemetry(
+    json_out: bool = False,
+    serial_device: Optional[str] = None,
+    baudrate: int = 19200,
+) -> Dict[str, object]:
+    raw_frame = read_vedirect_serial(serial_device, baudrate=baudrate) if serial_device else build_sample_vedirect_frame()
+    res = parse_vedirect_frame(raw_frame)
+    res["source_mode"] = f"live_serial:{serial_device}@{baudrate}" if serial_device else "reference_frame"
     if json_out:
         print(json.dumps(res, indent=2))
         return res
@@ -83,11 +112,14 @@ def fetch_victron_telemetry(json_out: bool = False) -> Dict[str, object]:
     return res
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description="WireBus Victron VE.Direct Frame Decoder")
+    parser.add_argument("--serial", default=None, help="Live serial port path (e.g. /dev/wirebus-vedirect)")
+    parser.add_argument("--baud", type=int, default=19200, help="VE.Direct baud rate (default 19200)")
     parser.add_argument("--json", action="store_true", help="Output decoded JSON")
     args = parser.parse_args()
-    fetch_victron_telemetry(json_out=args.json)
+    fetch_victron_telemetry(json_out=args.json, serial_device=args.serial, baudrate=args.baud)
+    return 0
 
 
 if __name__ == "__main__":

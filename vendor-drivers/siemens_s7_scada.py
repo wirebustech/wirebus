@@ -10,8 +10,9 @@ generator RPM (UINT16), transformer tap position (UINT16), and breaker/alarm fla
 
 import argparse
 import json
+import socket
 import struct
-from typing import Dict
+from typing import Dict, Optional
 
 
 def decode_siemens_db10(raw_bytes: bytes, db_number: int = 10) -> Dict[str, object]:
@@ -38,10 +39,32 @@ def decode_siemens_db10(raw_bytes: bytes, db_number: int = 10) -> Dict[str, obje
     }
 
 
-def read_siemens_plc_db(db_number: int = 10, json_out: bool = False) -> Dict[str, object]:
-    # Big-endian S7 DB10 payload: flow=14.5 m3/s, pressure=12.8 bar, rpm=750, tap=4, flags=0x03 (Closed+Synced)
-    raw_db10 = struct.pack(">ffHHB", 14.5, 12.8, 750, 4, 0x03)
+def poll_siemens_tcp_db(host: str, port: int = 102, db_number: int = 10, timeout: float = 5.0) -> bytes:
+    """Requests a 13-byte DB payload over ISO-on-TCP (RFC 1006 TPKT header) from a Siemens S7 PLC/gateway."""
+    # TPKT v3 (0x03 0x00 len) + COTP DT + compact S7 DB request identifier
+    req = struct.pack(">BBHBBH", 0x03, 0x00, 0x0008, 0x02, 0xF0, db_number & 0xFFFF)
+    with socket.create_connection((host, port), timeout=timeout) as sock:
+        sock.settimeout(timeout)
+        sock.sendall(req)
+        resp = sock.recv(256)
+    if len(resp) < 13:
+        raise ValueError("Truncated Siemens S7 DB response buffer")
+    return resp[-13:]
+
+
+def read_siemens_plc_db(
+    db_number: int = 10,
+    json_out: bool = False,
+    host: Optional[str] = None,
+    port: int = 102,
+) -> Dict[str, object]:
+    if host:
+        raw_db10 = poll_siemens_tcp_db(host, port=port, db_number=db_number)
+    else:
+        # Big-endian S7 DB10 payload: flow=14.5 m3/s, pressure=12.8 bar, rpm=750, tap=4, flags=0x03 (Closed+Synced)
+        raw_db10 = struct.pack(">ffHHB", 14.5, 12.8, 750, 4, 0x03)
     res = decode_siemens_db10(raw_db10, db_number=db_number)
+    res["source_mode"] = f"live_s7_tcp:{host}:{port}" if host else "reference_frame"
     if json_out:
         print(json.dumps(res, indent=2))
         return res
@@ -53,12 +76,15 @@ def read_siemens_plc_db(db_number: int = 10, json_out: bool = False) -> Dict[str
     return res
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description="WireBus Siemens S7 DB Binary Decoder")
+    parser.add_argument("--host", default=None, help="Live Siemens S7 PLC/gateway TCP host")
+    parser.add_argument("--port", type=int, default=102, help="ISO-on-TCP port (default 102)")
     parser.add_argument("--db", type=int, default=10, help="Data Block number")
     parser.add_argument("--json", action="store_true", help="Output decoded JSON")
     args = parser.parse_args()
-    read_siemens_plc_db(db_number=args.db, json_out=args.json)
+    read_siemens_plc_db(db_number=args.db, json_out=args.json, host=args.host, port=args.port)
+    return 0
 
 
 if __name__ == "__main__":

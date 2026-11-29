@@ -10,8 +10,11 @@ GetInverterRealtimeData.cgi JSON payloads with device status code decoding.
 
 import argparse
 import json
+import socket
 import struct
-from typing import Any, Dict
+import urllib.parse
+import urllib.request
+from typing import Any, Dict, Optional
 
 FRONIUS_STATUS_CODES = {
     0: "Startup",
@@ -54,19 +57,51 @@ def decode_fronius_solar_api(raw_json: str) -> Dict[str, object]:
     }
 
 
-def fetch_sma_fronius_telemetry(json_out: bool = False) -> Dict[str, Any]:
-    sma_pkt = struct.pack(">4sHIiHH", b"SMA\x00", 0x6069, 3004129881, 24500, 6001, 992)
-    fronius_payload = json.dumps({
-        "Body": {
-            "Data": {
-                "PAC": {"Value": 14850, "Unit": "W"},
-                "DAY_ENERGY": {"Value": 64200, "Unit": "Wh"},
-                "TOTAL_ENERGY": {"Value": 128450000, "Unit": "Wh"},
-                "DeviceStatus": {"StatusCode": 7},
+def fetch_live_fronius_json(url: str, timeout: float = 5.0) -> str:
+    """Fetches live Fronius Solar.API JSON over HTTP/HTTPS (strictly rejects non-HTTP schemes)."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() not in ("http", "https"):
+        raise ValueError(f"Unsupported Fronius URL scheme: {parsed.scheme}")
+    req = urllib.request.Request(url, headers={"User-Agent": "WireBus-Fronius-Driver/1.2.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return str(resp.read(65536).decode("utf-8"))
+
+
+def listen_live_sma_udp(bind_host: str = "127.0.0.1", port: int = 9522, timeout: float = 5.0) -> bytes:
+    """Receives a live SMA Speedwire UDP binary packet on the specified host/port."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        sock.bind((bind_host, port))
+        data, _ = sock.recvfrom(4096)
+        return data
+
+
+def fetch_sma_fronius_telemetry(
+    json_out: bool = False,
+    sma_listen_port: Optional[int] = None,
+    fronius_url: Optional[str] = None,
+) -> Dict[str, Any]:
+    sma_pkt = (
+        listen_live_sma_udp(port=sma_listen_port)
+        if sma_listen_port is not None
+        else struct.pack(">4sHIiHH", b"SMA\x00", 0x6069, 3004129881, 24500, 6001, 992)
+    )
+    fronius_payload = (
+        fetch_live_fronius_json(fronius_url)
+        if fronius_url
+        else json.dumps({
+            "Body": {
+                "Data": {
+                    "PAC": {"Value": 14850, "Unit": "W"},
+                    "DAY_ENERGY": {"Value": 64200, "Unit": "Wh"},
+                    "TOTAL_ENERGY": {"Value": 128450000, "Unit": "Wh"},
+                    "DeviceStatus": {"StatusCode": 7},
+                }
             }
-        }
-    })
-    res = {
+        })
+    )
+    res: Dict[str, Any] = {
+        "source_mode": "live" if (sma_listen_port is not None or fronius_url) else "reference_frame",
         "sma": decode_sma_speedwire_packet(sma_pkt),
         "fronius": decode_fronius_solar_api(fronius_payload),
     }
@@ -81,11 +116,14 @@ def fetch_sma_fronius_telemetry(json_out: bool = False) -> Dict[str, Any]:
     return res
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description="WireBus SMA Speedwire & Fronius Solar.API Decoder")
+    parser.add_argument("--sma-port", type=int, default=None, help="Listen for live SMA Speedwire UDP on 127.0.0.1:<port>")
+    parser.add_argument("--fronius-url", default=None, help="Live Fronius Solar.API HTTP(S) endpoint URL")
     parser.add_argument("--json", action="store_true", help="Output decoded JSON")
     args = parser.parse_args()
-    fetch_sma_fronius_telemetry(json_out=args.json)
+    fetch_sma_fronius_telemetry(json_out=args.json, sma_listen_port=args.sma_port, fronius_url=args.fronius_url)
+    return 0
 
 
 if __name__ == "__main__":

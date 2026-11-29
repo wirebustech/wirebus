@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:espi="http://naesb.org/espi">
+  <title>WireBus Sample Green Button ESPI 24-Hour Smart Meter Interval Data</title>
+  <entry>
+    <content>
+      <espi:IntervalBlock>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764374400</espi:start></espi:timePeriod><espi:value>720</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764378000</espi:start></espi:timePeriod><espi:value>680</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764381600</espi:start></espi:timePeriod><espi:value>650</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764385200</espi:start></espi:timePeriod><espi:value>640</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764388800</espi:start></espi:timePeriod><espi:value>700</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764392400</espi:start></espi:timePeriod><espi:value>890</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764396000</espi:start></espi:timePeriod><espi:value>1240</espi:value><espi:generationValue>320</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764399600</espi:start></espi:timePeriod><espi:value>1520</espi:value><espi:generationValue>1450</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764403200</espi:start></espi:timePeriod><espi:value>1380</espi:value><espi:generationValue>2950</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764406800</espi:start></espi:timePeriod><espi:value>1100</espi:value><espi:generationValue>4350</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764410400</espi:start></espi:timePeriod><espi:value>980</espi:value><espi:generationValue>5420</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764414000</espi:start></espi:timePeriod><espi:value>950</espi:value><espi:generationValue>5980</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764417600</espi:start></espi:timePeriod><espi:value>1020</espi:value><espi:generationValue>6120</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764421200</espi:start></espi:timePeriod><espi:value>1080</espi:value><espi:generationValue>5680</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764424800</espi:start></espi:timePeriod><espi:value>1150</espi:value><espi:generationValue>4720</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764428400</espi:start></espi:timePeriod><espi:value>1420</espi:value><espi:generationValue>3340</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764432000</espi:start></espi:timePeriod><espi:value>1890</espi:value><espi:generationValue>1720</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764435600</espi:start></espi:timePeriod><espi:value>2460</espi:value><espi:generationValue>480</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764439200</espi:start></espi:timePeriod><espi:value>2680</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764442800</espi:start></espi:timePeriod><espi:value>2540</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764446400</espi:start></espi:timePeriod><espi:value>2150</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764450000</espi:start></espi:timePeriod><espi:value>1680</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764453600</espi:start></espi:timePeriod><espi:value>1220</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+        <espi:IntervalReading><espi:timePeriod><espi:duration>3600</espi:duration><espi:start>1764457200</espi:start></espi:timePeriod><espi:value>910</espi:value><espi:generationValue>0</espi:generationValue></espi:IntervalReading>
+      </espi:IntervalBlock>
+    </content>
+  </entry>
+</feed>

@@ -446,6 +446,7 @@ CUSTOM_SCRIPT_VISUALS: Dict[str, Tuple[str, str, str, str, str]] = {
     "scripts/configure_github_governance.py": ("GOVERNANCE", "governance", "#A78BFA", "#38BDF8", "BRANCH PROTECT"),
     "scripts/setup_github_features.py": ("GH SETUP", "protocols", "#38BDF8", "#4CE293", "REPO BOOTSTRAP"),
     "scripts/wirebus_logos.py": ("LOGO ENGINE", "ai_forecast", "#FBBF24", "#4CE293", "SVG & INHERIT"),
+    "scripts/wirebus_open_data.py": ("OPEN DATA", "solar", "#38BDF8", "#FBBF24", "PVGIS & URDB"),
 }
 
 

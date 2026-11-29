@@ -14,10 +14,18 @@ import argparse
 import csv
 import json
 import math
+import os
+import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+try:
+    import termios
+except ImportError:
+    termios = None  # type: ignore[assignment]
 
 
 @dataclass(frozen=True)
@@ -71,6 +79,133 @@ def load_interval_csv(csv_path: Path) -> List[Tuple[int, float, float]]:
     if not intervals:
         raise ValueError("No valid interval rows found in CSV")
     return intervals
+
+
+def load_green_button_xml(xml_path: Path) -> List[Tuple[int, float, float]]:
+    """
+    Parses a NAESB Green Button ESPI XML utility export into hourly (hour, consumption_kwh, generation_kwh) tuples.
+    Rejects DOCTYPE/ENTITY declarations defensively and caps file size at 10 MB.
+    """
+    resolved = xml_path.resolve()
+    if not resolved.is_file() or resolved.suffix.lower() != ".xml":
+        raise ValueError(f"Invalid Green Button XML file path: {xml_path}")
+    if resolved.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("XML file exceeds 10 MB safety limit")
+
+    raw_xml = resolved.read_text(encoding="utf-8")
+    if "<!DOCTYPE" in raw_xml.upper() or "<!ENTITY" in raw_xml.upper():
+        raise ValueError("Blocked XML containing DOCTYPE/ENTITY declarations")
+
+    root = ET.fromstring(raw_xml)
+    intervals: List[Tuple[int, float, float]] = []
+    for elem in root.iter():
+        if elem.tag.endswith("IntervalReading"):
+            start_ts: Optional[int] = None
+            val_wh: float = 0.0
+            gen_wh: float = 0.0
+            for child in elem:
+                if child.tag.endswith("timePeriod"):
+                    for sub in child:
+                        if sub.tag.endswith("start") and sub.text:
+                            start_ts = int(sub.text.strip())
+                elif child.tag.endswith("value") and child.text:
+                    val_wh = float(child.text.strip())
+                elif child.tag.endswith("generationValue") and child.text:
+                    gen_wh = float(child.text.strip())
+            hour = datetime.fromtimestamp(start_ts, tz=timezone.utc).hour if start_ts is not None else (len(intervals) % 24)
+            # Negative value in net-metered ESPI represents export (generation surplus)
+            cons_kwh = max(0.0, val_wh / 1000.0)
+            gen_kwh = max(0.0, gen_wh / 1000.0) if gen_wh > 0 else (abs(val_wh) / 1000.0 if val_wh < 0 else 0.0)
+            intervals.append((hour, round(cons_kwh, 4), round(gen_kwh, 4)))
+
+    if not intervals:
+        raise ValueError("No IntervalReading elements found in Green Button XML")
+    return intervals
+
+
+def dsmr_crc16(data: bytes) -> int:
+    """Computes authentic DSMR 5.0 P1 CRC-16/IBM (poly 0xA001, init 0x0000)."""
+    crc = 0x0000
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc >> 1) ^ 0xA001) if (crc & 0x0001) else (crc >> 1)
+    return crc & 0xFFFF
+
+
+def build_sample_dsmr_p1_telegram() -> str:
+    """Builds a valid DSMR 5.0 P1 smart-meter telegram with authentic CRC-16 checksum."""
+    body = (
+        "/XMX5LGBBFG1012345678\r\n"
+        "\r\n"
+        "1-3:0.2.8(50)\r\n"
+        "0-0:1.0.0(261129120000W)\r\n"
+        "1-0:1.8.1(004120.450*kWh)\r\n"
+        "1-0:1.8.2(003285.120*kWh)\r\n"
+        "1-0:2.8.1(002190.800*kWh)\r\n"
+        "1-0:2.8.2(003840.250*kWh)\r\n"
+        "1-0:1.7.0(00.420*kW)\r\n"
+        "1-0:2.7.0(03.650*kW)\r\n"
+        "!"
+    )
+    crc = dsmr_crc16(body.encode("ascii"))
+    return f"{body}{crc:04X}\r\n"
+
+
+def parse_dsmr_p1_telegram(telegram: str) -> Dict[str, Any]:
+    """Verifies DSMR 5.0 P1 CRC-16 checksum and parses OBIS import/export registers."""
+    start_idx = telegram.find("/")
+    bang_idx = telegram.find("!", start_idx if start_idx >= 0 else 0)
+    if start_idx < 0 or bang_idx < 0 or len(telegram) < bang_idx + 5:
+        return {"valid": False, "error": "Malformed DSMR P1 telegram framing"}
+
+    crc_segment = telegram[start_idx : bang_idx + 1].encode("ascii", errors="ignore")
+    recv_hex = telegram[bang_idx + 1 : bang_idx + 5].strip().upper()
+    calc_hex = f"{dsmr_crc16(crc_segment):04X}"
+    crc_valid = recv_hex == calc_hex
+
+    def _obis(code: str) -> float:
+        m = re.search(rf"{re.escape(code)}\(([0-9.]+)\*", telegram)
+        return float(m.group(1)) if m else 0.0
+
+    t1_imp = _obis("1-0:1.8.1")
+    t2_imp = _obis("1-0:1.8.2")
+    t1_exp = _obis("1-0:2.8.1")
+    t2_exp = _obis("1-0:2.8.2")
+    return {
+        "valid": crc_valid,
+        "crc16_valid": crc_valid,
+        "received_crc": recv_hex,
+        "computed_crc": calc_hex,
+        "obis_1_8_1_import_t1_kwh": t1_imp,
+        "obis_1_8_2_import_t2_kwh": t2_imp,
+        "obis_1_8_0_total_import_kwh": round(t1_imp + t2_imp, 3),
+        "obis_2_8_1_export_t1_kwh": t1_exp,
+        "obis_2_8_2_export_t2_kwh": t2_exp,
+        "obis_2_8_0_total_export_kwh": round(t1_exp + t2_exp, 3),
+        "obis_1_7_0_actual_import_kw": _obis("1-0:1.7.0"),
+        "obis_2_7_0_actual_export_kw": _obis("1-0:2.7.0"),
+    }
+
+
+def read_dsmr_p1_serial(device: str, baudrate: int = 115200, max_bytes: int = 2048) -> Dict[str, Any]:
+    """Reads and parses a live DSMR 5.0 P1 telegram from a Linux serial port (e.g. /dev/wirebus-p1meter)."""
+    if not device.startswith("/dev/"):
+        raise ValueError(f"Blocked unsafe P1 serial device path (must start with /dev/): {device}")
+    fd = os.open(device, os.O_RDONLY | os.O_NOCTTY)
+    try:
+        if termios is not None:
+            attrs = termios.tcgetattr(fd)
+            bconst = getattr(termios, f"B{baudrate}", termios.B115200)
+            attrs[4] = bconst
+            attrs[5] = bconst
+            termios.tcsetattr(fd, termios.TCSANOW, attrs)
+        raw = os.read(fd, max_bytes).decode("ascii", errors="ignore")
+    finally:
+        os.close(fd)
+    parsed = parse_dsmr_p1_telegram(raw)
+    parsed["serial_device"] = device
+    return parsed
 
 
 def simulate_home_month(
@@ -236,10 +371,22 @@ def main():
     parser.add_argument("--daily-kwh", type=float, default=28.0, help="Average daily household load in kWh (default: 28.0)")
     parser.add_argument("--days", type=int, default=30, help="Billing cycle length in days (default: 30)")
     parser.add_argument("--input-csv", type=str, default=None, help="Path to hourly smart-meter CSV (timestamp, consumption_kwh, generation_kwh)")
+    parser.add_argument("--green-button-xml", type=str, default=None, help="Path to NAESB Green Button ESPI XML utility interval export")
+    parser.add_argument("--p1-serial", type=str, default=None, help="Live DSMR 5.0 P1 serial device (e.g. /dev/wirebus-p1meter)")
+    parser.add_argument("--p1-baud", type=int, default=115200, help="DSMR P1 serial baud rate (default 115200)")
     parser.add_argument("--json", action="store_true", help="Output JSON billing & telemetry statement")
     args = parser.parse_args()
 
-    intervals = load_interval_csv(Path(args.input_csv)) if args.input_csv else None
+    if args.p1_serial:
+        p1_res = read_dsmr_p1_serial(args.p1_serial, baudrate=args.p1_baud)
+        print(json.dumps(p1_res, indent=2))
+        return
+
+    intervals = None
+    if args.green_button_xml:
+        intervals = load_green_button_xml(Path(args.green_button_xml))
+    elif args.input_csv:
+        intervals = load_interval_csv(Path(args.input_csv))
     res = simulate_home_month(
         pv_kw=max(0.0, args.pv_kw),
         battery_kwh=max(0.0, args.battery_kwh),
@@ -247,6 +394,9 @@ def main():
         days=max(1, min(365, args.days)),
         interval_rows=intervals,
     )
+    if args.green_button_xml:
+        res["system_config"]["source_mode"] = f"green_button_xml ({len(intervals or [])} intervals)"
+    res["dsmr_p1_sample"] = parse_dsmr_p1_telegram(build_sample_dsmr_p1_telegram())
     if args.json:
         print(json.dumps(res, indent=2))
         return

@@ -18,7 +18,7 @@ if [[ -f "${MARKER_FILE}" ]]; then
     exit 0
 fi
 
-log "Executing initial system provisioning for WireBus v1.1 LTS..."
+log "Executing initial system provisioning for WireBus v1.2 LTS..."
 
 # 1. Ensure Python Virtual Environment and all 31 module dependencies are fully installed
 if [[ -d "/opt/wirebus/venv" ]]; then

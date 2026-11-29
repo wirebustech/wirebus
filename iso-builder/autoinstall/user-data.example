@@ -1,0 +1,33 @@
+#cloud-config
+# WireBus Ubuntu 24.04 Subiquity Autoinstall Template
+# Copy to iso-builder/autoinstall/user-data and replace PASSWORD_HASH & SSH_PUBLIC_KEY.
+# Generate a SHA-512 password hash via: mkpasswd -m sha-512
+# NEVER commit real password hashes or private keys into Git.
+
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  identity:
+    hostname: wirebus
+    username: wirebus
+    password: "REPLACE_WITH_MKPASSWD_SHA512_HASH"
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY wirebus-admin"
+  storage:
+    layout:
+      name: lvm
+  packages:
+    - curl
+    - git
+    - python3-venv
+    - docker.io
+    - mosquitto
+    - can-utils
+    - wireguard-tools
+  late-commands:
+    - curtin in-target --target=/target -- usermod -aG dialout,plugdev,docker wirebus

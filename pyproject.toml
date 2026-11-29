@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wirebus"
-version = "1.1.0"
+version = "1.2.0"
 description = "WireBus — Open-source energy systems, renewable modeling, resilience, SCADA, and homeowner net-metering engineering platform"
 readme = "README.md"
 license = { text = "MIT" }
@@ -41,6 +41,7 @@ wirebus = "scripts.wirebus_cli:main"
 wirebus-connect = "scripts.wirebus_connect:main"
 wirebus-gui = "scripts.wirebus_workbench:main"
 wirebus-logos = "scripts.wirebus_logos:main"
+wirebus-data = "scripts.wirebus_open_data:main"
 
 [tool.setuptools]
 packages = ["scripts"]

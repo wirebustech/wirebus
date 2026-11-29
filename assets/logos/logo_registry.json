@@ -526,6 +526,15 @@
       "title": "LOGO ENGINE",
       "subtitle": "SVG & INHERIT"
     },
+    "scripts/wirebus_open_data.py": {
+      "script": "scripts/wirebus_open_data.py",
+      "category": "scripts",
+      "source": "custom_functional",
+      "logo_path": "assets/logos/scripts/wirebus_open_data.svg",
+      "emblem": "solar",
+      "title": "OPEN DATA",
+      "subtitle": "PVGIS & URDB"
+    },
     "scripts/wirebus_workbench.py": {
       "script": "scripts/wirebus_workbench.py",
       "category": "scripts",
