@@ -1,0 +1,59 @@
+name: WireBus GitHub Packages (GHCR)
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - "v*.*.*"
+    paths:
+      - "Dockerfile"
+      - "pyproject.toml"
+      - "VERSION"
+      - "modules/**"
+      - "scripts/**"
+      - "config/**"
+      - ".github/workflows/packages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish-ghcr:
+    name: Build & Publish WireBus Container Package (GHCR)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Read Canonical WireBus Version
+        id: ver
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and Push Container Image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/wirebustech/wirebus:latest
+            ghcr.io/wirebustech/wirebus:${{ steps.ver.outputs.version }}
+            ghcr.io/wirebustech/wirebus:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.title=WireBus Energy Systems Engineering Platform
+            org.opencontainers.image.description=Open-source energy engineering, microgrid OPF, resilience, SCADA, and homeowner net-metering container appliance
+            org.opencontainers.image.source=https://github.com/wirebustech/wirebus
+            org.opencontainers.image.version=${{ steps.ver.outputs.version }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
